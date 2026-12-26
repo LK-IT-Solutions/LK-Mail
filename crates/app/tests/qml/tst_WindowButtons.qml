@@ -18,7 +18,8 @@ Item {
         if (shell) shell.compose.quitting = true
         main.close()
     }
-    Main { id: main; width: 1400; height: 860 }
+    // Without the ribbon: these checks are about the mail page's own headers at the top edge.
+    Main { id: main; width: 1400; height: 860; ribbonAllowed: false }
 
     property var shell: null
     function find(item, predicate) {

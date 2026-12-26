@@ -50,6 +50,7 @@ fn main() {
                     "qml/AgentWords.qml",
                     "qml/AiPage.qml",
                     "qml/MacMenuBar.qml",
+                    "qml/Ribbon.qml",
                     "qml/AppShell.qml",
                     "qml/AddedCalendars.qml",
                     "qml/WorkspaceDockMotion.qml",
