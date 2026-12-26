@@ -97,13 +97,22 @@ Item {
               then: () => test.click(test.tab(qsTr("Help"))) },
             { until: () => test.command("shortcuts") !== null && test.command("sidebar") === null,
               then: () => check(test.clickAll(test.help) === test.help.join(" "), "each Help command says its id: " + test.seen.join(" ")) },
+            { what: "the search in the title row says search, and takes no keyboard focus",
+              then: () => {
+                  const box = test.findBy(ribbon, c => c.objectName === "ribbonSearch")
+                  const before = test.seen.length
+                  test.click(box)
+                  check(test.seen.length === before + 1 && test.seen[before] === "search", "it says search: " + test.seen.slice(before).join(" "))
+                  check(box.activeFocus === false, "the search box takes no keyboard focus")
+                  check(box.mapToItem(ribbon, 0, box.height).y <= ribbon.titleRowHeight, "it is in the title row")
+              } },
             { what: "the collapse button asks to collapse",
               then: () => {
                   const full = ribbon.implicitHeight
                   test.click(test.findBy(ribbon, c => c.objectName === "ribbonCollapse"))
                   check(test.asked.length === 1 && test.asked[0] === true, "it asks once: " + test.asked.join(" "))
                   ribbon.collapsed = true
-                  check(ribbon.implicitHeight < full && ribbon.implicitHeight > ribbon.tabRowHeight, "only the tab row and the rule keep their height")
+                  check(ribbon.implicitHeight < full && ribbon.implicitHeight > ribbon.titleRowHeight + ribbon.tabRowHeight, "only the title row, the tab row and the rule keep their height")
               } },
             { what: "a collapsed ribbon shows no command, and a tab asks to open it",
               until: () => test.command("shortcuts") === null,

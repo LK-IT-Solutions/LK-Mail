@@ -22,6 +22,9 @@ Item {
     // Linux: ghost buttons, as the icon buttons beside them (IconButton): a small round box under the
     // glyph on hover, and no red. Windows: its own caption buttons, with the red close.
     property bool ghost: Platform.appWindowFrame
+    // The row under the buttons has the primary color (LK Mail's ribbon): the glyphs and the
+    // fills are the primary button's.
+    property bool onPrimary: false
     // Windows 11's caption button width; the height is a header row's.
     readonly property real buttonWidth: ghost ? 36 : 46
     // Ghost buttons: the space after close, which sets it as far from the right edge as from the top.
@@ -78,6 +81,7 @@ Item {
         // The header's icon colors (IconButton): muted at rest, full on hover; white on the red.
         // Dimmed is the disabled color: the glyphs are not text, and the dim shows the state.
         property color ink: red && lit ? Oklch.color(1, 0, 0)
+            : root.onPrimary ? Qt.alpha(Theme.fgOnPrimary, lit ? 1 : root.dimmed ? 0.5 : 0.85)
             : lit ? Theme.fg
             : root.dimmed ? Theme.fgDisabled : Theme.fgMuted
         StateFade on ink { instant: () => button.lit }
@@ -94,6 +98,7 @@ Item {
                 radius: root.ghost ? Theme.radiusSm : 0
                 topRightRadius: root.ghost ? radius : button.cornerRadius
                 color: !button.lit ? "transparent"
+                    : root.onPrimary && !button.red ? (button.pressed ? Theme.primaryActive : Theme.primaryHover)
                     : root.ghost ? (button.pressed ? Theme.surfacePressed : Theme.surfaceHover)
                     // Windows' own close red, not a theme color: every Windows app shows it.
                     : button.close ? (button.pressed ? Oklch.color(0.58, 0.17, 31) : Oklch.color(0.53, 0.19, 31))

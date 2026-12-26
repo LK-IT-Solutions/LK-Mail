@@ -990,7 +990,7 @@ Window {
         // cover the mail (the calendar, the settings, the setup) cover it too. A compact window
         // has no room for it.
         readonly property bool ribbonShown: window.ribbonAllowed && appearanceSettings.ribbon && window.mailReady && !!shell.item && !shell.item.compact
-        // The ribbon's tab row is the header at the window's top-right corner.
+        // The ribbon's title row is the header at the window's top-right corner.
         readonly property bool ribbonAtCorner: ribbonShown && !window.setupShown && !window.settingsOpen && !window.displayingCalendar
         Ribbon {
             id: ribbon
@@ -1291,13 +1291,14 @@ Window {
             : window.settingsOpen ? settingsView.item
             : window.displayingCalendar ? calendar.item : shell.item
         inset: stage.ribbonAtCorner ? 0 : page?.islands ? 6 : 0
-        rowHeight: stage.ribbonAtCorner ? ribbon.tabRowHeight : 48
+        rowHeight: stage.ribbonAtCorner ? ribbon.titleRowHeight : 48
+        onPrimary: stage.ribbonAtCorner
         cornerRadius: inset > 0 ? Theme.radiusMd : 0
         // In line with the actions of the header below: the calendar toolbar (56 px), a list
         // page's title row, else the reader toolbar's and the pages' 48 px row.
         center: window.settingsOpen || window.setupShown ? inset + rowHeight / 2
             : window.displayingCalendar ? inset + 28
-            : stage.ribbonAtCorner ? ribbon.tabRowCenter
+            : stage.ribbonAtCorner ? ribbon.titleRowCenter
             : (shell.item?.cornerActionsCenter ?? -1) >= 0 ? shell.item.cornerActionsCenter
             : inset + rowHeight / 2
     }

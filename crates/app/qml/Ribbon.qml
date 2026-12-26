@@ -3,8 +3,8 @@ import QtQuick.Layouts
 import QtQuick.Templates as T
 import Hyperbox.Ui
 
-// The ribbon: a band of tabs and labelled command groups over the mail page, as classic desktop
-// mail clients have it. It only shows the commands and says which one the person chose
+// The ribbon: a title row in the primary color with the search, then a band of tabs and labelled
+// command groups over the mail page, as classic desktop mail clients have it. It only shows the commands and says which one the person chose
 // (`triggered`); Main runs it through the same entry points as the keys and the palette. A button
 // never takes the keyboard focus, so the list or the reader keeps it after a click.
 Item {
@@ -19,7 +19,7 @@ Item {
     property bool fullViewAvailable: true
     // Only the tab row shows.
     property bool collapsed: false
-    // The width the window buttons take at the end of the tab row (WindowButtons).
+    // The width the window buttons take at the end of the title row (WindowButtons).
     property real buttonsRoom: 0
     // The tab on show: home | view | help.
     property string tab: "home"
@@ -27,12 +27,15 @@ Item {
     signal triggered(string id)
     signal collapseRequested(bool collapsed)
 
+    // The title row is the window's top edge: the window buttons are at its end, and a press on
+    // its empty part moves the window (WindowChrome).
+    readonly property int titleRowHeight: 36
     readonly property int tabRowHeight: 36
     readonly property int bodyHeight: 80
-    // The middle of the tab row, for the window buttons beside it.
-    readonly property real tabRowCenter: tabRowHeight / 2
+    // The middle of the title row, for the window buttons beside it.
+    readonly property real titleRowCenter: titleRowHeight / 2
 
-    implicitHeight: tabRowHeight + (collapsed ? 0 : bodyHeight) + rule.height
+    implicitHeight: titleRowHeight + tabRowHeight + (collapsed ? 0 : bodyHeight) + rule.height
     Accessible.role: Accessible.ToolBar
     Accessible.name: qsTr("Ribbon")
 
@@ -198,11 +201,54 @@ Item {
         anchors { fill: parent; bottomMargin: rule.height }
         spacing: 0
 
+        Rectangle {
+            objectName: "ribbonTitleRow"
+            Layout.fillWidth: true
+            Layout.preferredHeight: root.titleRowHeight
+            color: Theme.primary
+
+            // The search: a field to look at, a button to use. It asks for the list's search, as
+            // the Search command does.
+            T.AbstractButton {
+                id: searchBox
+                objectName: "ribbonSearch"
+                anchors.centerIn: parent
+                // In the middle, and clear of the window buttons at the row's end.
+                width: Math.max(120, Math.min(520, parent.width - 2 * (root.buttonsRoom + Theme.space4)))
+                height: 26
+                leftPadding: Theme.space3
+                rightPadding: Theme.space3
+                spacing: Theme.space2
+                hoverEnabled: true
+                focusPolicy: Qt.NoFocus
+                text: qsTr("Search")
+                Accessible.role: Accessible.Button
+                Accessible.name: text
+                onClicked: root.triggered("search")
+                contentItem: RowLayout {
+                    spacing: searchBox.spacing
+                    Icon { name: "search"; size: 14; color: Theme.fgSubtle }
+                    Label {
+                        Layout.fillWidth: true
+                        style: Theme.text.control
+                        color: Theme.fgSubtle
+                        elide: Text.ElideRight
+                        text: searchBox.text
+                    }
+                }
+                background: Rectangle {
+                    radius: Theme.radiusSm
+                    color: searchBox.hovered ? Theme.surfaceCardHover : Theme.surfaceCard
+                }
+                Hint { control: searchBox; text: searchBox.text; kbd: Keymap.hint("workspace.search") }
+            }
+        }
+
         RowLayout {
             Layout.fillWidth: true
             Layout.preferredHeight: root.tabRowHeight
             Layout.leftMargin: Theme.space2
-            Layout.rightMargin: root.buttonsRoom > 0 ? root.buttonsRoom + Theme.space2 : Theme.space2
+            Layout.rightMargin: Theme.space2
             spacing: 0
             Accessible.role: Accessible.PageTabList
             Accessible.name: qsTr("Ribbon tabs")
