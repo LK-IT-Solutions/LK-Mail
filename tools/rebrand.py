@@ -31,6 +31,8 @@ REPO = 'LK-IT-Solutions/LK-Mail'
 
 OLD_APP_ID = 'email.hyperbox.Hyperbox'
 KEEP = 'rebrand:keep'
+# The app's QML module keeps the name `Hyperbox`: every QML file imports it under that name.
+MODULE = re.compile(r'QmlModule::new\("Hyperbox"\)|init_qml_module!\("Hyperbox"\)|^\s*import Hyperbox\s*$')
 
 # Files and folders that the script never changes.
 SKIP = (
@@ -187,11 +189,12 @@ def by_line(text, comment):
 
 
 def rebrand(path, text):
-    """Rebrand `text`. A line with the `rebrand:keep` mark names upstream on purpose: it stays."""
+    """Rebrand `text`. A line with the `rebrand:keep` mark names upstream on purpose: it stays.
+    So does a line that names the app's QML module."""
     old = text.split('\n')
     new = rebrand_all(path, text).split('\n')
     assert len(old) == len(new), path
-    return '\n'.join(o if KEEP in o else n for o, n in zip(old, new))
+    return '\n'.join(o if KEEP in o or MODULE.search(o) else n for o, n in zip(old, new))
 
 
 def rebrand_all(path, text):
