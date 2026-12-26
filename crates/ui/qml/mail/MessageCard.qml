@@ -129,6 +129,11 @@ T.Control {
     signal collapseClicked()
     signal replyClicked()
     signal replyAllClicked()
+    signal forwardClicked()
+    // Reply, Reply all and Forward show with their words, as the classic mail clients have them
+    // (the Classic density), while the card has room for them; else Reply and Reply all as icons.
+    property bool actionLabels: false
+    readonly property bool actionLabelsShown: actionLabels && width >= 560
     signal editDraftClicked()
     signal discardDraftClicked()
     signal moreClicked(Item anchor)
@@ -834,6 +839,7 @@ T.Control {
                             objectName: "messageReplyButton"
                             visible: !root.readOnly && !root.draft
                             active: root.replying
+                            labelled: root.actionLabelsShown
                             size: "sm"
                             onCard: true
                             icon.name: "reply"
@@ -843,12 +849,24 @@ T.Control {
                         }
                         IconButton {
                             visible: !root.readOnly && !root.draft && root.canReplyAll
+                            labelled: root.actionLabelsShown
                             size: "sm"
                             onCard: true
                             icon.name: "reply-all"
                             text: qsTr("Reply all")
                             kbd: Keymap.hint(root.replyAllFirst ? "mail.reply" : "mail.replyAll")
                             onClicked: root.replyAllClicked()
+                        }
+                        IconButton {
+                            objectName: "messageForwardButton"
+                            visible: root.actionLabels && !root.readOnly && !root.draft
+                            labelled: root.actionLabelsShown
+                            size: "sm"
+                            onCard: true
+                            icon.name: "forward"
+                            text: qsTr("Forward")
+                            kbd: Keymap.hint("mail.forward")
+                            onClicked: root.forwardClicked()
                         }
                         IconButton {
                             visible: !root.readOnly && !root.draft

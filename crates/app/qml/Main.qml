@@ -164,7 +164,8 @@ Window {
         // LK Mail starts with false: the classic list marks an unread thread itself.
         property bool dimReadThreads: false
         // What the sidebar counts: new (new mail since you last looked) | unread (every unread thread).
-        property string sidebarCounts: "new"
+        // LK Mail starts with unread, as the classic mail clients count; upstream starts with new.
+        property string sidebarCounts: "unread"
         property bool relativeTimestamps: true
         property bool matchHtmlMail: true
         // system (the desktop's setting) | full | reduced

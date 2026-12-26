@@ -12,6 +12,8 @@ Item {
     readonly property string text: Format.count(value)
     property QtObject style: Theme.text.label
     property color color: Theme.fg
+    // The weight of the figures; the style's own by default.
+    property int weight: style.font.weight
 
     implicitWidth: current.implicitWidth
     implicitHeight: current.implicitHeight
@@ -39,6 +41,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             style: root.style
             color: root.color
+            font.weight: root.weight
             font.features: { "tnum": 1 }
         }
     }
