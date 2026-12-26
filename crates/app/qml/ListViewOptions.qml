@@ -38,6 +38,8 @@ Item {
     function showViews(json) { stored.views = json }
     readonly property var views: JSON.parse(stored.views || "{}")
     // The Classic density starts each mailbox in groups by date, as the classic mail clients do.
+    // The control that opens the options where the pane's own button does not show.
+    property Item anchorItem: null
     readonly property string defaultGroup: density === "classic" ? "date" : "none"
     readonly property var view: views[key] ?? { group: defaultGroup, only: [] }
     readonly property string group: view.group === "account" && oneAccount ? "none" : view.group
@@ -154,7 +156,7 @@ Item {
         id: popover
         property real closedAt: 0
         onClosed: closedAt = Date.now()
-        anchor: options.pane.viewButton
+        anchor: options.anchorItem ?? options.pane.viewButton
         value: ({ density: options.density, previews: options.previews, group: options.group, only: options.only })
         scopeName: options.scopeName
         oneAccount: options.oneAccount

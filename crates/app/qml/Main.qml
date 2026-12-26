@@ -1001,6 +1001,8 @@ Window {
             enabled: shell.enabled
             collapsed: appearanceSettings.ribbonCollapsed
             buttonsRoom: windowButtons.visible ? windowButtons.room : 0
+            searchHosted: stage.ribbonShown
+            canRefresh: (shell.item?.accounts.length ?? 0) > 0
             hasTarget: (shell.item?.readerActions.target ?? -1) >= 0
             single: hasTarget && !shell.item.readerActions.onSelection
             canReplyAll: shell.item?.readerActions.current?.canReplyAll ?? true
@@ -1292,7 +1294,7 @@ Window {
             : window.displayingCalendar ? calendar.item : shell.item
         inset: stage.ribbonAtCorner ? 0 : page?.islands ? 6 : 0
         rowHeight: stage.ribbonAtCorner ? ribbon.titleRowHeight : 48
-        onPrimary: stage.ribbonAtCorner
+        onPrimary: stage.ribbonAtCorner && ribbon.titleOnPrimary
         cornerRadius: inset > 0 ? Theme.radiusMd : 0
         // In line with the actions of the header below: the calendar toolbar (56 px), a list
         // page's title row, else the reader toolbar's and the pages' 48 px row.
@@ -1356,6 +1358,7 @@ Window {
         switch (id) {
         case "compose": mail.compose.newMessage("toolbar"); break
         case "search": mail.listPane.search.input.forceActiveFocus(Qt.MouseFocusReason); break
+        case "refresh": mail.refreshMail(); break
         case "sidebar": mail.toggleSidebar(Qt.MouseFocusReason); break
         case "readingPane": mail.togglePane(); break
         case "fullView": mail.toggleFullView(); break
@@ -1495,6 +1498,8 @@ Window {
     }
     Binding { target: shell.item; property: "commandCenter"; value: commandCenter; when: !!shell.item }
     Binding { target: shell.item; property: "ribbonShown"; value: stage.ribbonShown; when: !!shell.item }
+    // The list's search field is in the ribbon's title row while the ribbon shows.
+    Binding { target: shell.item?.listPane ?? null; property: "searchHost"; value: ribbon.searchSlot; when: stage.ribbonShown }
 
     // The last account removed: first-run setup starts again from Welcome.
     Connections {

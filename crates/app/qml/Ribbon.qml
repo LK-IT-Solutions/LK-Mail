@@ -29,7 +29,17 @@ Item {
 
     // The title row is the window's top edge: the window buttons are at its end, and a press on
     // its empty part moves the window (WindowChrome).
-    readonly property int titleRowHeight: 36
+    readonly property int titleRowHeight: 40
+    // The title row is in the primary color where that color is dark (the light themes). In a
+    // dark theme the primary color is light, and a row of it over a dark window was too bright:
+    // the row is then in the selected row's color.
+    readonly property bool titleOnPrimary: Theme.primary.hslLightness < 0.5
+    // The place of the search in the title row. Main moves the list's search field there
+    // (`searchHosted`); without it, a button of the same look asks for the search.
+    readonly property alias searchSlot: searchSlot
+    property bool searchHosted: false
+    // A sync can start: an account is there.
+    property bool canRefresh: true
     readonly property int tabRowHeight: 36
     readonly property int bodyHeight: 80
     // The middle of the title row, for the window buttons beside it.
@@ -64,6 +74,8 @@ Item {
                 { id: "starKey", label: qsTr("Star"), icon: "star", kbd: "mail.star" }] },
             { title: qsTr("Find"), items: [
                 { id: "search", label: qsTr("Search"), icon: "search", kbd: "workspace.search" }] },
+            { title: qsTr("Send / receive"), items: [
+                { id: "refresh", label: qsTr("Check for new mail"), icon: "refresh", kbd: "" }] },
         ],
         view: [
             { title: qsTr("Layout"), items: [
@@ -92,6 +104,7 @@ Item {
         case "spam": return hasTarget && !inSpam
         case "delete": case "archiveKey": case "move": case "readKey": case "starKey": return hasTarget
         case "fullView": return fullViewAvailable
+        case "refresh": return canRefresh
         }
         return true
     }
@@ -205,17 +218,23 @@ Item {
             objectName: "ribbonTitleRow"
             Layout.fillWidth: true
             Layout.preferredHeight: root.titleRowHeight
-            color: Theme.primary
+            color: root.titleOnPrimary ? Theme.primary : Theme.surfaceSelected
 
-            // The search: a field to look at, a button to use. It asks for the list's search, as
-            // the Search command does.
-            T.AbstractButton {
-                id: searchBox
-                objectName: "ribbonSearch"
+            Item {
+                id: searchSlot
+                objectName: "ribbonSearchSlot"
                 anchors.centerIn: parent
                 // In the middle, and clear of the window buttons at the row's end.
                 width: Math.max(120, Math.min(520, parent.width - 2 * (root.buttonsRoom + Theme.space4)))
-                height: 26
+                height: Theme.controlMd
+            }
+            // With no search field in the slot: a field to look at, a button to use. It asks for
+            // the list's search, as the Search command does.
+            T.AbstractButton {
+                id: searchBox
+                objectName: "ribbonSearch"
+                visible: !root.searchHosted
+                anchors.fill: searchSlot
                 leftPadding: Theme.space3
                 rightPadding: Theme.space3
                 spacing: Theme.space2

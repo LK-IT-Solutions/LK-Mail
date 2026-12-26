@@ -38,8 +38,15 @@ AppFrame {
     property alias accountStyle: list.accountStyle
     // Settings › Appearance › Sidebar counts: unread threads, not new mail.
     property bool countUnread: false
-    // LK Mail's ribbon is over the mail: it composes, so the sidebar's Compose button goes.
+    // LK Mail's ribbon is over the mail: it composes, so the sidebar's Compose button goes. With
+    // the Classic density the list's title row goes too: the folder tree names the mailbox, the
+    // ribbon syncs, and the button at the end of the tab row opens the View options.
     property bool ribbonShown: false
+    readonly property bool classicHead: ribbonShown && density === "classic"
+    function refreshMail() {
+        status.askRefresh()
+        root.scope < 0 ? MailService.retry() : MailService.retryAccount(root.scope)
+    }
     signal densityRequested(string value)
     signal previewsRequested(bool on)
     readonly property alias listOptions: listOptions
@@ -280,6 +287,7 @@ AppFrame {
         shell: root
         model: inbox
         pane: list
+        anchorItem: root.classicHead && !inbox.searching && arrangement.visible ? arrangement : null
         density: root.density
         previews: root.previews
         onDensityRequested: v => root.densityRequested(v)
@@ -2020,10 +2028,9 @@ AppFrame {
         // (an account opened, the poll, push) show in the footer only, or the button turned
         // nearly all the time and looked slow.
         refreshing: status.refreshing
-        onRefreshClicked: {
-            status.askRefresh()
-            root.scope < 0 ? MailService.retry() : MailService.retryAccount(root.scope)
-        }
+        onRefreshClicked: root.refreshMail()
+        // A search keeps the row: it names the search, and has the View options.
+        titleVisible: !root.classicHead || inbox.searching
         enabled: root.mailContentActive
         markAccounts: !listOptions.oneAccount && listOptions.group !== "account"
         accountMarks: {
@@ -2193,6 +2200,7 @@ AppFrame {
                 }
                 Item { Layout.fillWidth: true }
                 Button {
+                    id: arrangement
                     objectName: "listArrangement"
                     visible: !root.draftsView && !root.outboxView
                     variant: "ghost"

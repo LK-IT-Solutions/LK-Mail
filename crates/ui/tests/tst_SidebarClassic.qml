@@ -5,15 +5,15 @@ import Hyperbox.Ui
 import "support"
 
 // Run by crates/app/tests/qml.rs. Sidebar with `classic` (the Classic density) is a folder tree:
-// the rows have no icon, no "Folders" label is between the mailboxes and the folders, Favorites is
-// the first group (the Inbox and the folders in `favorites`), and with one account the panel's
-// head goes and the account's address is the second group's head. A group's head closes and opens
-// it. The folder menu says `favoriteToggled`. `composeShown: false` takes the Compose button away.
-// Without `classic` the sidebar is as before.
+// the rows have no icon, no "Folders" label is between the mailboxes and the folders, the panel
+// has no head, Favorites is the first group (the Inbox and the folders in `favorites`), and each
+// account is a group under its address. With more accounts Favorites has the mailboxes of all
+// accounts. A group's head closes and opens it. The folder menu says `favoriteToggled`.
+// `composeShown: false` takes the Compose button away. Without `classic` the sidebar is as before.
 Item {
     id: test
     readonly property bool busy: driver.busy
-    width: 640
+    width: 960
     height: 520
 
     function check(ok, what) {
@@ -39,6 +39,11 @@ Item {
         { key: "", folder: "Clients", label: "Clients", icon: "folder", depth: 0, count: 2 }
     ] }]
 
+    readonly property var two: accounts.concat([{ id: 2, name: "Work", address: "omar@example.com", open: true, unread: 1, rows: [
+        { key: "inbox", folder: "", label: "Inbox", icon: "inbox", depth: 0, count: 1 },
+        { key: "", folder: "Bills", label: "Bills", icon: "folder", depth: 0, count: 0 }
+    ] }])
+
     RowLayout {
         anchors.fill: parent
         spacing: 0
@@ -53,6 +58,19 @@ Item {
             countUnread: true
             accounts: test.accounts
             selectedAccount: 1
+        }
+        Sidebar {
+            id: many
+            Layout.preferredWidth: 320
+            Layout.fillHeight: true
+            classic: true
+            composeShown: false
+            favorites: [{ account: 2, folder: "Bills" }]
+            countUnread: true
+            accounts: test.two
+            unified: 4
+            selectedAccount: -1
+            selectedKey: "inbox"
         }
         Sidebar {
             id: usual
@@ -77,18 +95,29 @@ Item {
                   check(shown(usual, "panelHead").length === 1 && named(usual, "panelTitle")[0].text === "Example", "the usual head is the name")
                   check(shown(classic, "favoritesGroup").length === 1 && shown(usual, "favoritesGroup").length === 0, "only the tree has Favorites")
                   check(words(classic, "lina@example.com").length === 1, "the address is the account group's head")
+                  const before = shown(classic, "groupChevronBefore")
+                  check(before.length === 2 && before[1].mapToItem(classic, 0, 0).x < words(classic, "lina@example.com")[0].mapToItem(classic, 0, 0).x,
+                        "a tree group's chevron is before its name: " + before.length)
+                  check(shown(usual, "groupChevronBefore").length === 0, "the usual sidebar has no such chevron")
                   check(shown(classic, "favoriteInbox").length === 1, "Favorites has the Inbox")
                   check(shown(classic, "favoriteFolder").length === 1 && shown(classic, "favoriteFolder")[0].text === "Clients", "Favorites has the chosen folder")
                   check(words(classic, "Folders").length === 0, "no Folders label in the classic sidebar")
                   check(words(usual, "Folders").length === 1, "the usual sidebar has the Folders label")
+                  // More accounts: a group for each, and the mailboxes of all accounts in Favorites.
+                  check(shown(many, "panelHead").length === 0, "more accounts: no head in the panel")
+                  check(shown(many, "accountGroup").length === 2, "a group for each account: " + shown(many, "accountGroup").length)
+                  check(words(many, "lina@example.com").length === 1 && words(many, "omar@example.com").length === 1, "each group's head is its address")
+                  check(shown(many, "favoriteInbox").length === 0 && words(many, "Unified Inbox").length === 1, "Favorites has the Unified Inbox, once")
+                  check(words(many, "Inbox").length === 2, "each account has its Inbox: " + words(many, "Inbox").length)
+                  check(shown(many, "favoriteFolder").length === 1 && shown(many, "favoriteFolder")[0].text === "Bills", "a favorite of the second account")
                   named(classic, "accountGroup")[0].head.clicked()
               } },
-            { what: "the account's head closes its rows", until: () => !classic.treeOpen && words(classic, "Sent").length === 0,
+            { what: "the account's head closes its rows", until: () => classic.closedAccounts[1] === true && words(classic, "Sent").length === 0,
               then: () => {
                   check(shown(classic, "favoriteInbox").length === 1, "Favorites stays open")
                   named(classic, "accountGroup")[0].head.clicked()
               } },
-            { what: "the head opens the rows again", until: () => classic.treeOpen && words(classic, "Sent").length === 1,
+            { what: "the head opens the rows again", until: () => !classic.closedAccounts[1] && words(classic, "Sent").length === 1,
               then: () => {
                   // Clients is a favorite: its menu takes it away. Sent is no folder, so the tree's
                   // other folder row is Clients too.
