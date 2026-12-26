@@ -1018,14 +1018,15 @@ Item {
             SettingCard {
                 SettingRow {
                     title: qsTr("Density")
-                    description: qsTr("Comfortable adds a subject line.")
+                    description: qsTr("Comfortable adds a subject line. Classic shows the sender, the subject and the preview on three lines.")
                     Segmented {
                         id: densityControl
-                        Layout.preferredWidth: Theme.px(240)
+                        Layout.preferredWidth: Theme.px(340)
                         label: qsTr("Density")
                         options: [
                             { value: "compact", label: qsTr("Compact") },
-                            { value: "comfortable", label: qsTr("Comfortable") }
+                            { value: "comfortable", label: qsTr("Comfortable") },
+                            { value: "classic", label: qsTr("Classic") }
                         ]
                         value: root.appearance.density
                         onActivated: v => root.appearance.density = v

@@ -95,11 +95,13 @@ T.Button {
             elide: Text.ElideRight
             text: control.text
         }
-        // .hb-folders__count: 400 12px/16px, tabular, fg-subtle; danger for a failed Outbox.
+        // .hb-folders__count: 400 12px/16px, tabular, fg-subtle; danger for a failed Outbox. A
+        // count of unread threads is in the accent at 600, as the classic mail clients show it.
         RollingNumber {
             visible: control.count > 0 && control.health === ""
             style: Theme.text.caption
-            color: control.countDanger ? Theme.danger : Theme.fgSubtle
+            weight: control.countUnread && !control.countDanger ? 600 : 400
+            color: control.countDanger ? Theme.danger : control.countUnread ? Theme.accent : Theme.fgSubtle
             value: control.count
         }
         // .hb-side__health: a 14 px icon.

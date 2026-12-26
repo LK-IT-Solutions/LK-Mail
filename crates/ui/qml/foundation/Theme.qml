@@ -220,6 +220,7 @@ QtObject {
     readonly property int controlMd: 32
     readonly property int rowCompact: 34
     readonly property int rowComfortable: 56
+    readonly property int rowClassic: 78
     readonly property int railWidth: 76
     readonly property int sidebarWidth: 240
     readonly property int sidebarWidthMin: 208

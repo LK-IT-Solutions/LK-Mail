@@ -11,6 +11,8 @@ is not in the catalog shows in English. Run this after each merge of upstream:
     python3 tools/i18n.py --check    # fail when a German text lost a placeholder, a tag or a form
 
 A catalog entry is `"source": "German"`, or `"source": ["one", "other"]` for a text with `%n`.
+A text with two meanings in German gives its second one a disambiguation,
+`qsTr("Archive", "mailbox")`; the entry of that one is `"Archive\u0004mailbox"`.
 """
 
 import json
@@ -23,8 +25,10 @@ ROOTS = ('crates/app/qml', 'crates/ui/qml')
 CATALOG = Path('crates/app/i18n/de.json')
 
 STRING = r'"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\''
-# qsTr( "a" + "b" … : the literals lupdate would join.
-CALL = re.compile(r'\bqsTr\(\s*((?:%s)(?:\s*\+\s*(?:%s))*)\s*([,)])' % (STRING, STRING))
+# qsTr( "a" + "b" … : the literals lupdate would join. Then the disambiguation, if the call has one.
+CALL = re.compile(r'\bqsTr\(\s*((?:%s)(?:\s*\+\s*(?:%s))*)\s*(?:,\s*(%s)\s*)?[,)]' % (STRING, STRING, STRING))
+# Between a source text and its disambiguation in a catalog entry.
+MEANING = '\x04'
 PART = re.compile(STRING)
 ESCAPE = re.compile(r'\\(u[0-9a-fA-F]{4}|x[0-9a-fA-F]{2}|.)', re.S)
 SIMPLE = {'n': '\n', 't': '\t', 'r': '\r', '0': '\0', 'b': '\b', 'f': '\f', 'v': '\v'}
@@ -49,7 +53,9 @@ def sources():
         text = Path(path).read_text(encoding='utf-8')
         for m in CALL.finditer(text):
             source = ''.join(unescape(p) for p in PART.findall(m.group(1)))
-            found[source] = found.get(source, False) or '%n' in source
+            meaning = unescape(m.group(2)) if m.group(2) else ''
+            entry = source + MEANING + meaning if meaning else source
+            found[entry] = found.get(entry, False) or '%n' in source
     return found
 
 
@@ -59,22 +65,23 @@ TAG = re.compile(r'</?[a-zA-Z][^>]*>')
 
 def faults(found, catalog):
     """What would show wrong: a lost placeholder or tag, a count text without its two forms."""
-    for source, german in sorted(catalog.items()):
+    for entry, german in sorted(catalog.items()):
+        source = entry.split(MEANING)[0]
         forms = german if isinstance(german, list) else [german]
         if not forms or not all(isinstance(f, str) and f for f in forms):
-            yield source, 'an empty text'
+            yield entry, 'an empty text'
             continue
-        if found.get(source, '%n' in source) != isinstance(german, list):
-            yield source, 'a text with %n has two forms, any other text has one'
+        if found.get(entry, '%n' in source) != isinstance(german, list):
+            yield entry, 'a text with %n has two forms, any other text has one'
         if isinstance(german, list) and len(german) != 2:
-            yield source, 'two forms: for 1, and for any other count'
+            yield entry, 'two forms: for 1, and for any other count'
         for form in forms:
             if sorted(PLACE.findall(form)) != sorted(PLACE.findall(source)):
-                yield source, 'the placeholders differ'
+                yield entry, 'the placeholders differ'
             if sorted(TAG.findall(form)) != sorted(TAG.findall(source)):
-                yield source, 'the tags differ'
+                yield entry, 'the tags differ'
             if (source[:1].isspace() and not form[:1].isspace()) or (source[-1:].isspace() and not form[-1:].isspace()):
-                yield source, 'the space at the start or the end is lost'
+                yield entry, 'the space at the start or the end is lost'
 
 
 def main():

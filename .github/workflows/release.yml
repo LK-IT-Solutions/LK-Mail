@@ -556,6 +556,12 @@ jobs:
         with:
           path: ~/.cache/cargo-xwin
           key: cargo-xwin-1
+      # The cache also holds cargo-xwin's `clang-cl` link, which names the clang of the runner that
+      # saved it. On a runner with another clang, cargo-xwin stopped at that link ("Failed to setup
+      # clang-cl symlink ... File exists"). Without the link, cargo-xwin makes a new one.
+      - name: MSVC CRT and Windows SDK (no clang-cl link from the cache)
+        if: runner.environment == 'github-hosted'
+        run: rm -f ~/.cache/cargo-xwin/clang-cl
       # The build tools (moc, rcc, qmlcachegen, qsb) come from the Linux Qt of the same version.
       - name: Qt for Linux (the build tools)
         uses: jurplel/install-qt-action@v4

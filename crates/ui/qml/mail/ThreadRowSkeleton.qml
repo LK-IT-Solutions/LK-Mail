@@ -11,7 +11,7 @@ ColumnLayout {
     property int rows: 6
     property string density: "compact"
     property bool wide: false
-    readonly property int rowHeight: density === "comfortable" ? Theme.rowComfortable : Theme.rowCompact
+    readonly property int rowHeight: density === "classic" ? Theme.rowClassic : density === "comfortable" ? Theme.rowComfortable : Theme.rowCompact
     // The wait before the rows show, in ms (Theme.timing.delaySkeleton).
     property int delay: Theme.timing.delaySkeleton
 
@@ -83,9 +83,10 @@ ColumnLayout {
                 Layout.minimumWidth: 0
                 percent: skeletonRow.barWidths[1]
             }
+            snippetComponent: Bar { percent: skeletonRow.barWidths[0] }
             metaItems: [
                 // Compact rows always reserve space for the account mark.
-                Item { visible: !skeletonRow.comfortable; implicitWidth: 6 },
+                Item { visible: !skeletonRow.stacked; implicitWidth: 6 },
                 Bar {
                     implicitWidth: skeletonRow.timeWidth
                     implicitHeight: Theme.text.caption.lineHeight

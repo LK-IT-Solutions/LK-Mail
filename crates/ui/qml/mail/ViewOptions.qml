@@ -15,7 +15,7 @@ import Hyperbox.Ui
 Popover {
     id: root
 
-    // { density: compact | comfortable, previews, group: none | date | sender | account, only: [unread, starred, files, people] }
+    // { density: compact | comfortable | classic, previews, group: none | date | sender | account, only: [unread, starred, files, people] }
     property var value: ({ density: "compact", previews: true, group: "none", only: [] })
     // The mailbox the second section belongs to ("Unified Inbox", "Inbox · Gmail").
     property string scopeName
@@ -131,7 +131,8 @@ Popover {
                 label: qsTr("Density")
                 options: [
                     { value: "compact", label: qsTr("Compact") },
-                    { value: "comfortable", label: qsTr("Comfortable") }
+                    { value: "comfortable", label: qsTr("Comfortable") },
+                    { value: "classic", label: qsTr("Classic") }
                 ]
                 value: root.value.density
                 onActivated: v => root.densityChanged(v)

@@ -11,7 +11,9 @@
 
 namespace {
 
-// One catalog for every context: a source text has the same text wherever QML shows it.
+// One catalog for every context: a source text has the same text wherever QML shows it. A text
+// with two meanings in German gives its second one a disambiguation, `qsTr("Archive", "mailbox")`;
+// the entry of that one is the source text, U+0004, then the disambiguation.
 class Catalog final : public QTranslator {
 public:
     Catalog(const QJsonObject &texts, QObject *parent) : QTranslator(parent)
@@ -34,9 +36,17 @@ public:
 
     // Two forms: the first for exactly 1, the second for every other count. Qt puts the count
     // in place of `%n` afterwards. A null result makes Qt show the source text.
-    QString translate(const char *, const char *sourceText, const char *, int n) const override
+    QString translate(const char *, const char *sourceText, const char *disambiguation,
+                      int n) const override
     {
-        const auto found = m_texts.constFind(QString::fromUtf8(sourceText));
+        const QString source = QString::fromUtf8(sourceText);
+        auto found = m_texts.constEnd();
+        if (disambiguation && *disambiguation) {
+            const QString entry = source + QLatin1Char('\x04') + QString::fromUtf8(disambiguation);
+            found = m_texts.constFind(entry);
+        }
+        if (found == m_texts.constEnd())
+            found = m_texts.constFind(source);
         if (found == m_texts.constEnd() || found->isEmpty())
             return {};
         const bool other = n >= 0 && n != 1 && found->size() > 1;

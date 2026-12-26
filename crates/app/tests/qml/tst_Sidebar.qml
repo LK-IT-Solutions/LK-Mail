@@ -100,8 +100,9 @@ Item {
         height: test.height
         selectedAccount: 41
         readonly property string longParent: "Organization/Engineering/Shared projects/Development/"
+        // A mailbox shows the name of its key, which the catalog translates, not the row's label.
         property var sample: [
-            { key: "sent", folder: "", label: "Sent", icon: "send", count: 0 },
+            { key: "sent", folder: "", label: "Sent mail", icon: "send", count: 0 },
             { key: "", folder: "Social", label: "Social", icon: "folder", count: 0 },
             { key: "", folder: "Work/2026", label: "2026", icon: "folder", count: 4 },
             { key: "", folder: "Travel/2026", label: "2026", icon: "folder", count: 1 },

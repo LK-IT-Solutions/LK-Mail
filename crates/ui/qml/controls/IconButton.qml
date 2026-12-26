@@ -4,6 +4,7 @@ import Hyperbox.Ui
 
 // An icon-only button. `text` is required: it is the accessible name and the tooltip.
 // IconButton { icon.name: "archive"; text: qsTr("Archive"); kbd: "E" }
+// `labelled` shows the text after the icon, for a row of actions that has room for their words.
 T.Button {
     id: control
 
@@ -18,6 +19,7 @@ T.Button {
     property bool tooltipAbove: false
     // A toggled-on state, such as Star on a starred thread.
     property bool active: false
+    property bool labelled: false
     // Draws a state without input, for the gallery and the state matrix: hover | active | focus.
     property string forceState: ""
     property real iconRotation: 0
@@ -61,12 +63,30 @@ T.Button {
     readonly property color foreground: !enabled ? Theme.fgDisabled : onInverse ? Theme.fgOnPrimary : showHover || active ? Theme.fg : Theme.fgMuted
 
     contentItem: Item {
-        Icon {
+        // Labelled: 8 px before the icon and after the text.
+        implicitWidth: control.labelled ? Math.ceil(content.implicitWidth) + 16 : 0
+        Row {
+            id: content
             anchors.centerIn: parent
-            name: control.icon.name
-            size: control.iconSize
-            color: control.foreground
-            rotation: control.iconRotation
+            spacing: 6
+            Icon {
+                anchors.verticalCenter: parent.verticalCenter
+                name: control.icon.name
+                size: control.iconSize
+                color: control.foreground
+                rotation: control.iconRotation
+            }
+            // Made only for a labelled button: most buttons show the icon alone.
+            Loader {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: control.labelled
+                active: control.labelled
+                sourceComponent: Label {
+                    style: Theme.text.labelSm
+                    color: control.foreground
+                    text: control.text
+                }
+            }
         }
     }
 
@@ -76,6 +96,9 @@ T.Button {
         radius: control.size === "sm" ? Theme.radiusSm : Theme.radiusMd
         color: !control.enabled ? "transparent" : control.showActive ? control.pressedFill : control.showHover ? control.hoverFill
              : control.active ? (control.onNav ? Theme.navSelected : Theme.surfaceSelected) : "transparent"
+        // A labelled button has an outline, so that its words read as one control.
+        border.width: control.labelled ? 1 : 0
+        border.color: Theme.line
         StateFade on color { instant: () => control.showHover || control.showActive }
 
         FocusRing {

@@ -146,6 +146,8 @@ ColumnLayout {
     property var replyLine: null
     // Settings › Compose › Default reply is Reply all: the cards' key hints swap.
     property bool replyAllFirst: false
+    // The cards show Reply, Reply all and Forward with their words (the Classic density).
+    property bool actionLabels: false
     signal replyLineOpened()
     signal replyLineDiscarded()
     // A draft card's Edit draft and Discard (artboard ThreadDraft, step card): `message` is its
@@ -973,8 +975,10 @@ ColumnLayout {
             onContextRequested: (anchor, x, y, keyboard) => root.messageMenuRequested(message, anchor, x, y, keyboard, null)
             canReplyAll: message?.can_reply_all === true
             replyAllFirst: root.replyAllFirst
+            actionLabels: root.actionLabels
             onReplyClicked: root.composeRequested("reply", messageId)
             onReplyAllClicked: root.composeRequested("replyAll", messageId)
+            onForwardClicked: root.composeRequested("forward", messageId)
             onEditDraftClicked: root.draftEditRequested(message)
             onDiscardDraftClicked: root.draftDiscardRequested(message)
             replying: messageId === root.replyMessage

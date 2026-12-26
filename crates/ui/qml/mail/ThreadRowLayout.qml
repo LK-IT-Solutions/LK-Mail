@@ -8,11 +8,16 @@ T.ItemDelegate {
     id: row
     property string density: "compact"
     readonly property bool comfortable: density === "comfortable"
-    readonly property int rowHeight: comfortable ? Theme.rowComfortable : Theme.rowCompact
+    // Classic: sender, subject and snippet on three lines, with no avatar.
+    readonly property bool classic: density === "classic"
+    readonly property bool stacked: comfortable || classic
+    readonly property int rowHeight: classic ? Theme.rowClassic : comfortable ? Theme.rowComfortable : Theme.rowCompact
     property alias leadItems: leadCell.data
     property Component avatarComponent
     property alias senderItems: senderCell.data
     property alias subjectItems: line.data
+    // Classic: what the third line shows.
+    property Component snippetComponent
     property alias metaItems: metaCell.data
     readonly property alias subjectCellWidth: line.width
     // Where the subject and the meta begin in the row, the gap before the meta with it.
@@ -25,7 +30,7 @@ T.ItemDelegate {
     property bool wide: false
     readonly property int leadWidth: 14
     readonly property int senderWidth: wide ? 180 : 112
-    readonly property int avatarSize: comfortable ? 32 : 20
+    readonly property int avatarSize: comfortable ? 32 : classic ? 0 : 20
     readonly property int timeWidth: 38
 
     implicitWidth: Math.round(Math.max(implicitBackgroundWidth + leftInset + rightInset, implicitContentWidth + leftPadding + rightPadding))
@@ -50,30 +55,32 @@ T.ItemDelegate {
             Layout.fillHeight: true
         }
 
-        // The avatar and its skeleton occupy this cell in both densities.
+        // The avatar and its skeleton occupy this cell in Compact and Comfortable.
         Loader {
+            visible: !row.classic
             Layout.preferredWidth: row.avatarSize
             Layout.minimumWidth: row.avatarSize
             Layout.maximumWidth: row.avatarSize
-            sourceComponent: row.avatarComponent
+            sourceComponent: row.classic ? null : row.avatarComponent
         }
 
-        // Sender, then subject and snippet: side by side (compact) or stacked 2 px apart (comfortable).
+        // Sender, then subject and snippet: side by side (compact) or stacked 2 px apart
+        // (comfortable); classic gives the snippet a third line.
         GridLayout {
             Layout.fillWidth: true
             Layout.fillHeight: false
             Layout.minimumWidth: 0
-            columns: row.comfortable ? 1 : 2
+            columns: row.stacked ? 1 : 2
             columnSpacing: row.spacing
             rowSpacing: 2
 
             // The name (cut with an ellipsis) and the message count, 6 px apart.
             RowLayout {
                 id: senderCell
-                Layout.fillWidth: row.comfortable
-                Layout.preferredWidth: row.comfortable ? -1 : row.senderWidth
-                Layout.minimumWidth: row.comfortable ? 0 : row.senderWidth
-                Layout.maximumWidth: row.comfortable ? Number.POSITIVE_INFINITY : row.senderWidth
+                Layout.fillWidth: row.stacked
+                Layout.preferredWidth: row.stacked ? -1 : row.senderWidth
+                Layout.minimumWidth: row.stacked ? 0 : row.senderWidth
+                Layout.maximumWidth: row.stacked ? Number.POSITIVE_INFINITY : row.senderWidth
                 Layout.fillHeight: false
                 // 6 px between name and count as a margin, so the trailing filler adds no spacing.
                 spacing: 0
@@ -88,17 +95,25 @@ T.ItemDelegate {
                 Layout.minimumWidth: 0
                 spacing: 0
             }
+
+            Loader {
+                visible: row.classic
+                Layout.fillWidth: true
+                Layout.minimumWidth: 0
+                sourceComponent: row.classic ? row.snippetComponent : null
+            }
         }
 
         // Meta: attachment, account dot (compact only) and time, 8 px apart. Comfortable: at the
-        // top, 11 px down (.hb-thread--comfortable .hb-thread__meta).
+        // top, 11 px down (.hb-thread--comfortable .hb-thread__meta). Classic: beside the subject,
+        // the middle line (4 px down, for the sender's taller line).
         RowLayout {
             id: metaCell
             Layout.fillWidth: false
             Layout.fillHeight: false
             Layout.minimumWidth: implicitWidth // an `auto` grid column never shrinks
             Layout.alignment: row.comfortable ? Qt.AlignTop : Qt.AlignVCenter
-            Layout.topMargin: row.comfortable ? 11 : 0
+            Layout.topMargin: row.comfortable ? 11 : row.classic ? 4 : 0
             spacing: 8
         }
     }
