@@ -30,6 +30,11 @@ T.Pane {
     property string selectedFolder: ""
     // The numbers count unread threads, not new mail (Settings › Appearance › Sidebar counts).
     property bool countUnread: false
+    // The folder tree of the classic mail clients: the account's address is the head, and the
+    // rows have no icon and no "Folders" label between them.
+    property bool classic: false
+    // False where another control composes (LK Mail's ribbon).
+    property bool composeShown: true
     // The Unified Inbox's number (the total of the accounts'), and the Outbox ({ count, failed,
     // scheduled }: `scheduled` counts the mail that waits for its time).
     property int unified: 0
@@ -121,6 +126,7 @@ T.Pane {
     // The mailbox list is one Tab stop (roving): the current row. The arrows move inside it.
     component Entry: SidebarItem {
         readonly property bool tabStop: current
+        plain: root.classic
         Layout.fillWidth: true
         onIsland: root.island
         focusPolicy: tabStop || activeFocus ? Qt.TabFocus : Qt.NoFocus
@@ -165,7 +171,7 @@ T.Pane {
             }
         }
         SectionLabel {
-            visible: group.folders.length > 0
+            visible: group.folders.length > 0 && !root.classic
             text: qsTr("Folders")
         }
         FolderRows { accountData: group.accountData }
@@ -237,11 +243,15 @@ T.Pane {
                     Layout.fillWidth: true
                     style: Theme.text.subtitle
                     elide: Text.ElideRight
-                    text: root.account ? root.account.name : qsTr("All accounts")
+                    text: !root.account ? qsTr("All accounts")
+                        : root.classic && (root.account.address ?? "") !== "" ? root.account.address : root.account.name
                 }
             }
             Label {
+                objectName: "panelCaption"
                 Layout.fillWidth: true
+                // The classic head is the address: the line under it shows only a problem.
+                visible: !(root.classic && root.account && !root.account.health)
                 opacity: root.headerReveal
                 style: Theme.text.caption
                 color: root.account?.health ? Theme.danger : Theme.fgSubtle
@@ -253,6 +263,8 @@ T.Pane {
 
         Button {
             id: compose
+            objectName: "sidebarCompose"
+            visible: root.composeShown
             Layout.fillWidth: !root.fill
             Layout.preferredWidth: root.fill ? Math.min(320, root.availableWidth - 16 - root.islandGap) : -1
             Layout.leftMargin: 8
@@ -276,6 +288,7 @@ T.Pane {
             enabled: root.contextEnabled
             Layout.fillWidth: true
             Layout.fillHeight: true
+            Layout.topMargin: root.composeShown ? 0 : 6
             Layout.bottomMargin: root.islandGap
             Layout.rightMargin: root.islandGap
             contentHeight: column.implicitHeight + 16

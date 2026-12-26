@@ -179,6 +179,10 @@ Window {
         property bool hideTitleBar: true
         // The ribbon over the mail page (Ribbon.qml), and whether only its tab row shows.
         property bool ribbon: true
+        // The step of `lkDefaults()` that this profile has: Settings writes each default into
+        // the file on the first run, so a later change of a default reaches no profile that
+        // exists.
+        property int lkDefaults: 0
         property bool ribbonCollapsed: false
         // false: a mouse wheel notch moves at once, with no easing (WheelScroller).
         property bool smoothScrolling: true
@@ -1489,6 +1493,7 @@ Window {
         settings: settingsView.item
     }
     Binding { target: shell.item; property: "commandCenter"; value: commandCenter; when: !!shell.item }
+    Binding { target: shell.item; property: "ribbonShown"; value: stage.ribbonShown; when: !!shell.item }
 
     // The last account removed: first-run setup starts again from Welcome.
     Connections {
@@ -1539,11 +1544,27 @@ Window {
         }
     }
 
+    // LK Mail's classic view for a profile that an earlier release made: that release wrote its
+    // defaults into the file. A value that is still the old default becomes the new one; another
+    // value is the person's choice and stays. Each step runs once.
+    function lkDefaults() {
+        const a = appearanceSettings
+        if (a.lkDefaults >= 1) return
+        if (a.density === "compact") a.density = "classic"
+        if (a.dimReadThreads) a.dimReadThreads = false
+        if (a.sidebarCounts === "new") a.sidebarCounts = "unread"
+        if (a.relativeTimestamps) a.relativeTimestamps = false
+        if (a.mode === "system") a.mode = "light"
+        if (a.theme === "desktop") a.theme = "hyperbox"
+        a.lkDefaults = 1
+    }
+
     Component.onCompleted: {
         if (Platform.nativeMenuBar) menuBar = macMenuBar.createObject(window)
         showWhereChosen()
         if (updateFlow.startToast === "") updateFlow.firstRun()
         appTheme.migrate()
+        lkDefaults()
         // The colors of the last run, before the window shows.
         applyTheme()
         if (mailOpen) startMail()

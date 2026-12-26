@@ -38,6 +38,8 @@ AppFrame {
     property alias accountStyle: list.accountStyle
     // Settings › Appearance › Sidebar counts: unread threads, not new mail.
     property bool countUnread: false
+    // LK Mail's ribbon is over the mail: it composes, so the sidebar's Compose button goes.
+    property bool ribbonShown: false
     signal densityRequested(string value)
     signal previewsRequested(bool on)
     readonly property alias listOptions: listOptions
@@ -1679,6 +1681,8 @@ AppFrame {
                 selectedFolder: root.folder
                 unified: root.sidebarTotal
                 countUnread: root.countUnread
+                classic: root.density === "classic"
+                composeShown: !(classic && root.ribbonShown)
                 outbox: root.sidebarOutbox
                 // The header gives up its space as the account name flies to the list.
                 headerReveal: root.docked && root.scopeFlightNeeded ? dockMotion.progress : 1
@@ -1852,6 +1856,8 @@ AppFrame {
                 selectedFolder: root.folder
                 unified: root.sidebarTotal
                 countUnread: root.countUnread
+                classic: root.density === "classic"
+                composeShown: !(classic && root.ribbonShown)
                 outbox: root.sidebarOutbox
                 onComposeClicked: { overlay.finishChoice(); root.compose.newMessage("sidebar") }
                 onMailboxActivated: (account, key, folderName) => { overlay.finishChoice(); root.go(account, key, folderName) }
