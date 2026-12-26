@@ -135,7 +135,7 @@ Item {
                 into.unlock()
                 fake.imports(Object.assign({}, test.plan, { known: 2 }))
             } },
-            { what: "a Hyperbox with accounts: nothing here changes unless the person says so", until: () => into.shownView === "choose", then: () => {
+            { what: "a LK Mail with accounts: nothing here changes unless the person says so", until: () => into.shownView === "choose", then: () => {
                 same(into.take, { accounts: true, signIns: true, settings: false }, "the first choice")
                 check(into.row("accounts").detail === "1 new, 2 already here", "got " + into.row("accounts").detail)
                 check(into.row("settings").detail === "Replaces the settings here", "got " + into.row("settings").detail)
@@ -184,7 +184,7 @@ Item {
                 into.firstRun = false
                 fake.imports({ state: "newer" })
             } },
-            { what: "a file of a newer Hyperbox", until: () => into.shownView === "newer", then: () => {
+            { what: "a file of a newer LK Mail", until: () => into.shownView === "newer", then: () => {
                 click(into.primaryButton)
                 same(test.asked.splice(0), ["closed", "updates"], "Check for updates")
                 fake.imports({ state: "unreadable" })

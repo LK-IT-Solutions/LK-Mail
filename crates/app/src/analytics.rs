@@ -213,12 +213,10 @@ pub fn used(feature: Feature, via: Via) {
     });
 }
 
-/// The person's environment says no: `HYPERBOX_NO_ANALYTICS=1`, or the common
-/// `DO_NOT_TRACK=1`. The app then sends nothing at all, not even `app.settings.usage_data.disabled`.
+/// LK Mail has no analytics service, so no build sends usage data: the analytics never start and
+/// the switch stays off, as upstream does with `HYPERBOX_NO_ANALYTICS=1` or `DO_NOT_TRACK=1`.
 fn blocked() -> bool {
-    ["HYPERBOX_NO_ANALYTICS", "DO_NOT_TRACK"]
-        .iter()
-        .any(|name| std::env::var_os(name).is_some_and(|v| v == "1"))
+    true
 }
 
 /// The clean end of a run: `app.quit`, then what waits goes out (for at most 2 s; the rest waits
@@ -809,7 +807,7 @@ mod tests {
     #[test]
     fn a_panic_place_is_read_only_from_our_source() {
         let report =
-            "Hyperbox crash report\ntime: x\npanic: boom\nat: crates/app/src/service.rs:120:9\n";
+            "LK Mail crash report\ntime: x\npanic: boom\nat: crates/app/src/service.rs:120:9\n";
         assert_eq!(
             panic_place(report),
             SourcePlace::of("crates/app/src/service.rs", 120)

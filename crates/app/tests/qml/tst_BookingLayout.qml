@@ -68,7 +68,7 @@ Item {
             Form {}
             ColumnLayout {
                 Layout.fillWidth: true
-                Label { text: "How Hyperbox finds your free times" }
+                Label { text: "How LK Mail finds your free times" }
                 BookingFreeTimes {
                     id: free
                     Layout.fillWidth: true

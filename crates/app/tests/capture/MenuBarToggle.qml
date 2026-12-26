@@ -19,15 +19,15 @@ Item {
         timeout: 20000
         steps: [
             { what: "the item starts", then: () => {
-                Tray.start("Hyperbox Devel", "Open Hyperbox", "New Message", "Quit Hyperbox")
-                Tray.setStatus("Inbox clear", "Hyperbox: inbox clear")
+                Tray.start("LK Mail Devel", "Open LK Mail", "New Message", "Quit LK Mail")
+                Tray.setStatus("Inbox clear", "LK Mail: inbox clear")
                 Tray.setIcon(false, true)
               } },
             { what: "it hides", until: () => test.settled(1500), then: () => Tray.setShown(false) },
             { what: "it shows again", until: () => test.settled(1500), then: () => Tray.setShown(true) },
             { what: "its glyph changes", until: () => test.settled(1500), then: () => {
                 Tray.setIcon(true, true)
-                Tray.setStatus("3 new in Unified Inbox", "Hyperbox: 3 new")
+                Tray.setStatus("3 new in Unified Inbox", "LK Mail: 3 new")
               } },
             { what: "it hides and shows at once", until: () => test.settled(1500), then: () => {
                 Tray.setShown(false)

@@ -2,7 +2,7 @@
 //! matches wins:
 //!
 //! 1. `HYPERBOX_UPDATE_EXPLANATION` set at build time: a package; About shows that text.
-//! 2. `/opt/hyperbox/package.json` while the running program is inside `/opt/hyperbox/`: a
+//! 2. `/opt/lk-mail/package.json` while the running program is inside `/opt/lk-mail/`: a
 //!    package; About shows the marker's update command.
 //! 3. Velopack's install context (a release that `vpk pack` made: the AppImage, the macOS app
 //!    bundle), and the updater compiled in and not turned off with
@@ -22,8 +22,8 @@ pub const UPDATE_EXPLANATION: Option<&str> = option_env!("HYPERBOX_UPDATE_EXPLAN
 /// `HYPERBOX_DISABLE_AUTOUPDATE=1` at build time: no Velopack code runs, as the feature off (as
 /// Telegram's `TDESKTOP_DISABLE_AUTOUPDATE`), for packagers who build with default features.
 const DISABLE_AUTOUPDATE: Option<&str> = option_env!("HYPERBOX_DISABLE_AUTOUPDATE");
-/// Where a package (the AUR `hyperbox-bin`) installs Hyperbox and its marker.
-pub const PACKAGE_DIR: &str = "/opt/hyperbox";
+/// Where a package (the AUR `lk-mail-bin`) installs Hyperbox and its marker.
+pub const PACKAGE_DIR: &str = "/opt/lk-mail";
 const MARKER: &str = "package.json";
 
 #[derive(Clone, Debug, PartialEq)]
@@ -42,7 +42,7 @@ pub enum Kind {
 pub struct Package {
     /// The packager's build-time text; it replaces the command.
     pub explanation: Option<String>,
-    /// The exact command that updates Hyperbox (`yay -Syu hyperbox-bin`).
+    /// The exact command that updates Hyperbox (`yay -Syu lk-mail-bin`).
     pub command: Option<String>,
     /// The Version row's tag ("AUR"); "distribution package" when the marker says nothing.
     pub label: String,
@@ -52,7 +52,7 @@ pub struct Package {
     pub version: Option<String>,
 }
 
-/// `/opt/hyperbox/package.json`, written by the package. Every field may be missing.
+/// `/opt/lk-mail/package.json`, written by the package. Every field may be missing.
 #[derive(Deserialize, Default)]
 struct Marker {
     #[serde(default)]
@@ -220,7 +220,7 @@ pub fn note_lines(markdown: &str, max: usize) -> Vec<String> {
 mod tests {
     use super::*;
 
-    const AUR: &str = r#"{"manager":"pacman","label":"AUR","source":"the AUR","update":"yay -Syu hyperbox-bin","version":"0.1.0"}"#;
+    const AUR: &str = r#"{"manager":"pacman","label":"AUR","source":"the AUR","update":"yay -Syu lk-mail-bin","version":"0.1.0"}"#;
 
     fn facts<'a>(
         explanation: Option<&'a str>,
@@ -255,7 +255,7 @@ mod tests {
         let Kind::Package(p) = decide(&facts(None, Some(AUR), true)) else {
             panic!("not a package")
         };
-        assert_eq!(p.command.as_deref(), Some("yay -Syu hyperbox-bin"));
+        assert_eq!(p.command.as_deref(), Some("yay -Syu lk-mail-bin"));
         assert_eq!(p.label, "AUR");
         assert_eq!(p.source.as_deref(), Some("the AUR"));
         assert_eq!(p.version.as_deref(), Some("0.1.0"));
@@ -273,7 +273,7 @@ mod tests {
     #[test]
     fn an_appimage_and_a_source_build() {
         // An AppImage on a computer that also has the package: `read_marker` gives no text
-        // because the program is not in /opt/hyperbox, so the AppImage stays an AppImage.
+        // because the program is not in /opt/lk-mail, so the AppImage stays an AppImage.
         assert_eq!(decide(&facts(None, None, true)), Kind::SelfUpdating);
         assert_eq!(decide(&facts(None, None, false)), Kind::Source);
     }
@@ -281,7 +281,7 @@ mod tests {
     #[test]
     fn the_marker_counts_only_for_a_program_in_the_package_folder() {
         let root = tempfile::tempdir().unwrap();
-        let package = root.path().join("opt/hyperbox");
+        let package = root.path().join("opt/lk-mail");
         std::fs::create_dir_all(&package).unwrap();
         std::fs::write(package.join(MARKER), AUR).unwrap();
         assert_eq!(
@@ -289,7 +289,7 @@ mod tests {
             Some(AUR)
         );
         // An AppImage elsewhere on the same computer: no marker, so it stays an AppImage.
-        let appimage = root.path().join("home/Applications/Hyperbox.AppImage");
+        let appimage = root.path().join("home/Applications/LKMail.AppImage");
         let marker = marker_for(&appimage, &package);
         assert_eq!(marker, None);
         assert_eq!(

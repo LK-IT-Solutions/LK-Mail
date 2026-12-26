@@ -1,12 +1,12 @@
 # Brand files
 
-The brand is the "Hyperbox brand · hand-off" artboard of the [Hyperbox Brand](https://claude.ai/artifact/1eg3c19M1vYbHsxLLs1JNX) canvas. The rules for the logo:
+LK Mail uses the look of LK IT Solutions: deep green `#002917` and off-white `#F5F5F2`.
 
-- The wordmark is `hyperbox`, always lowercase, in Space Grotesk 700 with −4.5 % letter spacing. Never another weight.
-- Lockup: the icon is 1.6 × the font size, the gap is 0.45 × the font size, and the icon is centred on the word.
-- Clear space around the lockup: half the icon width. Smallest sizes: wordmark 14 px, icon 16 px.
-- Space Grotesk is for the logo and the website hero headline only. Everything else, the app UI included, is Geist and Geist Mono.
+| File | Use |
+| --- | --- |
+| `lk-mail-logo-green.png` | The logo on a light background (the README in the light theme). |
+| `lk-mail-logo-white.png` | The logo on a dark background (the README in the dark theme). |
 
-The app icons are in `crates/desktop/data/icons/hicolor/`.
+The app icon sources are in `crates/desktop/data/icons/brand/`. `crates/desktop/data/icons/build.py` makes every app, tray and installer icon from them; the results are in `crates/desktop/data/icons/`.
 
-`SpaceGrotesk-Bold.ttf` is the brand canvas's `SpaceGrotesk-Bold.woff2` as TTF, unchanged (SIL Open Font License 1.1, `OFL.txt`). The README banner (`crates/app/tests/capture/ReadmeBanner.qml`) loads it.
+`SpaceGrotesk-Bold.ttf` (SIL Open Font License 1.1, `OFL.txt`) comes from upstream: its README banner capture (`crates/app/tests/capture/ReadmeBanner.qml`) loads it.

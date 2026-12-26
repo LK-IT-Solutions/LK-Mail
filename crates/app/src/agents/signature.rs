@@ -73,7 +73,7 @@ pub(crate) fn apply(
     let mut sig = match before.map(Signature::from_stored) {
         Some(Ok(sig)) => sig,
         Some(Err(StoredError::Newer)) => {
-            return Err("A newer Hyperbox saved this signature. Change it in that version.".into());
+            return Err("A newer LK Mail saved this signature. Change it in that version.".into());
         }
         Some(Err(StoredError::Invalid)) | None => edit::start(name, address),
     };
@@ -179,7 +179,7 @@ fn set_fields(sig: &mut Signature, fields: &Value) -> Result<(), String> {
             .ok_or("Each link needs a url.")?;
         if url.chars().count() > MAX_FIELD || href(url).is_none() {
             return Err(format!(
-                "“{url}” is not a link Hyperbox can send: use http, https, mailto or tel."
+                "“{url}” is not a link LK Mail can send: use http, https, mailto or tel."
             ));
         }
         let label = match link.get("label") {
@@ -311,7 +311,7 @@ mod tests {
         let sig = apply(
             Some(&first),
             &SignatureInput {
-                text: Some("Hossam Ahmed\nHyperbox".into()),
+                text: Some("Hossam Ahmed\nLK Mail".into()),
                 for_new: Some(false),
                 for_replies: Some(true),
                 above_quote: Some(false),
@@ -323,7 +323,7 @@ mod tests {
         .unwrap()
         .unwrap();
         assert_eq!(sig.design, Design::Custom);
-        assert_eq!(text_part(&sig), "Hossam Ahmed\nHyperbox");
+        assert_eq!(text_part(&sig), "Hossam Ahmed\nLK Mail");
         assert!(!sig.for_new && sig.for_replies && !sig.above_quote);
         // Only a switch on the first form: its HTML stays as it was.
         let sig = apply(

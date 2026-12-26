@@ -6,7 +6,7 @@
 use std::path::Path;
 
 const VAR: &str = "HYPERBOX_PROFILE";
-const APP_ID: &str = "email.hyperbox.Hyperbox";
+const APP_ID: &str = "io.github.lk_it_solutions.LKMail";
 
 fn main() {
     let dir = std::env::var_os("CARGO_MANIFEST_DIR").expect("Cargo manifest directory");
@@ -42,16 +42,12 @@ fn main() {
         "{VAR} must be `release`, or a letter followed by letters, digits or _"
     );
     let (app_id, folder, slug) = if name.is_empty() {
-        (
-            APP_ID.to_owned(),
-            "Hyperbox".to_owned(),
-            "hyperbox".to_owned(),
-        )
+        (APP_ID.to_owned(), "LKMail".to_owned(), "lk-mail".to_owned())
     } else {
         (
             format!("{APP_ID}.{name}"),
-            format!("Hyperbox-{name}"),
-            format!("hyperbox-{}", name.to_lowercase()),
+            format!("LKMail-{name}"),
+            format!("lk-mail-{}", name.to_lowercase()),
         )
     };
     let app_path = format!("/{}", app_id.replace('.', "/"));

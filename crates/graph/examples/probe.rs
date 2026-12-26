@@ -51,9 +51,9 @@ use hyperbox_graph::{
 use jiff::{SignedDuration, Timestamp};
 use rusqlite::{Connection, OpenFlags, OptionalExtension};
 
-const PROBE_CALENDAR: &str = "Hyperbox probe";
-const PROBE_TITLE: &str = "Hyperbox probe";
-const DELETE_ME: &str = "Hyperbox probe (delete me)";
+const PROBE_CALENDAR: &str = "LK Mail probe";
+const PROBE_TITLE: &str = "LK Mail probe";
+const DELETE_ME: &str = "LK Mail probe (delete me)";
 
 #[tokio::main]
 async fn main() {
@@ -129,7 +129,7 @@ fn database() -> Result<PathBuf, String> {
 fn stored_account(account: AccountId) -> Result<Option<String>, String> {
     let flags = OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX;
     let conn = Connection::open_with_flags(database()?, flags)
-        .map_err(|_| "cannot read the Hyperbox database")?;
+        .map_err(|_| "cannot read the LK Mail database")?;
     mail_issuer(&conn, account)
 }
 
@@ -143,7 +143,7 @@ fn mail_issuer(conn: &Connection, account: AccountId) -> Result<Option<String>, 
         |row| row.get(0),
     )
     .optional()
-    .map_err(|_| "cannot read the accounts (a Hyperbox older than schema 16?)".to_owned())?
+    .map_err(|_| "cannot read the accounts (a LK Mail older than schema 16?)".to_owned())?
     .ok_or_else(|| "no account with this number".to_owned())
 }
 

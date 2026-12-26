@@ -97,7 +97,7 @@ Item {
             spacing: 0.45 * banner.word
             Image {
                 anchors.verticalCenter: parent.verticalCenter
-                source: Qt.resolvedUrl("../../../desktop/data/icons/hicolor/512x512/apps/email.hyperbox.Hyperbox.png")
+                source: Qt.resolvedUrl("../../../desktop/data/icons/hicolor/512x512/apps/io.github.lk_it_solutions.LKMail.png")
                 width: 1.6 * banner.word; height: width
                 mipmap: true
             }

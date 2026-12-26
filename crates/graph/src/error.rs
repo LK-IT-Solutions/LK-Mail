@@ -110,7 +110,7 @@ pub(crate) fn is_find_limit(body: &[u8]) -> bool {
 /// A part of the calendar window that cannot be split again still holds too many instances.
 pub(crate) fn find_limit() -> Error {
     Error::Rejected(
-        "Outlook has too many events in one day of this calendar for Hyperbox to read".into(),
+        "Outlook has too many events in one day of this calendar for LK Mail to read".into(),
     )
 }
 
@@ -261,7 +261,7 @@ pub(crate) fn no_message_id() -> Error {
 /// The mailbox has a folder named like the hidden folder of outgoing drafts, and it is not
 /// hidden: it is the person's, and drafts never go there.
 pub(crate) fn outgoing_taken() -> Error {
-    Error::Rejected("a folder in this mailbox has the name Hyperbox uses for large messages".into())
+    Error::Rejected("a folder in this mailbox has the name LK Mail uses for large messages".into())
 }
 
 /// Graph said the hidden folder exists (409), and a look did not find it yet: a new try

@@ -70,7 +70,7 @@ Item {
             { what: "General shows", until: () => !!test.named("usageDataRow"),
               then: () => {
                   test.select = test.named("showIn")
-                  check(!!test.select === Platform.dockOptional, "the row shows only where Hyperbox can leave the Dock")
+                  check(!!test.select === Platform.dockOptional, "the row shows only where LK Mail can leave the Dock")
                   if (!test.select) return
                   check(test.select.value === "dock", "the row shows the Dock only, got " + test.select.value)
                   check(test.select.items.map(o => o.label).join(",") === "Dock and menu bar,Dock only,Menu bar only",

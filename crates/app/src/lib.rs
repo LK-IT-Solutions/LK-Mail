@@ -62,6 +62,7 @@ pub mod text_editor;
 pub mod themes;
 pub mod thread_list_model;
 pub mod thread_reader;
+pub mod translation;
 pub mod tray;
 #[cfg(feature = "updater")]
 pub mod updater;
@@ -140,5 +141,5 @@ pub fn init() {
     hyperbox_ui::init();
     hyperbox_render::init();
     cxx_qt::init_crate!(hyperbox);
-    cxx_qt::init_qml_module!("Hyperbox");
+    cxx_qt::init_qml_module!("LK Mail");
 }

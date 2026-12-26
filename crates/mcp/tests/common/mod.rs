@@ -236,7 +236,7 @@ impl Host for FakeHost {
 
     async fn list_themes(&self) -> Result<Vec<Value>> {
         Ok(vec![
-            json!({"id": "hyperbox", "kind": "builtin", "name": "Hyperbox"}),
+            json!({"id": "hyperbox", "kind": "builtin", "name": "LK Mail"}),
             json!({"id": "custom:moss", "kind": "custom", "name": "Moss"}),
         ])
     }

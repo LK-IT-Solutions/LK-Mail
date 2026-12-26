@@ -121,7 +121,7 @@ Rectangle {
         switch (shownView) {
         case "locked": return unlock()
         case "newer":
-            if (firstRun) return Qt.openUrlExternally("https://hyperbox.email")
+            if (firstRun) return Qt.openUrlExternally("https://github.com/LK-IT-Solutions/LK-Mail/releases")
             close()
             return updatesRequested()
         case "damaged":
@@ -136,8 +136,8 @@ Rectangle {
 
     FileDialog {
         id: dialog
-        title: qsTr("Choose a Hyperbox file")
-        nameFilters: [qsTr("Hyperbox file (*.hyperbox)"), qsTr("All files (*)")]
+        title: qsTr("Choose a LK Mail file")
+        nameFilters: [qsTr("LK Mail file (*.hyperbox)"), qsTr("All files (*)")]
         onAccepted: root.open(String(selectedFile))
         onRejected: if (!root.shown) root.closed()
     }
@@ -150,17 +150,17 @@ Rectangle {
         switch (shownView) {
         case "opening": return [qsTr("Opening the file"), name]
         case "locked": return [qsTr("This file has a password"), name]
-        case "newer": return [qsTr("This file needs a newer Hyperbox"),
-            qsTr("A newer version of Hyperbox exported it. Update Hyperbox, then import the file again.")]
-        case "damaged": return [qsTr("Hyperbox could not read this file"),
+        case "newer": return [qsTr("This file needs a newer LK Mail"),
+            qsTr("A newer version of LK Mail exported it. Update LK Mail, then import the file again.")]
+        case "damaged": return [qsTr("LK Mail could not read this file"),
             qsTr("The file is damaged or not complete. Copy it again from the other computer, or export a new one. Nothing changed here.")]
-        case "unreadable": return [qsTr("Hyperbox could not read this file"),
-            qsTr("The file is gone, or this computer does not let Hyperbox open it. Nothing changed here.")]
+        case "unreadable": return [qsTr("LK Mail could not read this file"),
+            qsTr("The file is gone, or this computer does not let LK Mail open it. Nothing changed here.")]
         case "room": return [qsTr("There is not enough free space"),
-            qsTr("Hyperbox needs space to unlock the file. Free some space, then try again. Nothing changed here.")]
-        case "choose": return [qsTr("Import from Hyperbox"), from]
+            qsTr("LK Mail needs space to unlock the file. Free some space, then try again. Nothing changed here.")]
+        case "choose": return [qsTr("Import from LK Mail"), from]
         case "running": return [qsTr("Importing"), from]
-        case "summary": return [firstRun || (answer.added ?? 0) > 0 ? qsTr("Your Hyperbox is here") : qsTr("The import is done"),
+        case "summary": return [firstRun || (answer.added ?? 0) > 0 ? qsTr("Your LK Mail is here") : qsTr("The import is done"),
             qsTr("New mail syncs from your accounts now.")]
         case "ended": return [qsTr("The import did not finish"),
             qsTr("What came in stays. Import the file again to add the rest: nothing comes in twice.")]
@@ -186,7 +186,7 @@ Rectangle {
     readonly property string partNames: plan ? ["accounts", "signIns", "settings"].filter(p => plan.parts[p]).join(" ") : ""
     readonly property string note: {
         if (!plan || firstRun) return ""
-        const safe = qsTr("Hyperbox never deletes or replaces your accounts when it imports.")
+        const safe = qsTr("LK Mail never deletes or replaces your accounts when it imports.")
         return plan.parts.signIns || newAccounts === 0 ? safe
             : safe + " " + (newAccounts === 1 ? qsTr("This file has no passwords, so you sign in to the new account.")
                                               : qsTr("This file has no passwords, so you sign in to the new accounts."))
@@ -373,7 +373,7 @@ Rectangle {
                         loadingLabel: qsTr("Unlocking…")
                         text: ({
                             locked: qsTr("Unlock"),
-                            newer: root.firstRun ? qsTr("Open hyperbox.email") : qsTr("Check for updates"),
+                            newer: root.firstRun ? qsTr("Open the download page") : qsTr("Check for updates"),
                             damaged: qsTr("Choose another file"),
                             unreadable: qsTr("Choose another file"),
                             room: qsTr("Try again"),

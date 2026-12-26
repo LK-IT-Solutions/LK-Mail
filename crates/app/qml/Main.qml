@@ -19,7 +19,7 @@ Window {
     // theme; at the latest after `showAnyway` when the desktop does not answer.
     visible: false
     // The scope on screen (sidebar.md): "Inbox · Work · Hyperbox".
-    title: displayingCalendar && !settingsOpen ? (calendar.item?.windowTitle ?? qsTr("Unified Calendar · Hyperbox")) : shell.item && !settingsOpen ? shell.item.windowTitle : qsTr("Hyperbox")
+    title: displayingCalendar && !settingsOpen ? (calendar.item?.windowTitle ?? qsTr("Unified Calendar · LK Mail")) : shell.item && !settingsOpen ? shell.item.windowTitle : qsTr("LK Mail")
 
     // The window's round corners while the app draws its frame; 0 while it fills the screen or a
     // side of it, and where a window cannot be see-through (`cpp/window_chrome_linux.cpp` sets it).
@@ -422,7 +422,7 @@ Window {
         : trayUnified ? qsTr("%Ln New in Unified Inbox", "", badgeCount)
         : qsTr("%Ln New in Inbox", "", badgeCount)
     // A dev build names its profile, so its item and the release app's are told apart.
-    readonly property string trayName: AppInfo.profile ? qsTr("Hyperbox %1").arg(AppInfo.profile) : qsTr("Hyperbox")
+    readonly property string trayName: AppInfo.profile ? qsTr("LK Mail %1").arg(AppInfo.profile) : qsTr("LK Mail")
     readonly property string trayDescription: badgeCount === 0 ? qsTr("%1, inbox clear").arg(trayName)
         : trayUnified ? qsTr("%1, %Ln new in Unified Inbox", "", badgeCount).arg(trayName)
         : qsTr("%1, %Ln new in Inbox", "", badgeCount).arg(trayName)
@@ -469,7 +469,7 @@ Window {
         if (desktop.liveProfile && desktop.backgroundReady && !Tray.available
                 && !desktop.backgroundAllowed && !notificationPrefs.explainedDenial && shell.item && lookingAtMail) {
             notificationPrefs.explainedDenial = true
-            shell.item.compose.showToast({ message: qsTr("Your desktop does not let Hyperbox run in the background. Closing the window quits Hyperbox") })
+            shell.item.compose.showToast({ message: qsTr("Your desktop does not let LK Mail run in the background. Closing the window quits LK Mail") })
         }
     }
 
@@ -587,10 +587,10 @@ Window {
             const compose = shell.item.compose
             if (compose.sheet.visible) return
             if (updateFlow.startToast === "updated")
-                compose.showToast({ message: qsTr("Hyperbox is updated to %1").arg(updateFlow.version), action: qsTr("What is new") },
+                compose.showToast({ message: qsTr("LK Mail is updated to %1").arg(updateFlow.version), action: qsTr("What is new") },
                                   () => updateFlow.aboutRequested("notes"))
             else
-                compose.showToast({ message: qsTr("Hyperbox %1 did not install").arg(updatePrefs.restartVersion), action: qsTr("Details"), tone: "error" },
+                compose.showToast({ message: qsTr("LK Mail %1 did not install").arg(updatePrefs.restartVersion), action: qsTr("Details"), tone: "error" },
                                   () => updateFlow.aboutRequested("restart"))
             updateFlow.startToastShown()
         }
@@ -1456,7 +1456,7 @@ Window {
 
     function followDesktop() {
         applyTheme()
-        console.info("hyperbox: System theme from " + (DesktopTheme.sources.replace(/\n/g, ", ") || "no desktop settings"))
+        console.info("lk-mail: System theme from " + (DesktopTheme.sources.replace(/\n/g, ", ") || "no desktop settings"))
         // After the theme, which applies later in this turn: the first frame has it.
         Qt.callLater(openAtStart)
     }

@@ -37,12 +37,12 @@ impl From<Error> for Refusal {
     fn from(e: Error) -> Self {
         Refusal(match e {
             Error::Auth(_) => {
-                "The account needs sign-in in Hyperbox. Ask the person to sign in again \
-                 (Hyperbox › Settings › Accounts), then retry."
+                "The account needs sign-in in LK Mail. Ask the person to sign in again \
+                 (LK Mail › Settings › Accounts), then retry."
                     .into()
             }
             Error::Offline(m) => format!(
-                "Offline: {m} Hyperbox keeps changes and sends them when the account is online."
+                "Offline: {m} LK Mail keeps changes and sends them when the account is online."
             ),
             Error::Server { message, .. } => {
                 format!("The mail server is busy ({message}). Try again in a few minutes.")
@@ -293,8 +293,8 @@ impl<H: Host> Hub<H> {
                 }
                 if a.str("scope")?.is_some_and(|s| s != "this") {
                     return refuse(
-                        "Hyperbox can change only this occurrence for now (scope: this). \
-                         The person can change the series in Hyperbox.",
+                        "LK Mail can change only this occurrence for now (scope: this). \
+                         The person can change the series in LK Mail.",
                     );
                 }
                 let edit = EventEdit {
@@ -722,7 +722,7 @@ impl<H: Host> Hub<H> {
         match themes.iter().find(|t| t["id"] == id) {
             Some(t) if t["kind"] == "custom" => Ok(id.to_owned()),
             Some(_) => refuse(
-                "Hyperbox's own theme, Desktop and the stock themes cannot change. Make a \
+                "LK Mail's own theme, Desktop and the stock themes cannot change. Make a \
                  theme with create_theme instead.",
             ),
             None => refuse(format!(
@@ -747,8 +747,8 @@ impl<H: Host> Hub<H> {
             return Ok(());
         }
         refuse(format!(
-            "{NO_ACCESS}{} may not do this. The person can allow it in Hyperbox › Settings › \
-             AI › {} (the box “{}” in the Hyperbox group). Do not retry before that.",
+            "{NO_ACCESS}{} may not do this. The person can allow it in LK Mail › Settings › \
+             AI › {} (the box “{}” in the LK Mail group). Do not retry before that.",
             agent.name,
             agent.name,
             action.label()
@@ -950,7 +950,7 @@ impl<H: Host> Hub<H> {
             format!("“{}”", action.label())
         };
         refuse(format!(
-            "{NO_ACCESS}{} may not do this in {name}. The person can allow it in Hyperbox › \
+            "{NO_ACCESS}{} may not do this in {name}. The person can allow it in LK Mail › \
              Settings › AI › {} (the box {what} for {name}). Do not retry before that.",
             agent.name, agent.name
         ))
@@ -1040,12 +1040,12 @@ fn no_access_anywhere(agent: &Agent, needs: &[Action]) -> String {
         .iter()
         .all(|a| a.group() == crate::access::Group::Hyperbox)
     {
-        ("", " in the Hyperbox group")
+        ("", " in the LK Mail group")
     } else {
         (" in any account", "")
     };
     format!(
-        "{NO_ACCESS}{} may not use this tool{scope}. The person can allow it in Hyperbox › \
+        "{NO_ACCESS}{} may not use this tool{scope}. The person can allow it in LK Mail › \
          Settings › AI › {} (the box {}{group}).",
         agent.name,
         agent.name,

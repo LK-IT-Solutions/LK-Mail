@@ -165,16 +165,16 @@ Item {
         try { p = JSON.parse(detail) } catch (e) { p = null }
         const kind = p?.problem ?? ""
         if (kind === "notFound")
-            return qsTr("Hyperbox could not start “%1”: it is not on this computer. Check the editor in Settings › Advanced.").arg(p.program)
+            return qsTr("LK Mail could not start “%1”: it is not on this computer. Check the editor in Settings › Advanced.").arg(p.program)
         if (kind === "noWait")
-            return qsTr("%1 closes at once, so Hyperbox cannot tell when you are done. Check the editor in Settings › Advanced.").arg(s.subject)
+            return qsTr("%1 closes at once, so LK Mail cannot tell when you are done. Check the editor in Settings › Advanced.").arg(s.subject)
         if (kind === "noTerminal")
-            return qsTr("%1 runs in a terminal, and Hyperbox found none. Check the editor in Settings › Advanced.").arg(s.subject)
+            return qsTr("%1 runs in a terminal, and LK Mail found none. Check the editor in Settings › Advanced.").arg(s.subject)
         if (kind === "empty")
-            return qsTr("Hyperbox has no editor to open. Choose one in Settings › Advanced.")
+            return qsTr("LK Mail has no editor to open. Choose one in Settings › Advanced.")
         if (kind === "unreadable")
-            return qsTr("Hyperbox could not read the editor command. Check its quotes in Settings › Advanced.")
-        return qsTr("Hyperbox could not start %1. Check the editor in Settings › Advanced.").arg(s.name)
+            return qsTr("LK Mail could not read the editor command. Check its quotes in Settings › Advanced.")
+        return qsTr("LK Mail could not start %1. Check the editor in Settings › Advanced.").arg(s.name)
     }
 
     // A composer that holds no draft any more stops following its editor.
@@ -225,10 +225,10 @@ Item {
                 const editor = root.compose.editorOf(host)
                 editor.load("", s.before)
                 editor.cursorPosition = editor.length
-                root.compose.showToast({ message: qsTr("%1 quit with an error, so Hyperbox kept the message as it was").arg(s.subject), icon: "undo" },
+                root.compose.showToast({ message: qsTr("%1 quit with an error, so LK Mail kept the message as it was").arg(s.subject), icon: "undo" },
                                     null, root.compose.slotOf(host))
             } else if (outcome === "tooLarge") {
-                root.compose.notify(qsTr("The file is too large for a message, so Hyperbox kept the last text that fit"), root.compose.slotOf(host))
+                root.compose.notify(qsTr("The file is too large for a message, so LK Mail kept the last text that fit"), root.compose.slotOf(host))
             }
         }
     }

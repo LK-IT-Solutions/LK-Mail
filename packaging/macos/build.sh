@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # The macOS release build for one architecture: HYPERBOX_MAC_ARCH (arm64 or x86_64), by default
 # this Mac's. One cargo build, one app bundle, and from that bundle (docs/adr/0017):
-#   dist/macos/Hyperbox-<version>-macos-<arch>.dmg
-#                                             the disk image people download: Hyperbox.app and a
+#   dist/macos/LKMail-<version>-macos-<arch>.dmg
+#                                             the disk image people download: LKMail.app and a
 #                                             link to Applications on the brand background
-#   dist/macos/Hyperbox-*-macos-<arch>-full.nupkg, releases.macos-<arch>.json, assets.macos-<arch>.json
+#   dist/macos/LKMail-*-macos-<arch>-full.nupkg, releases.macos-<arch>.json, assets.macos-<arch>.json
 #                                             the app's own updates (Velopack), as on Linux
 # Needs: Rust with the architecture's target, Qt 6 (QMAKE names its qmake, else qmake6 on PATH;
 # Qt's macOS builds hold both architectures), ICU (Homebrew's icu4c for this Mac's architecture;
@@ -50,15 +50,15 @@ if [ "$arch" != "$(uname -m)" ] && [ -z "${ICU_ROOT:-}" ]; then
   export ICU_ROOT="$HOME/hyperbox-icu/79.1-$arch"
   packaging/macos/icu.sh "$arch" "$ICU_ROOT"
 fi
-cargo build --release --locked --target "$triple" -p hyperbox --bin hyperbox
+cargo build --release --locked --target "$triple" -p hyperbox --bin lk-mail
 # Beside the release folder, whose files all go to the release.
 rm -rf dist/symbols
 mkdir -p dist/symbols
-cp -R "$target/release/hyperbox.dSYM" dist/symbols/
+cp -R "$target/release/lk-mail.dSYM" dist/symbols/
 
 work=$(mktemp -d)
-app="$work/Hyperbox.app"
-python3 packaging/macos/bundle.py "$target/release/hyperbox" "$app" --version "$version"
+app="$work/LKMail.app"
+python3 packaging/macos/bundle.py "$target/release/lk-mail" "$app" --version "$version"
 # Qt's frameworks, the plugins and the QML modules that
 # the sources import, next to the binary, with their install names fixed. It prints errors for
 # plugins whose libraries are not on this Mac (the SQL drivers, the serial position plugin): they
@@ -88,32 +88,32 @@ if [ -n "${PREVIOUS_RELEASES:-}" ]; then
   vpk download github --repoUrl "$PREVIOUS_RELEASES" --channel "$channel" --outputDir "$out" \
     || echo "no earlier release in $PREVIOUS_RELEASES: no delta package"
 fi
-vpk pack --yes --skip-updates --packId Hyperbox --packTitle Hyperbox --packVersion "$version" \
-  --channel "$channel" --packDir "$app" --mainExe hyperbox \
+vpk pack --yes --skip-updates --packId LKMail --packTitle LKMail --packVersion "$version" \
+  --channel "$channel" --packDir "$app" --mainExe lk-mail \
   --icon crates/desktop/data/icons/macos/hyperbox.icns --noInst --outputDir "$out" \
   ${sign_args[@]+"${sign_args[@]}"}
 
 # The finished app (with the updater) comes out of the portable zip; the DMG holds it.
 rm -rf "$work/dmg"
 mkdir -p "$work/dmg"
-ditto -x -k "$out/Hyperbox-$channel-Portable.zip" "$work/dmg"
-final="$work/dmg/Hyperbox.app"
-[ -d "$final" ] || { echo "vpk made no Hyperbox.app in the portable zip"; exit 1; }
+ditto -x -k "$out/LKMail-$channel-Portable.zip" "$work/dmg"
+final="$work/dmg/LKMail.app"
+[ -d "$final" ] || { echo "vpk made no LKMail.app in the portable zip"; exit 1; }
 if [ -z "$identity" ]; then
   # An ad hoc signature on every part: Apple silicon runs no unsigned code at all.
   codesign --force --deep --sign - "$final"
 fi
-rm -f "$out/Hyperbox-$channel-Portable.zip"
+rm -f "$out/LKMail-$channel-Portable.zip"
 
 # The disk image: dmgbuild writes the Finder layout itself (no Finder scripting), so it works on a
 # headless Mac and in CI. The background is a two-resolution TIFF for Retina displays.
 tiffutil -cathidpicheck packaging/macos/dmg/background.png packaging/macos/dmg/background@2x.png \
   -out "$work/background.tiff"
 # Every file people download names its version (owner, 2026-12-05).
-dmg="$out/Hyperbox-$version-$channel.dmg"
+dmg="$out/LKMail-$version-$channel.dmg"
 rm -f "$dmg"
 dmgbuild -s packaging/macos/dmg/settings.py -D app="$final" -D background="$work/background.tiff" \
-  -D icon="$PWD/crates/desktop/data/icons/macos/hyperbox-volume.icns" "Hyperbox" "$dmg"
+  -D icon="$PWD/crates/desktop/data/icons/macos/hyperbox-volume.icns" "LK Mail" "$dmg"
 # Only a notarized image gets a signature. macOS checks a signed image when it opens, so a
 # self-signed or not-yet-notarized one stops at "Not Opened" before anyone sees the app. macOS
 # does not check an unsigned image, and the app inside it gets the usual Open Anyway.

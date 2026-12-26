@@ -124,7 +124,7 @@ Item {
                   test.page.bridgeFacts = null
                   const trust = test.card.actionButton(0)
                   check(trust.text === "Trust the new certificate" && !trust.enabled, "Trust waits for the certificate")
-                  check(trust.tooltip === "Hyperbox has not read the new certificate yet.", "the reason, got " + trust.tooltip)
+                  check(trust.tooltip === "LK Mail has not read the new certificate yet.", "the reason, got " + trust.tooltip)
                   Scroll.reveal(trust)
                   events.mouseClick(trust, trust.width / 2, trust.height / 2, Qt.LeftButton, Qt.NoModifier, -1)
                   check(trusts.count === 0 && !trust.loading, "a click before the read trusts nothing")

@@ -120,7 +120,7 @@ impl SqliteStore {
         let version = schema::version(&conn).db()?;
         if version > schema::VERSION {
             return Err(Error::Storage(format!(
-                "the database has schema {version}, newer than this Hyperbox ({})",
+                "the database has schema {version}, newer than this LK Mail ({})",
                 schema::VERSION
             )));
         }

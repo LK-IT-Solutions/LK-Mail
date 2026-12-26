@@ -200,7 +200,7 @@ Item {
               then: () => test.click(test.button(test.page.resetDialog.contentItem, qsTr("Remove 5 keys"))) },
             { what: "every key of one's own goes", until: () => test.page.ownCount === 0 && test.page.toast.opened && !test.page.resetDialog.visible,
               then: () => {
-                  check(test.page.toast.message === "Hyperbox removed 5 keys of your own", "the reset toast, got " + test.page.toast.message)
+                  check(test.page.toast.message === "LK Mail removed 5 keys of your own", "the reset toast, got " + test.page.toast.message)
                   test.click(test.page.toast.actionItem)
               } },
             // A toast that still fades out does not open again for a new act: wait until it is gone.
@@ -235,7 +235,7 @@ Item {
             { what: "Enter picks Superhuman, with a toast", until: () => Keymap.preset === "superhuman" && test.page.toast.opened,
               then: () => {
                   check(!test.page.presetDialog.visible, "nothing to ask")
-                  check(test.page.toast.message === "Hyperbox switched to the Superhuman keys", "the toast, got " + test.page.toast.message)
+                  check(test.page.toast.message === "LK Mail switched to the Superhuman keys", "the toast, got " + test.page.toast.message)
                   check(test.hints("compose.popOut") === '["Ctrl Shift P"]', "Pop out has Superhuman's key, got " + test.hints("compose.popOut"))
                   check(test.page.ownCount === 6, "every key of one's own stays, got " + test.page.ownCount)
                   check(test.page.problems.length === 0 && !test.page.problemsCard.visible, "no card: each of them works")
@@ -250,7 +250,7 @@ Item {
             { what: "Undo takes the preset back", until: () => Keymap.preset === "hyperbox" && test.presetsClosed && !test.page.toast.visible,
               then: () => {
                   check(Keymap.add("app.commandPalette", "Ctrl+Shift+P").ok, "a key that Superhuman's Pop out needs")
-                  check(!test.row("mail.goArchive").caption.includes("also"), "with the Hyperbox keys the row shows it as Yours")
+                  check(!test.row("mail.goArchive").caption.includes("also"), "with the LK Mail keys the row shows it as Yours")
                   test.key(Qt.Key_Return)
               } },
             { what: "the presets open for a clash", until: () => test.presetsOpen,
@@ -283,7 +283,7 @@ Item {
               then: () => test.click(test.button(test.page.presetDialog.contentItem, qsTr("Switch"))) },
             { what: "Switch sets the key aside", until: () => Keymap.preset === "superhuman" && test.page.toast.opened && !test.page.presetDialog.visible,
               then: () => {
-                  check(test.page.toast.message === "Hyperbox switched to the Superhuman keys and set 1 key aside", "the toast, got " + test.page.toast.message)
+                  check(test.page.toast.message === "LK Mail switched to the Superhuman keys and set 1 key aside", "the toast, got " + test.page.toast.message)
                   check(test.page.ownCount === 6 && test.page.problems.length === 1 && test.page.problemsCard.visible, "the card lists it, and no other")
                   check(test.findBy(test.page.problemsCard, c => c.text === "1 of your keys is set aside") !== null, "its title")
                   check(test.findBy(test.page.problemsCard, c => c.text === test.asideText) !== null, "it says what the dialog said")
@@ -321,7 +321,7 @@ Item {
               } },
             { what: "Switch takes Gmail's keys", until: () => Keymap.preset === "gmail" && test.page.toast.opened && !test.page.presetDialog.visible,
               then: () => {
-                  check(test.page.toast.message === "Hyperbox switched to the Gmail keys and set 1 key aside", "the toast, got " + test.page.toast.message)
+                  check(test.page.toast.message === "LK Mail switched to the Gmail keys and set 1 key aside", "the toast, got " + test.page.toast.message)
                   check(test.hints("mail.selectAll") === '["* A","Ctrl A"]', "Select all has Gmail's key, got " + test.hints("mail.selectAll"))
                   test.page.resetAll()
                   check(Keymap.preset === "gmail" && KeymapEngine.saved === "", "Reset all keeps the preset and takes the keys of one's own")

@@ -45,7 +45,7 @@ impl Platform for Linux {
     fn name_process(&self) {
         // SAFETY: the name is a C string, and the kernel copies it.
         unsafe {
-            libc::prctl(libc::PR_SET_NAME, c"hyperbox".as_ptr());
+            libc::prctl(libc::PR_SET_NAME, c"lk-mail".as_ptr());
         }
     }
 
@@ -75,7 +75,7 @@ impl Platform for Linux {
             service.spawn(async {
                 match serve(|request| launch(&request.token, &request.launch)).await {
                     Ok(Some(_connection)) => std::future::pending::<()>().await,
-                    Ok(None) => log::info!("another Hyperbox receives the desktop's launches"),
+                    Ok(None) => log::info!("another LK Mail receives the desktop's launches"),
                     Err(e) => log::warn!("no launches from the desktop over D-Bus: {e}"),
                 }
             });
@@ -128,7 +128,7 @@ impl Platform for Linux {
             Some(appimage) => appimage.path.display().to_string(),
             None => std::env::current_exe()
                 .map(|p| p.display().to_string())
-                .unwrap_or_else(|_| "hyperbox".into()),
+                .unwrap_or_else(|_| "lk-mail".into()),
         }
     }
 
@@ -205,7 +205,7 @@ fn floats_windows(names: &str) -> bool {
 /// stays, 1 on a failure.
 fn register() -> i32 {
     let Some(app) = AppImage::from_env() else {
-        eprintln!("hyperbox: --register works only in the AppImage");
+        eprintln!("lk-mail: --register works only in the AppImage");
         return 1;
     };
     let data_home = crate::service::data_home();
@@ -213,7 +213,7 @@ fn register() -> i32 {
         Integration::Done => 0,
         Integration::OtherInstall => {
             eprintln!(
-                "hyperbox: {} has the desktop entry of another install; it stays",
+                "lk-mail: {} has the desktop entry of another install; it stays",
                 data_home.join("applications").display()
             );
             2
@@ -230,7 +230,7 @@ mod tests {
     fn system_monitors_show_hyperbox() {
         Linux.name_process();
         let name = std::fs::read_to_string("/proc/thread-self/comm").unwrap();
-        assert_eq!(name.trim_end(), "hyperbox");
+        assert_eq!(name.trim_end(), "lk-mail");
     }
 
     #[test]

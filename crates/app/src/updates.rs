@@ -100,7 +100,7 @@ const LOOK: Duration = Duration::from_secs(10 * 60);
 /// A check the person asked for shows its spinner at least this long, so the answer does not flash.
 const MIN_BUSY: Duration = Duration::from_millis(600);
 /// The latest release of the public repo, for package installs.
-const LATEST: &str = "https://api.github.com/repos/daedlock/hyperbox/releases/latest";
+const LATEST: &str = "https://api.github.com/repos/LK-IT-Solutions/LK-Mail/releases/latest";
 /// "What's new" shows at most this many lines.
 const NOTE_LINES: usize = 5;
 
@@ -339,7 +339,7 @@ pub fn after_quit() {
         .stderr(std::process::Stdio::null())
         .spawn();
     if let Err(e) = spawned {
-        log::error!("cannot start Hyperbox again: {e}");
+        log::error!("cannot start LK Mail again: {e}");
     }
 }
 
@@ -686,7 +686,7 @@ fn check_github() -> Result<Option<Found>, String> {
         .map_err(|e| format!("no runtime: {e}"))?;
     let body = runtime.block_on(async {
         let client = reqwest::Client::builder()
-            .user_agent(format!("Hyperbox/{}", hyperbox_core::version()))
+            .user_agent(format!("LKMail/{}", hyperbox_core::version()))
             .redirect(reqwest::redirect::Policy::none())
             .https_only(true)
             .timeout(Duration::from_secs(20))

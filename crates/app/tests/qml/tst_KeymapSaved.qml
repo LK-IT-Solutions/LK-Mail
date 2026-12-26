@@ -99,7 +99,7 @@ Item {
               then: () => {
                   check(test.paletteKey("newEvent") === "B", "New event is B, got " + test.paletteKey("newEvent"))
                   Keymap.setPreset("hyperbox")
-                  check(test.paletteKey("newEvent") === "N", "and N again in Hyperbox, got " + test.paletteKey("newEvent"))
+                  check(test.paletteKey("newEvent") === "N", "and N again in LK Mail, got " + test.paletteKey("newEvent"))
                   check(Keymap.setPreset("gmail"), "a third preset")
                   const shell = test.shellOf(main.contentItem)
                   const keysOf = action => test.shortcutsOf(shell, action).map(s => Array.from(s.sequences).join()).join(" / ")

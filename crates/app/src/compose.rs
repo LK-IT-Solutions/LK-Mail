@@ -1680,7 +1680,7 @@ mod tests {
         );
     }
 
-    const SIGNATURE: &str = "<p><b>Hossam Ahmed</b></p><p>Hyperbox</p>";
+    const SIGNATURE: &str = "<p><b>Hossam Ahmed</b></p><p>LK Mail</p>";
 
     fn signed(kind: Kind, html: &str, below: bool) -> Request {
         Request {
@@ -1700,7 +1700,7 @@ mod tests {
     fn a_signature_in_the_text_gets_the_dash_line_in_the_text_part_only() {
         let typed = format!("<p>See you at 8.</p><p><br></p>{SIGNATURE}");
         let body = signed(Kind::New, &typed, false).body(None, 0);
-        assert_eq!(body.text, "See you at 8.\n\n-- \nHossam Ahmed\nHyperbox\n");
+        assert_eq!(body.text, "See you at 8.\n\n-- \nHossam Ahmed\nLK Mail\n");
         let html = body.html.unwrap();
         assert!(html.contains("<b>Hossam Ahmed</b>"), "{html}");
         assert!(!html.contains("-- "), "{html}");
@@ -1711,14 +1711,14 @@ mod tests {
             false,
         )
         .body(None, 0);
-        assert_eq!(body.text, "-- \nHossam Ahmed\nHyperbox\n");
+        assert_eq!(body.text, "-- \nHossam Ahmed\nLK Mail\n");
     }
 
     #[test]
     fn a_changed_signature_is_the_persons_text() {
-        let typed = "<p>See you.</p><p><br></p><p><b>Hossam</b></p><p>Hyperbox team</p>";
+        let typed = "<p>See you.</p><p><br></p><p><b>Hossam</b></p><p>LK Mail team</p>";
         let body = signed(Kind::New, typed, false).body(None, 0);
-        assert_eq!(body.text, "See you.\n\nHossam\nHyperbox team\n");
+        assert_eq!(body.text, "See you.\n\nHossam\nLK Mail team\n");
     }
 
     #[test]
@@ -1728,7 +1728,7 @@ mod tests {
         let body = signed(Kind::Reply, "<p>Yes.</p>", true).body(Some((&m, &original)), 0);
         assert!(
             body.text
-                .ends_with("wrote:\n> Is 8 fine?\n\n-- \nHossam Ahmed\nHyperbox\n"),
+                .ends_with("wrote:\n> Is 8 fine?\n\n-- \nHossam Ahmed\nLK Mail\n"),
             "{}",
             body.text
         );
@@ -1745,11 +1745,11 @@ mod tests {
             quote_in_text: false,
             inline_files: vec![],
             plain: true,
-            text: "Yes.\n\nHossam Ahmed\nHyperbox".into(),
+            text: "Yes.\n\nHossam Ahmed\nLK Mail".into(),
             ..signed(Kind::New, "", false)
         };
         let body = request.body(None, 0);
-        assert_eq!(body.text, "Yes.\n\n-- \nHossam Ahmed\nHyperbox\n");
+        assert_eq!(body.text, "Yes.\n\n-- \nHossam Ahmed\nLK Mail\n");
         assert_eq!(body.html, None);
     }
 
@@ -1870,7 +1870,7 @@ mod tests {
     fn a_first_form_block_sends_what_the_editor_signature_sent() {
         let first = serde_json::json!({ "html": SIGNATURE, "forNew": true });
         let body = block(Kind::New, "<p>See you at 8.</p>", first, false).body(None, 0);
-        assert_eq!(body.text, "See you at 8.\n\n-- \nHossam Ahmed\nHyperbox\n");
+        assert_eq!(body.text, "See you at 8.\n\n-- \nHossam Ahmed\nLK Mail\n");
         let html = body.html.unwrap();
         assert!(
             html.contains(&format!(
@@ -1888,7 +1888,7 @@ mod tests {
         let saved = serde_json::json!({
             "kind": "new", "account": 1, "recipients": [{
                 "name": "sara@example.com", "email": "sara@example.com", "field": "to" }],
-            "subject": "Plans", "text": "See you at 8.\n\nHossam Ahmed\nHyperbox",
+            "subject": "Plans", "text": "See you at 8.\n\nHossam Ahmed\nLK Mail",
             "html": format!("<p>See you at 8.</p><p><br></p>{SIGNATURE}"),
             "signature": { "html": SIGNATURE, "below": false },
         });
@@ -1897,7 +1897,7 @@ mod tests {
         let (_, out, _) = sent(request.draft(None, 0).unwrap());
         assert_eq!(
             out.text.unwrap().replace("\r\n", "\n").trim_end(),
-            "See you at 8.\n\n-- \nHossam Ahmed\nHyperbox"
+            "See you at 8.\n\n-- \nHossam Ahmed\nLK Mail"
         );
         assert_eq!(request.written().trim_end(), "See you at 8.");
     }

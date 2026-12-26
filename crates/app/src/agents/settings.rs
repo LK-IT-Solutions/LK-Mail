@@ -65,7 +65,7 @@ fn seed(value: &Value, version: &str, known: &[String]) -> Result<Seed> {
                 if !known.iter().any(|k| k == name) {
                     let name: String = name.chars().take(40).collect();
                     return Err(invalid(format!(
-                        "{name} is not a color of Hyperbox's themes."
+                        "{name} is not a color of LK Mail's themes."
                     )));
                 }
                 let text = value
@@ -126,8 +126,8 @@ pub(crate) fn theme_from(
             .map(String::as_str)
             .collect();
         return Err(invalid(format!(
-            "The theme breaks Hyperbox's contrast rules (text keeps 7:1): {}. Change those \
-             colors, or leave them out: Hyperbox makes them from the accent and neutral.",
+            "The theme breaks LK Mail's contrast rules (text keeps 7:1): {}. Change those \
+             colors, or leave them out: LK Mail makes them from the accent and neutral.",
             shown.join("; ")
         )));
     }

@@ -79,3 +79,10 @@ Each lesson cost an agent time once. The rule comes first, then the reason.
 ## Screens and pixels
 - `Screen.devicePixelRatio` is not the ratio a window paints at: with a fractional desktop scale, Qt rounds the screen's ratio. Use `Window.window.devicePixelRatio`. QML tests run at ratio 1; test a scale with `// env: HYPERBOX_CAPTURE_SCALE=1.6`.
 - The app rail (AppRail) is in `Main.qml`, not in AppShell or CalendarWeekPage. A test that drives AppShell without Main uses `crates/app/tests/qml/RailedShell.qml`.
+
+## Language
+
+- **A text that a person reads goes through `qsTr()`, with the English text as its source.** The app shows the German text from `crates/app/i18n/de.json`; a text without `qsTr()`, or without an entry, shows in English.
+- **The catalog has one German text for each source text, in every context.** Two uses that need different German words need different English source texts.
+- **Do not build a sentence from parts when you can use `%1`.** German puts the verb in another place, so a sentence of joined parts reads wrong. Where upstream joins parts, the German parts are written to read as one sentence: change them together.
+- **After a change of a text, run `python3 tools/i18n.py` and `python3 tools/i18n.py --check`.** The first lists the source texts with no German text; the second fails on a lost placeholder, tag or count form.

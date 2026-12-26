@@ -16,7 +16,7 @@ Item {
     id: test
     readonly property bool busy: driver.busy
     readonly property url store: StandardPaths.writableLocation(StandardPaths.TempLocation) + "/mail.sqlite"
-    readonly property string junk: "This is not a database. Hyperbox must not open it, and must not change it.\n"
+    readonly property string junk: "This is not a database. LK Mail must not open it, and must not change it.\n"
     readonly property var main: mainWindow.item
     property bool written: false
     property string readBack: ""

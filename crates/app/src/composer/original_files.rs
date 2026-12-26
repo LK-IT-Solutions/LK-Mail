@@ -48,27 +48,27 @@ impl Missing {
                 return "";
             }
             Self::NotInSent { .. } => {
-                return "Hyperbox can add its files once the message is in Sent.";
+                return "LK Mail can add its files once the message is in Sent.";
             }
             Self::Files { .. } if kind.is_reply() => {
-                return "Hyperbox could not download the images of the original message. The reply is sent without them.";
+                return "LK Mail could not download the images of the original message. The reply is sent without them.";
             }
             Self::Body(error) | Self::Files { error, .. } => error,
         };
         match (error, kind.is_reply()) {
             (_, true) => {
-                "Hyperbox could not download the original message. The reply is sent without it."
+                "LK Mail could not download the original message. The reply is sent without it."
             }
             (Error::Offline(_), false) => {
-                "Hyperbox could not download the original message. Connect to the internet to forward it."
+                "LK Mail could not download the original message. Connect to the internet to forward it."
             }
             (Error::Auth(_), false) => {
-                "Hyperbox could not download the original message. Sign in to its account to forward it."
+                "LK Mail could not download the original message. Sign in to its account to forward it."
             }
             (Error::Server { .. }, false) => {
-                "Hyperbox could not download the original message. It tries again."
+                "LK Mail could not download the original message. It tries again."
             }
-            (_, false) => "Hyperbox could not find the original message.",
+            (_, false) => "LK Mail could not find the original message.",
         }
     }
 }
@@ -234,7 +234,7 @@ mod tests {
         ];
         for (missing, passes) in cases {
             let text = missing.text(Kind::Forward);
-            assert!(text.starts_with("Hyperbox "), "{missing:?}: {text}");
+            assert!(text.starts_with("LK Mail "), "{missing:?}: {text}");
             assert!(!text.contains("secret") && text.ends_with('.'), "{text}");
             assert_eq!(missing.passes(), passes, "{missing:?}");
         }

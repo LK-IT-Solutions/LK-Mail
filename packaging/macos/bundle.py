@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes the macOS app bundle from a built `hyperbox` binary: the Info.plist, the icon and the
+"""Makes the macOS app bundle from a built `lk-mail` binary: the Info.plist, the icon and the
 binary, nothing else. The release build (build.sh) then runs macdeployqt on it; a dev build
 (tools/hb.py) runs the bundle as it is, with Qt from Homebrew.
 
@@ -7,7 +7,7 @@ binary, nothing else. The release build (build.sh) then runs macdeployqt on it; 
 
 macOS gives notifications, the Keychain's app name, a login item and the Dock icon only to an app
 bundle with a bundle identifier, so a bare binary cannot do what the installed app does. A dev
-profile gets its own bundle identifier (email.hyperbox.Hyperbox.<profile>), name and icon, as its
+profile gets its own bundle identifier (io.github.lk_it_solutions.LKMail.<profile>), name and icon, as its
 desktop entry does on Linux (crates/app/src/dev_launcher.rs)."""
 import argparse
 import pathlib
@@ -16,7 +16,7 @@ import subprocess
 
 HERE = pathlib.Path(__file__).resolve().parent
 ICONS = HERE.parents[1] / 'crates' / 'desktop' / 'data' / 'icons' / 'macos'
-APP_ID = 'email.hyperbox.Hyperbox'
+APP_ID = 'io.github.lk_it_solutions.LKMail'
 
 
 def make(binary, app, version, dev=None):
@@ -26,20 +26,17 @@ def make(binary, app, version, dev=None):
     contents = app / 'Contents'
     (contents / 'MacOS').mkdir(parents=True)
     (contents / 'Resources').mkdir()
-    name = 'Hyperbox' if dev is None else f'Hyperbox {dev}'
+    name = 'LK Mail' if dev is None else f'LK Mail {dev}'
     bundle_id = APP_ID if dev is None else f'{APP_ID}.{dev}'
-    scheme = 'hyperbox' if dev is None else f'hyperbox-{dev.lower()}'.replace('_', '-')
+    scheme = 'lk-mail' if dev is None else f'lk-mail-{dev.lower()}'.replace('_', '-')
     plist = (HERE / 'Info.plist').read_text()
     for key, value in (('@NAME@', name), ('@BUNDLE_ID@', bundle_id), ('@VERSION@', version), ('@SCHEME@', scheme)):
         plist = plist.replace(key, value)
     (contents / 'Info.plist').write_text(plist)
     (contents / 'PkgInfo').write_text('APPL????')
-    shutil.copy2(binary, contents / 'MacOS' / 'hyperbox')
-    # The icon (crates/desktop/data/icons/macos/build.py): Assets.car for macOS 26 and later, which draw
-    # it with Liquid Glass and its dark, clear and tinted looks (CFBundleIconName), and the .icns for
-    # older macOS (CFBundleIconFile).
+    shutil.copy2(binary, contents / 'MacOS' / 'lk-mail')
+    # The icon (crates/desktop/data/icons/build.py): the .icns (CFBundleIconFile).
     suffix = '' if dev is None else '-dev'
-    shutil.copy2(ICONS / f'Assets{suffix}.car', contents / 'Resources' / 'Assets.car')
     shutil.copy2(ICONS / f'hyperbox{suffix}.icns', contents / 'Resources' / 'hyperbox.icns')
     # An ad hoc seal: macOS gives notifications and the Keychain's app identity only to a signed
     # bundle (the release build signs again after macdeployqt and vpk).

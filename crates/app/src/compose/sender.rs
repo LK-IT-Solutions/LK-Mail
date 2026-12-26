@@ -573,7 +573,7 @@ mod tests {
 
     #[test]
     fn a_first_form_signature_sends_what_it_sent_before() {
-        let html = "<p><b>Hossam Ahmed</b></p><p>Hyperbox</p>";
+        let html = "<p><b>Hossam Ahmed</b></p><p>LK Mail</p>";
         let sends = sending(&json!({ "html": html, "forNew": true })).unwrap();
         let rich = Rich::parse(html);
         assert_eq!(sends.html, rich.mail_html());

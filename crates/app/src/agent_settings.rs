@@ -316,7 +316,7 @@ fn command_text(kind: &str, executable: &str, key: &str) -> String {
     };
     match kind {
         "claude" | "codex" | "opencode" | "agy" => {
-            format!("{kind} mcp add hyperbox -- {quoted} mcp --key {key}")
+            format!("{kind} mcp add lk-mail -- {quoted} mcp --key {key}")
         }
         // As the board shows it: the arguments on one line.
         _ => {
@@ -337,30 +337,30 @@ mod tests {
     #[test]
     fn commands_name_the_binary_by_its_path_and_quote_spaces() {
         assert_eq!(
-            command_text("claude", "/usr/bin/hyperbox", "hbk_a"),
-            "claude mcp add hyperbox -- /usr/bin/hyperbox mcp --key hbk_a"
+            command_text("claude", "/usr/bin/lk-mail", "hbk_a"),
+            "claude mcp add lk-mail -- /usr/bin/lk-mail mcp --key hbk_a"
         );
         assert_eq!(
             command_text(
                 "codex",
-                "/Applications/Hyperbox.app/Contents/MacOS/hyperbox",
+                "/Applications/LKMail.app/Contents/MacOS/lk-mail",
                 "hbk_a"
             ),
-            "codex mcp add hyperbox -- /Applications/Hyperbox.app/Contents/MacOS/hyperbox mcp --key hbk_a"
+            "codex mcp add lk-mail -- /Applications/LKMail.app/Contents/MacOS/lk-mail mcp --key hbk_a"
         );
         assert_eq!(
-            command_text("opencode", "/usr/bin/hyperbox", "hbk_a"),
-            "opencode mcp add hyperbox -- /usr/bin/hyperbox mcp --key hbk_a"
+            command_text("opencode", "/usr/bin/lk-mail", "hbk_a"),
+            "opencode mcp add lk-mail -- /usr/bin/lk-mail mcp --key hbk_a"
         );
         assert_eq!(
-            command_text("agy", "/usr/bin/hyperbox", "hbk_a"),
-            "agy mcp add hyperbox -- /usr/bin/hyperbox mcp --key hbk_a"
+            command_text("agy", "/usr/bin/lk-mail", "hbk_a"),
+            "agy mcp add lk-mail -- /usr/bin/lk-mail mcp --key hbk_a"
         );
         assert_eq!(
             command_text("claude", "/home/me/Apps/Hyperbox x86_64.AppImage", "hbk_a"),
-            "claude mcp add hyperbox -- '/home/me/Apps/Hyperbox x86_64.AppImage' mcp --key hbk_a"
+            "claude mcp add lk-mail -- '/home/me/Apps/Hyperbox x86_64.AppImage' mcp --key hbk_a"
         );
-        let other = command_text("other", "/usr/bin/hyperbox", "hbk_a");
+        let other = command_text("other", "/usr/bin/lk-mail", "hbk_a");
         let json: serde_json::Value = serde_json::from_str(&other).unwrap();
         assert_eq!(json["mcpServers"]["hyperbox"]["args"][2], "hbk_a");
         assert!(

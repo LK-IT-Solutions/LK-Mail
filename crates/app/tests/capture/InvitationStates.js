@@ -920,7 +920,7 @@ var states = [
    "disabled": true,
    "status": {
     "icon": "info",
-    "text": "Hyperbox cannot send an answer to this invitation."
+    "text": "LK Mail cannot send an answer to this invitation."
    }
   }
  },
@@ -931,7 +931,7 @@ var states = [
    "slim": true,
    "icon": "shield-off",
    "tone": "warning",
-   "text": "Hyperbox cannot confirm that this invitation is from its organizer.",
+   "text": "LK Mail cannot confirm that this invitation is from its organizer.",
    "sub": "Your calendar is not changed. The invitation file is under the message."
   }
  },
@@ -951,7 +951,7 @@ var states = [
   "card": {
    "slim": true,
    "icon": "info",
-   "text": "Hyperbox cannot read this invitation.",
+   "text": "LK Mail cannot read this invitation.",
    "sub": "The invitation file is under the message."
   }
  }

@@ -767,7 +767,7 @@ impl qobject::MailService {
                 Ok(true) => (true, String::new()),
                 Ok(false) => (
                     false,
-                    "Hyperbox found no photo for this address. Choose an image from your computer."
+                    "LK Mail found no photo for this address. Choose an image from your computer."
                         .into(),
                 ),
                 Err(e) => (false, e.to_string()),

@@ -141,7 +141,7 @@ def seed():
         message["Subject"] = subject
         message["Date"] = format_datetime(sent)
         message["Message-ID"] = f"<fixture-{i}@{DOMAIN}>"
-        message.set_content(f"{subject}.\n\nA test message for Hyperbox's JMAP tests.\n")
+        message.set_content(f"{subject}.\n\nA test message for LK Mail's JMAP tests.\n")
         upload = request("POST", f"/jmap/upload/{account}/", ada, message.as_bytes(), "message/rfc822")
         imports[f"m{i}"] = {
             "blobId": json.loads(upload)["blobId"],
