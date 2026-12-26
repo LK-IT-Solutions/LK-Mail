@@ -2184,7 +2184,8 @@ AppFrame {
         afterHead: [
             // Classic density: All and Unread over the rows, as the classic mail clients have
             // them. Unread is the View options' filter of that name.
-            // At the row's end: how the list is arranged, which opens the View options.
+            // At the row's end: how the list is arranged, which opens the View options, and
+            // the order, which a click turns around.
             RowLayout {
                 visible: root.density === "classic" && !inbox.searching
                 Layout.fillWidth: true
@@ -2209,6 +2210,15 @@ AppFrame {
                     trailingIcon: "chevron-down"
                     Accessible.description: qsTr("How the list is arranged")
                     onClicked: listOptions.toggle()
+                }
+                // The order: a click turns the list around.
+                IconButton {
+                    objectName: "listOrder"
+                    visible: arrangement.visible
+                    size: "sm"
+                    icon.name: listOptions.oldestFirst ? "arrow-up" : "arrow-down"
+                    text: listOptions.oldestFirst ? qsTr("Oldest first") : qsTr("Newest first")
+                    onClicked: listOptions.turn()
                 }
             },
             // An account that cannot sync, why, and when it tries again (artboard Offline).

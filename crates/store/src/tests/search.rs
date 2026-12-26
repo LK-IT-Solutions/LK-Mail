@@ -347,13 +347,22 @@ fn a_thread_matches_when_one_message_passes_every_clause() {
 
 /// Pages through `query` with keyset paging, and returns every row.
 fn pages(f: &Fixture, query: &Query, limit: u32) -> Vec<ThreadId> {
+    pages_in(f, query, limit, false)
+}
+
+/// As [`pages`], in the order the list has: newest first, or oldest first.
+fn pages_in(f: &Fixture, query: &Query, limit: u32, oldest_first: bool) -> Vec<ThreadId> {
     let mut page = Page {
         before: None,
         limit,
     };
     let mut out = Vec::new();
     loop {
-        let rows = f.store.threads(query, page).unwrap();
+        let rows = if oldest_first {
+            f.store.threads_oldest_first(query, page).unwrap()
+        } else {
+            f.store.threads(query, page).unwrap()
+        };
         assert!(rows.len() <= limit as usize);
         let Some(last) = rows.last() else { break };
         page.before = Some((last.date, last.id));
@@ -383,6 +392,51 @@ fn keyset_paging_visits_every_thread_once() {
             assert_eq!(pages(&f, &query, limit), all, "{query:?} by {limit}");
         }
     }
+}
+
+#[test]
+fn oldest_first_paging_visits_every_thread_once_in_the_other_order() {
+    let mut f = fixture();
+    // Equal dates test the tie on the Thread id.
+    for i in 0..23 {
+        let mut m = message(f.account, &format!("m{i}"));
+        m.date = 1_000 + (i / 3);
+        m.folders = vec![f.inbox];
+        f.add_with(&m, "tango");
+    }
+    let mut turned: Vec<ThreadId> = f.rows(&Query::default()).iter().map(|r| r.id).collect();
+    turned.reverse();
+    assert_eq!(turned.len(), 23);
+    for query in [
+        Query::default(),
+        Query::unified_inbox(),
+        query::parse("tango").unwrap(),
+    ] {
+        for limit in [1, 4, 23, 50] {
+            assert_eq!(
+                pages_in(&f, &query, limit, true),
+                turned,
+                "{query:?} by {limit}"
+            );
+        }
+    }
+    // A negative date (before 1970) is after the start too.
+    let mut old = message(f.account, "old");
+    old.date = -5;
+    old.folders = vec![f.inbox];
+    let old = f.add_with(&old, "tango");
+    let first = f
+        .store
+        .threads_oldest_first(
+            &Query::default(),
+            Page {
+                before: None,
+                limit: 1,
+            },
+        )
+        .unwrap();
+    assert_eq!(first.len(), 1);
+    assert_eq!(f.store.thread(first[0].id).unwrap()[0].0.id, old);
 }
 
 #[test]
@@ -459,6 +513,31 @@ fn both_plans_give_the_same_rows() {
                     }
                 }
                 assert_eq!(f.store.threads(&query, page).unwrap(), collect, "{input}");
+                let Some(last) = collect.last() else { break };
+                page.before = Some((last.date, last.id));
+            }
+            // Oldest first: the same Threads in the other order, from both plans.
+            let mut turned = pages(&f, &query, limit);
+            turned.reverse();
+            assert_eq!(pages_in(&f, &query, limit, true), turned, "{input} turned");
+            let mut page = Page {
+                before: None,
+                limit,
+            };
+            loop {
+                let mut plan = Plan::oldest_first(&query, page);
+                let collect = plan.collect(&f.store.conn).unwrap();
+                for probes in [false, true] {
+                    for test in &mut plan.tests {
+                        test.scan_probes = probes;
+                    }
+                    let scan = plan.scan(&f.store.conn).unwrap();
+                    assert_eq!(
+                        scan,
+                        collect[..scan.len()],
+                        "{input} turned, probes {probes}"
+                    );
+                }
                 let Some(last) = collect.last() else { break };
                 page.before = Some((last.date, last.id));
             }

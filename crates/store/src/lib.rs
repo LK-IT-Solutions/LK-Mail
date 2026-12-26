@@ -647,6 +647,9 @@ impl Store for SqliteStore {
     fn threads(&self, query: &Query, page: Page) -> Result<Vec<ThreadRow>> {
         search::threads(&self.conn, query, page)
     }
+    fn threads_oldest_first(&self, query: &Query, page: Page) -> Result<Vec<ThreadRow>> {
+        search::threads_oldest_first(&self.conn, query, page)
+    }
 
     fn count(&self, query: &Query) -> Result<Count> {
         search::count(&self.conn, query)

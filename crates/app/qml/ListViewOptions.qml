@@ -5,8 +5,8 @@ import Hyperbox.Ui
 
 // View options for the mailbox on screen (Hyperbox UI ViewOptions README,
 // the reading spec's "View options"). Density and Previews are the app-wide Appearance
-// settings (the shell asks Main.qml to change them); Group by and Show only belong to each
-// mailbox, kept between runs. A search uses the view of the mailbox it searches.
+// settings (the shell asks Main.qml to change them); Group by, Show only and the order (newest
+// or oldest first) belong to each mailbox, kept between runs. A search uses the view of the mailbox it searches.
 Item {
     id: options
 
@@ -31,7 +31,7 @@ Item {
         id: stored
         location: AppInfo.settingsFile
         category: "viewOptions"
-        // { key: { group, only } } for the mailboxes that are not the default view.
+        // { key: { group, only, oldest } } for the mailboxes that are not the default view.
         property string views: "{}"
     }
     // An import changed them (Main.qml).
@@ -42,10 +42,12 @@ Item {
     property Item anchorItem: null
     readonly property string defaultGroup: density === "classic" ? "date" : "none"
     readonly property var view: views[key] ?? { group: defaultGroup, only: [] }
+    // The person turned the list around: the oldest thread is first. A search stays newest first.
+    readonly property bool oldestFirst: view.oldest === true
     readonly property string group: view.group === "account" && oneAccount ? "none" : view.group
     readonly property var only: view.only ?? []
     readonly property bool filtering: only.length > 0
-    readonly property bool modified: group !== defaultGroup || filtering
+    readonly property bool modified: group !== defaultGroup || filtering || oldestFirst
     // The grouping in words, for a control that opens these options.
     readonly property string groupWords: group === "date" ? qsTr("By date") : group === "sender" ? qsTr("By sender")
         : group === "account" ? qsTr("By account") : qsTr("No groups")
@@ -74,11 +76,27 @@ Item {
     function save(change) {
         const all = Object.assign({}, views)
         const next = Object.assign({ group: defaultGroup, only: [] }, view, change)
-        if (next.group === defaultGroup && next.only.length === 0) delete all[key]
+        if (!next.oldest) delete next.oldest
+        if (next.group === defaultGroup && next.only.length === 0 && !next.oldest) delete all[key]
         else all[key] = next
         stored.views = JSON.stringify(all)
     }
     function setGroup(value) { save({ group: value }) }
+    // Turns the list around. Its rows come from the other end of the mailbox: the list shows
+    // its start when they are there. A search does not turn, so it reads nothing again.
+    function turn() {
+        toStart = !model.searching
+        save({ oldest: !oldestFirst })
+    }
+    property bool toStart: false
+    Connections {
+        target: options.model
+        function onLoaded() {
+            if (!options.toStart) return
+            options.toStart = false
+            options.pane.scrollToTop()
+        }
+    }
     function setFilter(name, on) {
         pane.filterMotion = true
         settle.restart()
@@ -92,7 +110,8 @@ Item {
     function reset() {
         pane.filterMotion = true
         settle.restart()
-        save({ group: defaultGroup, only: [] })
+        if (oldestFirst) toStart = !model.searching
+        save({ group: defaultGroup, only: [], oldest: false })
     }
     function toggle(keyboard = false) {
         if (popover.opened) return popover.close()
@@ -103,7 +122,7 @@ Item {
     }
 
     // Apply the mailbox's view; a new grouping keeps the cursor row where it is on screen.
-    readonly property string display: group + "|" + only.join(",")
+    readonly property string display: group + "|" + only.join(",") + "|" + oldestFirst
     onDisplayChanged: apply()
     Component.onCompleted: {
         dayStarts()
@@ -114,7 +133,7 @@ Item {
         const row = v.currentItem
         const offset = row ? row.y - v.contentY : NaN
         const atTop = v.atYBeginning
-        model.setDisplay(group, only.join(","))
+        model.setDisplay(group, only.join(","), oldestFirst)
         v.forceLayout()
         const moved = v.currentItem
         if (atTop || isNaN(offset) || !moved) return v.positionViewAtBeginning()

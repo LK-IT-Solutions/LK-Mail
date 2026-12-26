@@ -33,7 +33,7 @@ pub enum Kind {
     Senders,
     /// `{account key: choice}` as JSON text.
     Scopes,
-    /// `{"<account>/<mailbox>/<folder>": {group, only}}` as JSON text.
+    /// `{"<account>/<mailbox>/<folder>": {group, only, oldest}}` as JSON text.
     Views,
 }
 

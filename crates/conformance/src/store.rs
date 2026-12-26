@@ -275,6 +275,9 @@ impl Store for FailingStore {
     fn threads(&self, q: &Query, p: Page) -> Result<Vec<ThreadRow>> {
         self.inner.threads(q, p)
     }
+    fn threads_oldest_first(&self, q: &Query, p: Page) -> Result<Vec<ThreadRow>> {
+        self.inner.threads_oldest_first(q, p)
+    }
     fn count(&self, q: &Query) -> Result<Count> {
         self.inner.count(q)
     }
