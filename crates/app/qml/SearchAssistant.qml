@@ -162,7 +162,7 @@ QtObject {
         }
         if (key === "in") {
             const roles = [["inbox", qsTr("Inbox"), "inbox"], ["sent", qsTr("Sent"), "send"], ["drafts", qsTr("Drafts"), "file"],
-                ["archive", qsTr("Archive"), "archive"], ["starred", qsTr("Starred"), "star"], ["spam", qsTr("Spam"), "spam"],
+                ["archive", qsTr("Archive", "mailbox"), "archive"], ["starred", qsTr("Starred"), "star"], ["spam", qsTr("Spam"), "spam"],
                 ["trash", qsTr("Trash"), "trash"]].map(r => ({ label: r[1], icon: r[2], clause: "in:" + r[0] }))
             return roles.concat(folders()).filter(o => matches(o.label, value)).slice(0, 5)
         }

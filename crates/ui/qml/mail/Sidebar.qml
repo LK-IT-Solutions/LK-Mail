@@ -48,6 +48,12 @@ T.Pane {
     // Kept for the shell's menu check: the folders are in the panel now, with no menu.
     readonly property bool folderMenuOpen: false
 
+    // A mailbox row brings an English label: Rust makes the rows, and only QML has the catalog.
+    readonly property var mailboxNames: ({
+        inbox: qsTr("Inbox"), starred: qsTr("Starred"), sent: qsTr("Sent"), drafts: qsTr("Drafts"),
+        archive: qsTr("Archive", "mailbox"), spam: qsTr("Spam"), trash: qsTr("Trash")
+    })
+
     signal composeClicked()
     signal mailboxActivated(real account, string key, string folder)
     signal accountToggled(int index, bool open)
@@ -151,7 +157,7 @@ T.Pane {
             delegate: Entry {
                 required property var modelData
                 icon.name: modelData.icon
-                text: modelData.label
+                text: root.mailboxNames[modelData.key] ?? modelData.label
                 count: modelData.key === "inbox" ? root.inboxCount(group.accountData) : 0
                 countUnread: root.countUnread
                 current: root.isSelected(group.accountData.id, modelData.key, "")
