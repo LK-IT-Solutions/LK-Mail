@@ -62,6 +62,7 @@ pub mod text_editor;
 pub mod themes;
 pub mod thread_list_model;
 pub mod thread_reader;
+pub mod translation;
 pub mod tray;
 #[cfg(feature = "updater")]
 pub mod updater;

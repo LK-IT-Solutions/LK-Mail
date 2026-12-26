@@ -9,6 +9,7 @@ Every agent reads this file at the start. `AGENTS.md` points here. A rule that m
 - After each merge of upstream, run `python3 tools/rebrand.py` (`--check` lists what would change). It is idempotent. A line that names upstream on purpose has the mark `rebrand:keep`.
 - LK Mail uses no upstream online service: no usage data, no image host, no `hyperbox.email` address, no Discord, no donation link. Do not add one back.
 - The brand is the LK IT Solutions look: deep green `#002917` and off-white `#F5F5F2`. The logo sources are in `crates/desktop/data/icons/brand/` and `docs/brand/`; `crates/desktop/data/icons/build.py` makes every icon from them.
+- The app shows German. The source texts in QML stay English, each in `qsTr()`; the German texts are the catalog `crates/app/i18n/de.json` (formal address, "Sie"), which the app loads at start (`crates/app/src/translation.rs`). After a change of a QML text, or a merge of upstream, run `python3 tools/i18n.py` (it lists the texts with no German text) and `python3 tools/i18n.py --check`. QML tests and captures run without the catalog, so they read the English texts. The texts that Rust makes are English.
 - The rules below come from upstream. A rule that names upstream's owner, machines, Plane or design artifacts does not apply to this fork as written: ask the owner of this repo.
 
 ## Communication

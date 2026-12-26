@@ -20,7 +20,7 @@
 
 <br>
 
-<p align="center">LK Mail is an email client for Linux, macOS and Windows, from LK IT Solutions.<br>Every account in one calm window. A calendar beside your mail.<br>Your mail stays on your computer.</p>
+<p align="center">LK Mail is an email client for Linux, macOS and Windows, from LK IT Solutions.<br>Every account in one calm window. A calendar beside your mail.<br>Your mail stays on your computer.<br>The interface is German; start it with <code>HYPERBOX_LANGUAGE=en</code> for English.</p>
 
 <p align="center"><sub>LK Mail is a fork of <a href="https://github.com/daedlock/hyperbox">Hyperbox</a>, with its own name and look and without the upstream online services.</sub></p> <!-- rebrand:keep -->
 

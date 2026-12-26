@@ -116,6 +116,7 @@ fn main() {
     if let Some(app) = app.as_mut() {
         hyperbox::set_identity(app);
     }
+    hyperbox::translation::install();
     let mut engine = QQmlApplicationEngine::new();
     if let Some(mut engine) = engine.as_mut() {
         if hyperbox::qml_dev::from_source() {
