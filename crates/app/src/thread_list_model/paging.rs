@@ -469,15 +469,20 @@ impl qobject::ThreadListModel {
             self.reload_search();
             return;
         }
-        // Grouped rows are not in date order: the next page starts after the oldest row.
-        let Some(last) = self
-            .rows
-            .iter()
-            .max_by(|a, b| display::newest_first(&a.thread, &b.thread))
-        else {
-            return;
+        let oldest_first = self.turned();
+        let before = if oldest_first {
+            // The rows do not give the place: a fired reminder or a send on its way makes a
+            // row newer than the store has it.
+            self.oldest_end
+        } else {
+            // Grouped rows are not in date order: the next page starts after the oldest row.
+            (self.rows.iter())
+                .max_by(|a, b| display::newest_first(&a.thread, &b.thread))
+                .map(|last| (last.thread.date, last.thread.id))
         };
-        let before = Some((last.thread.date, last.thread.id));
+        if before.is_none() {
+            return;
+        }
         let view = self.view.clone();
         let generation = self.generation;
         self.as_mut().rust_mut().fetching = true;
@@ -490,14 +495,29 @@ impl qobject::ThreadListModel {
                 limit: PAGE,
             };
             let read = s
-                .list_read(move |store| store.threads(&view.query(store)?, page))
+                .list_read(move |store| {
+                    let query = view.query(store)?;
+                    if oldest_first {
+                        store.threads_oldest_first(&query, page)
+                    } else {
+                        store.threads(&query, page)
+                    }
+                })
                 .await;
+            // Where the page after this one starts, in a list that is oldest first.
+            let end = match &read {
+                Ok(threads) if oldest_first => threads.last().map(|t| (t.date, t.id)),
+                _ => None,
+            };
             let page = read.map(|threads| rows(s, threads));
             let _ = qt.queue(move |mut model| {
                 if model.generation != generation || model.server.local.is_some() {
                     return;
                 }
                 model.as_mut().rust_mut().fetching = false;
+                if end.is_some() {
+                    model.as_mut().rust_mut().oldest_end = end;
+                }
                 match page {
                     Ok(page) => model.append(page),
                     Err(e) => {

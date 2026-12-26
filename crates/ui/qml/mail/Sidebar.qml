@@ -30,6 +30,61 @@ T.Pane {
     property string selectedFolder: ""
     // The numbers count unread threads, not new mail (Settings › Appearance › Sidebar counts).
     property bool countUnread: false
+    // The folder tree of the classic mail clients: the rows have no icon and no "Folders" label
+    // between them, and the panel has no head. Favorites is the first group: the Inbox (with more
+    // accounts, the mailboxes of all accounts), then the folders in `favorites`; a right click on
+    // a folder puts it there or takes it away. Then each account is a group under its address.
+    property bool classic: false
+    // [{ account, folder }]: the folders in Favorites.
+    property var favorites: []
+    readonly property alias tree: root.classic
+    property bool favoritesOpen: true
+    // { account id: true } for each account group that is closed.
+    property var closedAccounts: ({})
+    signal favoriteToggled(real account, string folder, bool on)
+    // All accounts: the Unified Inbox and the mailboxes that span accounts.
+    readonly property var unifiedRows: [
+        { key: "inbox", label: qsTr("Unified Inbox"), icon: "inbox", count: root.unified },
+        { key: "starred", label: qsTr("Starred"), icon: "star", count: 0 },
+        { key: "sent", label: qsTr("Sent"), icon: "send", count: 0 },
+        { key: "drafts", label: qsTr("Drafts"), icon: "file", count: 0 }
+    ].concat(root.outbox.count > 0 ? [{ key: "outbox", label: qsTr("Outbox"), icon: "clock", count: root.outbox.count, danger: root.outbox.failed }] : [])
+     .concat(root.outbox.scheduled > 0 ? [{ key: "scheduled", label: qsTr("Scheduled"), icon: "calendar", count: root.outbox.scheduled }] : [])
+    // [{ account, row }]: the folders of `favorites` that an account has, in the accounts' order.
+    readonly property var favoriteFolders: {
+        const out = []
+        for (const account of accounts)
+            for (const row of account.rows)
+                if (row.folder !== "" && isFavorite(account.id, row.folder)) out.push({ account: account.id, row })
+        return out
+    }
+    function isFavorite(account, folder) {
+        return favorites.some(f => f.account === account && f.folder === folder)
+    }
+    function showFavoriteMenu(item, account, folder, at) {
+        favoriteMenu.account = account
+        favoriteMenu.folder = folder
+        favoriteMenu.active = true
+        favoriteMenu.item.popup(item, at.x, at.y)
+    }
+    // Made on the first right click.
+    Loader {
+        id: favoriteMenu
+        property real account: -1
+        property string folder
+        readonly property bool on: root.isFavorite(account, folder)
+        active: false
+        sourceComponent: Menu {
+            MenuItem {
+                objectName: "favoriteMenuItem"
+                icon.name: "star"
+                text: favoriteMenu.on ? qsTr("Remove from favorites") : qsTr("Add to favorites")
+                onTriggered: root.favoriteToggled(favoriteMenu.account, favoriteMenu.folder, !favoriteMenu.on)
+            }
+        }
+    }
+    // False where another control composes (LK Mail's ribbon).
+    property bool composeShown: true
     // The Unified Inbox's number (the total of the accounts'), and the Outbox ({ count, failed,
     // scheduled }: `scheduled` counts the mail that waits for its time).
     property int unified: 0
@@ -46,7 +101,7 @@ T.Pane {
     // The account the panel shows, or null for all accounts.
     readonly property var account: single ? accounts[0] : accounts.find(a => a.id === selectedAccount) ?? null
     // Kept for the shell's menu check: the folders are in the panel now, with no menu.
-    readonly property bool folderMenuOpen: false
+    readonly property bool folderMenuOpen: favoriteMenu.item?.visible ?? false
 
     // A mailbox row brings an English label: Rust makes the rows, and only QML has the catalog.
     readonly property var mailboxNames: ({
@@ -121,6 +176,7 @@ T.Pane {
     // The mailbox list is one Tab stop (roving): the current row. The arrows move inside it.
     component Entry: SidebarItem {
         readonly property bool tabStop: current
+        plain: root.classic
         Layout.fillWidth: true
         onIsland: root.island
         focusPolicy: tabStop || activeFocus ? Qt.TabFocus : Qt.NoFocus
@@ -165,7 +221,7 @@ T.Pane {
             }
         }
         SectionLabel {
-            visible: group.folders.length > 0
+            visible: group.folders.length > 0 && !root.classic
             text: qsTr("Folders")
         }
         FolderRows { accountData: group.accountData }
@@ -193,6 +249,57 @@ T.Pane {
                 countUnread: root.countUnread
                 current: root.isSelected(folderRows.accountData.id, "", modelData.folder)
                 onClicked: root.mailboxActivated(folderRows.accountData.id, "", modelData.folder)
+                TapHandler {
+                    enabled: root.classic
+                    acceptedButtons: Qt.RightButton
+                    onTapped: eventPoint => root.showFavoriteMenu(parent, folderRows.accountData.id, modelData.folder, eventPoint.position)
+                }
+            }
+        }
+    }
+
+    // Favorites. One account: its Inbox; the current row is in the account's own rows, so the
+    // list keeps one Tab stop. More accounts: the mailboxes of all accounts, which are in no other
+    // place of the tree. Then the folders in `favorites`.
+    component FavoriteRows: ColumnLayout {
+        id: favoriteRows
+        Layout.fillWidth: true
+        spacing: 1
+        Entry {
+            objectName: "favoriteInbox"
+            visible: root.single
+            text: root.mailboxNames.inbox
+            count: root.single ? root.inboxCount(root.accounts[0]) : 0
+            countUnread: root.countUnread
+            unread: count > 0
+            onClicked: root.mailboxActivated(root.accounts[0].id, "inbox", "")
+        }
+        Repeater {
+            model: root.single ? [] : root.unifiedRows
+            delegate: Entry {
+                required property var modelData
+                text: modelData.label
+                count: modelData.count
+                countUnread: root.countUnread && modelData.key === "inbox"
+                countDanger: modelData.danger ?? false
+                current: root.isSelected(-1, modelData.key, "")
+                onClicked: root.mailboxActivated(-1, modelData.key, "")
+            }
+        }
+        Repeater {
+            model: root.favoriteFolders
+            delegate: Entry {
+                required property var modelData
+                objectName: "favoriteFolder"
+                text: modelData.row.label
+                unread: modelData.row.count > 0
+                count: root.countUnread ? Math.max(0, modelData.row.count) : 0
+                countUnread: root.countUnread
+                onClicked: root.mailboxActivated(modelData.account, "", modelData.row.folder)
+                TapHandler {
+                    acceptedButtons: Qt.RightButton
+                    onTapped: eventPoint => root.showFavoriteMenu(parent, modelData.account, modelData.row.folder, eventPoint.position)
+                }
             }
         }
     }
@@ -211,6 +318,8 @@ T.Pane {
         // The header names the account choice: "All accounts" and the accounts, or the account and
         // its address (its problem in place of the address).
         ColumnLayout {
+            objectName: "panelHead"
+            visible: !root.tree
             Layout.fillWidth: true
             Layout.leftMargin: 18
             Layout.rightMargin: 18 + root.islandGap
@@ -253,6 +362,8 @@ T.Pane {
 
         Button {
             id: compose
+            objectName: "sidebarCompose"
+            visible: root.composeShown
             Layout.fillWidth: !root.fill
             Layout.preferredWidth: root.fill ? Math.min(320, root.availableWidth - 16 - root.islandGap) : -1
             Layout.leftMargin: 8
@@ -276,6 +387,7 @@ T.Pane {
             enabled: root.contextEnabled
             Layout.fillWidth: true
             Layout.fillHeight: true
+            Layout.topMargin: root.composeShown ? 0 : 6 + (root.tree ? 4 + root.islandGap : 0)
             Layout.bottomMargin: root.islandGap
             Layout.rightMargin: root.islandGap
             contentHeight: column.implicitHeight + 16
@@ -306,13 +418,7 @@ T.Pane {
 
                 // All accounts: the Unified Inbox and the mailboxes that span accounts.
                 Repeater {
-                    model: root.account ? [] : [
-                        { key: "inbox", label: qsTr("Unified Inbox"), icon: "inbox", count: root.unified },
-                        { key: "starred", label: qsTr("Starred"), icon: "star", count: 0 },
-                        { key: "sent", label: qsTr("Sent"), icon: "send", count: 0 },
-                        { key: "drafts", label: qsTr("Drafts"), icon: "file", count: 0 }
-                    ].concat(root.outbox.count > 0 ? [{ key: "outbox", label: qsTr("Outbox"), icon: "clock", count: root.outbox.count, danger: root.outbox.failed }] : [])
-                     .concat(root.outbox.scheduled > 0 ? [{ key: "scheduled", label: qsTr("Scheduled"), icon: "calendar", count: root.outbox.scheduled }] : [])
+                    model: root.account || root.tree ? [] : root.unifiedRows
                     delegate: Entry {
                         required property var modelData
                         icon.name: modelData.icon
@@ -327,12 +433,45 @@ T.Pane {
 
                 // One account (chosen in the rail, or the only one): its mailboxes and folders,
                 // then the Outbox while it has mail.
+                // The classic tree: Favorites, then each account under its address. The groups
+                // open and close at once: the rows after them are not in their chain.
+                SidebarGroup {
+                    objectName: "favoritesGroup"
+                    visible: root.tree && root.accounts.length > 0
+                    plain: true
+                    animate: false
+                    flickable: scroll
+                    onIsland: root.island
+                    text: qsTr("Favorites")
+                    open: root.favoritesOpen
+                    onToggled: open => root.favoritesOpen = open
+                    sourceComponent: FavoriteRows {}
+                }
+                // A count, not the accounts, as the folder groups below.
+                Repeater {
+                    model: root.tree ? root.accounts.length : 0
+                    delegate: SidebarGroup {
+                        id: treeGroup
+                        required property int index
+                        readonly property var modelData: root.accounts[index] ?? { rows: [] }
+                        objectName: "accountGroup"
+                        plain: true
+                        animate: false
+                        flickable: scroll
+                        onIsland: root.island
+                        text: modelData.health ? modelData.healthText : modelData.address || modelData.name || ""
+                        count: modelData.unread ?? 0
+                        open: !root.closedAccounts[modelData.id]
+                        onToggled: open => root.closedAccounts = Object.assign({}, root.closedAccounts, { [modelData.id]: !open })
+                        sourceComponent: AccountRows { accountData: treeGroup.modelData }
+                    }
+                }
                 AccountRows {
-                    visible: root.account !== null
+                    visible: root.account !== null && !root.tree
                     accountData: root.account
                 }
                 Entry {
-                    visible: root.account !== null && root.outbox.count > 0
+                    visible: root.account !== null && (root.single || !root.tree) && root.outbox.count > 0
                     icon.name: "clock"
                     text: qsTr("Outbox")
                     count: root.outbox.count
@@ -341,7 +480,7 @@ T.Pane {
                     onClicked: root.mailboxActivated(root.selectedAccount, "outbox", "")
                 }
                 Entry {
-                    visible: root.account !== null && (root.outbox.scheduled ?? 0) > 0
+                    visible: root.account !== null && (root.single || !root.tree) && (root.outbox.scheduled ?? 0) > 0
                     icon.name: "calendar"
                     text: qsTr("Scheduled")
                     count: root.outbox.scheduled ?? 0
@@ -351,7 +490,7 @@ T.Pane {
 
                 // All accounts: each account's folders in a group that opens and closes (S11).
                 SectionLabel {
-                    visible: !root.account && root.accounts.some(a => a.rows.some(row => row.folder !== ""))
+                    visible: !root.account && !root.tree && root.accounts.some(a => a.rows.some(row => row.folder !== ""))
                     text: qsTr("Folders")
                 }
                 // A count, not the accounts: the shell builds `accounts` again on each toggle and
@@ -359,7 +498,7 @@ T.Pane {
                 // with no motion.
                 Repeater {
                     id: groups
-                    model: root.account ? 0 : root.accounts.length
+                    model: root.account || root.tree ? 0 : root.accounts.length
                     delegate: SidebarGroup {
                         id: accountGroup
                         required property int index

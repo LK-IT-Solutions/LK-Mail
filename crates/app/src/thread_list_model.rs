@@ -215,9 +215,16 @@ pub mod qobject {
         /// View options for the mailbox on screen: `group` is none, date, sender or
         /// account; `filters` the "Show only" names (unread, starred, files) joined by commas.
         /// A filter change reads the store again; a grouping change only orders the rows.
+        /// `oldest_first` turns the list around: it then starts with the oldest Thread, and
+        /// reads the store again. A search stays newest first.
         #[qinvokable]
         #[cxx_name = "setDisplay"]
-        fn set_display(self: Pin<&mut ThreadListModel>, group: &QString, filters: &QString);
+        fn set_display(
+            self: Pin<&mut ThreadListModel>,
+            group: &QString,
+            filters: &QString,
+            oldest_first: bool,
+        );
 
         /// The local starts of today, yesterday, this week and last week (Unix seconds), for
         /// the date groups. QML sets them, and again after midnight.
@@ -321,7 +328,7 @@ use cxx_qt_lib::{
     QByteArray, QHash, QHashPair_i32_QByteArray, QList, QModelIndex, QString, QVariant,
 };
 use hyperbox_core::contract::Error;
-use hyperbox_core::contract::model::{AccountId, FolderId, ThreadId, ThreadRow};
+use hyperbox_core::contract::model::{AccountId, FolderId, ThreadId, ThreadRow, Timestamp};
 use hyperbox_core::contract::query::{Query, Term};
 use hyperbox_core::contract::store::{Count, Page, Store};
 use hyperbox_sync::{AccountState, Event};
@@ -395,6 +402,11 @@ pub struct ThreadListModelRust {
     shown_count: i32,
     groups_json: QString,
     grouping_mode: String,
+    /// The person turned the list around: the oldest Thread is first.
+    oldest_first: bool,
+    /// In a list that is oldest first: the last row of the store's pages so far, where the next
+    /// page starts. The rows do not give it: a fired reminder or a send on its way moves a row.
+    oldest_end: Option<(Timestamp, ThreadId)>,
     day_starts: [i64; 4],
     /// Rows the list keeps although they stopped matching a filter (V6): they leave when the
     /// view, the mailbox or the search changes.
@@ -430,6 +442,8 @@ struct Loaded {
     folders: Vec<(AccountId, Option<String>)>,
     drafts: Option<(String, bool)>,
     sending: HashMap<ThreadId, SendingThread>,
+    /// `oldest_end` after this read; `None` for a list that is newest first.
+    oldest_end: Option<(Timestamp, ThreadId)>,
 }
 
 impl Drop for ThreadListModelRust {
@@ -754,6 +768,7 @@ impl qobject::ThreadListModel {
                 Vec::new()
             };
         let sending = self.sending_ids();
+        let oldest_first = self.turned();
         let number = self.started + 1;
         self.as_mut().rust_mut().started = number;
         let qt = self.qt_thread();
@@ -795,10 +810,20 @@ impl qobject::ThreadListModel {
                             folders,
                             Some((serde_json::json!({ "rows": drafts, "more": more }).to_string(), more)),
                             HashMap::new(),
+                            None,
                         ));
                     }
                     let query = view.query(store)?;
-                    let mut threads = store.threads(&query, page)?;
+                    // The rows are newest first from here on, also those of a list that is
+                    // oldest first: `replace_rows` turns them at the end.
+                    let (mut threads, oldest_end) = if oldest_first {
+                        let mut threads = store.threads_oldest_first(&query, page)?;
+                        let end = threads.last().map(|t| (t.date, t.id));
+                        threads.reverse();
+                        (threads, end)
+                    } else {
+                        (store.threads(&query, page)?, None)
+                    };
                     let matches = store.count(&query)?;
                     if !view.only.any() {
                         // The Threads of fired reminders are on top; one the store's Inbox
@@ -812,7 +837,9 @@ impl qobject::ThreadListModel {
                         }
                         let extra = display::merge_pinned(&mut threads, rows, &pinned);
                         let sending = read_sending(store, &query, &sending, &threads, &pinned)?;
-                        return Ok((threads, total, matches, extra, folders, None, sending));
+                        return Ok((
+                            threads, total, matches, extra, folders, None, sending, oldest_end,
+                        ));
                     }
                     let all = view.query_all(store)?;
                     let total = store.count(&all)?;
@@ -828,11 +855,11 @@ impl qobject::ThreadListModel {
                         display::merge_kept(&mut threads, store.thread_rows(&still)?);
                     }
                     let sending = read_sending(store, &query, &sending, &threads, &pinned)?;
-                    Ok((threads, total, matches, kept, folders, None, sending))
+                    Ok((threads, total, matches, kept, folders, None, sending, oldest_end))
                 })
                 .await;
             match read {
-                Ok((threads, total, matches, kept, folders, drafts, sending)) => {
+                Ok((threads, total, matches, kept, folders, drafts, sending, oldest_end)) => {
                     let mut rows = rows(s, threads);
                     for row in &mut rows {
                         row.no_reply = pinned_ids.contains(&row.thread.id);
@@ -849,6 +876,7 @@ impl qobject::ThreadListModel {
                         folders,
                         drafts,
                         sending: sending_threads(s, sending, &pinned_ids),
+                        oldest_end,
                     };
                     let _ = qt.queue(move |mut model| {
                         if model.holding() {
@@ -893,6 +921,7 @@ impl qobject::ThreadListModel {
             folders,
             drafts,
             sending,
+            oldest_end,
         } = loaded;
         if self.generation != generation || self.server.local.is_some() || number <= self.applied {
             return;
@@ -925,6 +954,7 @@ impl qobject::ThreadListModel {
         let mut rust = self.as_mut().rust_mut();
         rust.matches = matches.threads as usize;
         rust.kept = kept.into_iter().collect();
+        rust.oldest_end = oldest_end;
         rust.sending_threads.extend(sending);
         // The rows of this read are the store's: none came in for a send yet.
         rust.sending_extra.clear();
@@ -1158,10 +1188,19 @@ impl qobject::ThreadListModel {
     /// Makes the rows equal to `new`, grouped and ordered by the view options, with few model
     /// changes (rows keep their place on screen), then publishes the groups.
     fn replace_rows(mut self: Pin<&mut Self>, new: Vec<Row>) {
-        let new = self.as_mut().with_sending(new);
+        let mut new = self.as_mut().with_sending(new);
         let grouping = self.grouping();
         let accounts: Vec<AccountId> = service().accounts().iter().map(|a| a.id).collect();
-        let new = display::arrange(new, grouping, &accounts);
+        let oldest_first = self.turned();
+        if oldest_first {
+            // The rows on screen are oldest first: back to the store's order, which `arrange`
+            // groups from.
+            new.sort_by(|a, b| display::newest_first(&a.thread, &b.thread));
+        }
+        let mut new = display::arrange(new, grouping, &accounts);
+        if oldest_first {
+            new = display::oldest_first(new, grouping);
+        }
         let old: Vec<ThreadId> = self.rows.iter().map(|r| r.thread.id).collect();
         let ids: Vec<ThreadId> = new.iter().map(|r| r.thread.id).collect();
         let root = QModelIndex::default();
@@ -1220,7 +1259,18 @@ impl qobject::ThreadListModel {
         display::Grouping::parse(&self.grouping_mode, self.day_starts)
     }
 
-    fn set_display(mut self: Pin<&mut Self>, group: &QString, filters: &QString) {
+    /// The list on screen is oldest first: the person turned it around, and it is no search (a
+    /// search pages its matches newest first, also those from the server).
+    fn turned(&self) -> bool {
+        self.oldest_first && !self.searching
+    }
+
+    fn set_display(
+        mut self: Pin<&mut Self>,
+        group: &QString,
+        filters: &QString,
+        oldest_first: bool,
+    ) {
         let only = display::Filters::parse(&filters.to_string());
         let group = group.to_string();
         if group != self.grouping_mode {
@@ -1228,10 +1278,18 @@ impl qobject::ThreadListModel {
             let rows = self.rows.clone();
             self.as_mut().replace_rows(rows);
         }
-        if only == self.view.only {
+        let turns = oldest_first != self.oldest_first;
+        if turns {
+            let mut rust = self.as_mut().rust_mut();
+            rust.oldest_first = oldest_first;
+            rust.oldest_end = None;
+        }
+        // A search stays newest first: a turn changes nothing there.
+        if only == self.view.only && !(turns && !self.searching) {
             return;
         }
         // The same mailbox: its server folders stay open; kept rows leave with the old query.
+        // A list that turns around reads the other end of the mailbox.
         let mut rust = self.as_mut().rust_mut();
         rust.view.only = only;
         rust.generation += 1;

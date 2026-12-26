@@ -61,6 +61,8 @@ T.Button {
     hoverEnabled: true
     focusPolicy: Qt.TabFocus
     icon.name: "folder"
+    // No icon: the row starts with its words, as a folder tree of the classic mail clients.
+    property bool plain: false
     Accessible.role: Accessible.Button
     Accessible.name: text + (count > 0 ? ", " + (countDanger ? qsTr("%n waiting", "", count)
             : countUnread ? qsTr("%n unread", "", count) : qsTr("%n new", "", count)) : "")
@@ -71,6 +73,8 @@ T.Button {
         spacing: control.spacing
         // .hb-side__mark: 15 px wide, the mark centered.
         Item {
+            objectName: "sideMark"
+            visible: !control.plain || control.tone > 0
             implicitWidth: 15
             implicitHeight: 15
             Icon {

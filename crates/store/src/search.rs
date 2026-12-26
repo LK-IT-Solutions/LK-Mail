@@ -16,6 +16,9 @@ const ROW: &str = "SELECT t.id, t.account, t.subject, t.senders, t.snippet, t.da
 /// `?1, ?2` is the end of the previous page, `?3` the page size. Clause values follow from `?4`.
 const AFTER_PAGE: &str = "(t.date, t.id) < (?1, ?2)";
 const NEWEST_FIRST: &str = "ORDER BY t.date DESC, t.id DESC";
+/// The same two for a list that is oldest first.
+const AFTER_PAGE_OLDEST: &str = "(t.date, t.id) > (?1, ?2)";
+const OLDEST_FIRST: &str = "ORDER BY t.date, t.id";
 
 /// How many Threads the scan plan tests, per page row, before it gives up.
 const WINDOW_PER_ROW: i64 = 40;
@@ -32,25 +35,39 @@ const DENSE: i64 = 20_000;
 /// 2. Collect: find all matching Messages from the indexes, then sort their Threads. Fast when
 ///    few Messages match: a rare word, or when the scan window does not fill the page.
 pub fn threads(conn: &Connection, query: &Query, page: Page) -> Result<Vec<ThreadRow>> {
-    let mut plan = Plan::new(query, page);
-    if plan.tests.is_empty() {
-        return plan.all(conn);
-    }
-    let mut sparse = false;
-    for test in &mut plan.tests {
-        if let Some(fts) = &test.fts {
-            let n = fts_matches(conn, fts)?;
-            sparse |= n <= SPARSE;
-            test.scan_probes = n >= DENSE;
+    Plan::new(query, page).rows(conn)
+}
+
+/// As [`threads`], oldest first: the scan plan then tests the oldest Threads.
+pub fn threads_oldest_first(
+    conn: &Connection,
+    query: &Query,
+    page: Page,
+) -> Result<Vec<ThreadRow>> {
+    Plan::oldest_first(query, page).rows(conn)
+}
+
+impl Plan {
+    fn rows(mut self, conn: &Connection) -> Result<Vec<ThreadRow>> {
+        if self.tests.is_empty() {
+            return self.all(conn);
         }
-    }
-    if !sparse {
-        let rows = plan.scan(conn)?;
-        if rows.len() == plan.limit {
-            return Ok(rows);
+        let mut sparse = false;
+        for test in &mut self.tests {
+            if let Some(fts) = &test.fts {
+                let n = fts_matches(conn, fts)?;
+                sparse |= n <= SPARSE;
+                test.scan_probes = n >= DENSE;
+            }
         }
+        if !sparse {
+            let rows = self.scan(conn)?;
+            if rows.len() == self.limit {
+                return Ok(rows);
+            }
+        }
+        self.collect(conn)
     }
-    plan.collect(conn)
 }
 
 /// How many Threads match `query`: the collect plan without its rows. The page parameters are
@@ -166,11 +183,23 @@ pub(crate) struct Plan {
     pub(crate) tests: Vec<Test>,
     pub(crate) params: Vec<Value>,
     limit: usize,
+    oldest_first: bool,
 }
 
 impl Plan {
     pub(crate) fn new(query: &Query, page: Page) -> Self {
-        let (date, id) = page.before.unwrap_or((i64::MAX, ThreadId(i64::MAX)));
+        Self::ordered(query, page, false)
+    }
+
+    /// The plan of a page that is oldest first.
+    pub(crate) fn oldest_first(query: &Query, page: Page) -> Self {
+        Self::ordered(query, page, true)
+    }
+
+    fn ordered(query: &Query, page: Page, oldest_first: bool) -> Self {
+        // No previous page: every Thread is after the start.
+        let start = if oldest_first { i64::MIN } else { i64::MAX };
+        let (date, id) = page.before.unwrap_or((start, ThreadId(start)));
         let mut params = vec![
             Value::Integer(date),
             Value::Integer(id.0),
@@ -185,11 +214,22 @@ impl Plan {
             tests,
             params,
             limit: page.limit as usize,
+            oldest_first,
+        }
+    }
+
+    /// The test that a Thread is after the previous page, and the order of the rows.
+    fn page(&self) -> (&'static str, &'static str) {
+        if self.oldest_first {
+            (AFTER_PAGE_OLDEST, OLDEST_FIRST)
+        } else {
+            (AFTER_PAGE, NEWEST_FIRST)
         }
     }
 
     fn all(&self, conn: &Connection) -> Result<Vec<ThreadRow>> {
-        let sql = format!("{ROW} FROM threads t WHERE {AFTER_PAGE} {NEWEST_FIRST} LIMIT ?3");
+        let (after, order) = self.page();
+        let sql = format!("{ROW} FROM threads t WHERE {after} {order} LIMIT ?3");
         run(conn, &sql, &self.params)
     }
 
@@ -197,23 +237,25 @@ impl Plan {
         run(conn, &self.scan_sql(), &self.params)
     }
 
-    /// The scan plan's SQL: the newest Threads, each probed through its Messages.
+    /// The scan plan's SQL: the first Threads of the order, each probed through its Messages.
     pub(crate) fn scan_sql(&self) -> String {
         let filter = join(self.tests.iter().map(Test::scan_form));
+        let (after, order) = self.page();
         format!(
-            "{ROW} FROM (SELECT * FROM threads t WHERE {AFTER_PAGE} {NEWEST_FIRST}
+            "{ROW} FROM (SELECT * FROM threads t WHERE {after} {order}
                          LIMIT ?3 * {WINDOW_PER_ROW}) t
              WHERE EXISTS (SELECT 1 FROM messages m WHERE m.thread = t.id AND {filter})
-             {NEWEST_FIRST} LIMIT ?3"
+             {order} LIMIT ?3"
         )
     }
 
     pub(crate) fn collect(&self, conn: &Connection) -> Result<Vec<ThreadRow>> {
         let filter = join(self.tests.iter().map(|t| t.set.as_str()));
+        let (after, order) = self.page();
         let sql = format!(
             "{ROW} FROM threads t
-             WHERE t.id IN (SELECT m.thread FROM messages m WHERE {filter}) AND {AFTER_PAGE}
-             {NEWEST_FIRST} LIMIT ?3"
+             WHERE t.id IN (SELECT m.thread FROM messages m WHERE {filter}) AND {after}
+             {order} LIMIT ?3"
         );
         run(conn, &sql, &self.params)
     }

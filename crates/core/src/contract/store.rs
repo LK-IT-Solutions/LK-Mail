@@ -16,7 +16,8 @@ use super::model::{
 use super::query::Query;
 use super::source::{RemoteFolder, SyncCursor};
 
-/// One page of a mail list, newest first. `before` is the last row of the previous page.
+/// One page of a mail list, newest first ([`Store::threads_oldest_first`] reads it oldest first).
+/// `before` is the last row of the previous page.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Page {
     pub before: Option<(Timestamp, ThreadId)>,
@@ -261,6 +262,9 @@ pub trait Store: Send {
     /// The Threads that match `query` (a View, the Unified Inbox, or a search), newest first.
     /// A Thread matches when any of its Messages matches.
     fn threads(&self, query: &Query, page: Page) -> Result<Vec<ThreadRow>>;
+    /// As [`Store::threads`], oldest first, for a list the person turned around. `page.before`
+    /// is then the last row of the previous page too, and the page holds the rows after it.
+    fn threads_oldest_first(&self, query: &Query, page: Page) -> Result<Vec<ThreadRow>>;
     /// Local search membership in newest-first order without loading summaries or bodies.
     fn search_ids(&self, query: &Query) -> Result<Vec<ThreadId>>;
     /// Load the previous server page, including a successful empty result.

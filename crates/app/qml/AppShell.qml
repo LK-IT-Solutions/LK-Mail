@@ -38,6 +38,15 @@ AppFrame {
     property alias accountStyle: list.accountStyle
     // Settings › Appearance › Sidebar counts: unread threads, not new mail.
     property bool countUnread: false
+    // LK Mail's ribbon is over the mail: it composes, so the sidebar's Compose button goes. With
+    // the Classic density the list's title row goes too: the folder tree names the mailbox, the
+    // ribbon syncs, and the button at the end of the tab row opens the View options.
+    property bool ribbonShown: false
+    readonly property bool classicHead: ribbonShown && density === "classic"
+    function refreshMail() {
+        status.askRefresh()
+        root.scope < 0 ? MailService.retry() : MailService.retryAccount(root.scope)
+    }
     signal densityRequested(string value)
     signal previewsRequested(bool on)
     readonly property alias listOptions: listOptions
@@ -278,6 +287,7 @@ AppFrame {
         shell: root
         model: inbox
         pane: list
+        anchorItem: root.classicHead && !inbox.searching && arrangement.visible ? arrangement : null
         density: root.density
         previews: root.previews
         onDensityRequested: v => root.densityRequested(v)
@@ -1605,6 +1615,19 @@ AppFrame {
     readonly property real sidebarShownWidth: Math.min(sidebarChosenWidth, Math.max(Theme.sidebarWidth,
         width - (beside ? Theme.listWidthMin : 0) - Theme.readerWidthMin))
     // The sidebar's width and its open accounts (S1: the account used last stays open).
+    // The folders in the sidebar's Favorites (the Classic density): [{ account, folder }].
+    Settings {
+        id: sidebarSettings
+        location: AppInfo.settingsFile
+        category: "sidebar"
+        property string favorites: "[]"
+    }
+    readonly property var sidebarFavorites: JSON.parse(sidebarSettings.favorites || "[]")
+    function setFavorite(account, folder, on) {
+        const rest = sidebarFavorites.filter(f => !(f.account === account && f.folder === folder))
+        sidebarSettings.favorites = JSON.stringify(on ? rest.concat([{ account, folder }]) : rest)
+    }
+
     Settings {
         id: windowSettings
         location: AppInfo.settingsFile
@@ -1679,6 +1702,10 @@ AppFrame {
                 selectedFolder: root.folder
                 unified: root.sidebarTotal
                 countUnread: root.countUnread
+                classic: root.density === "classic"
+                composeShown: !(classic && root.ribbonShown)
+                favorites: root.sidebarFavorites
+                onFavoriteToggled: (account, folder, on) => root.setFavorite(account, folder, on)
                 outbox: root.sidebarOutbox
                 // The header gives up its space as the account name flies to the list.
                 headerReveal: root.docked && root.scopeFlightNeeded ? dockMotion.progress : 1
@@ -1852,6 +1879,10 @@ AppFrame {
                 selectedFolder: root.folder
                 unified: root.sidebarTotal
                 countUnread: root.countUnread
+                classic: root.density === "classic"
+                composeShown: !(classic && root.ribbonShown)
+                favorites: root.sidebarFavorites
+                onFavoriteToggled: (account, folder, on) => root.setFavorite(account, folder, on)
                 outbox: root.sidebarOutbox
                 onComposeClicked: { overlay.finishChoice(); root.compose.newMessage("sidebar") }
                 onMailboxActivated: (account, key, folderName) => { overlay.finishChoice(); root.go(account, key, folderName) }
@@ -1997,10 +2028,9 @@ AppFrame {
         // (an account opened, the poll, push) show in the footer only, or the button turned
         // nearly all the time and looked slow.
         refreshing: status.refreshing
-        onRefreshClicked: {
-            status.askRefresh()
-            root.scope < 0 ? MailService.retry() : MailService.retryAccount(root.scope)
-        }
+        onRefreshClicked: root.refreshMail()
+        // A search keeps the row: it names the search, and has the View options.
+        titleVisible: !root.classicHead || inbox.searching
         enabled: root.mailContentActive
         markAccounts: !listOptions.oneAccount && listOptions.group !== "account"
         accountMarks: {
@@ -2154,14 +2184,42 @@ AppFrame {
         afterHead: [
             // Classic density: All and Unread over the rows, as the classic mail clients have
             // them. Unread is the View options' filter of that name.
-            Tabs {
-                objectName: "listTabs"
+            // At the row's end: how the list is arranged, which opens the View options, and
+            // the order, which a click turns around.
+            RowLayout {
                 visible: root.density === "classic" && !inbox.searching
+                Layout.fillWidth: true
                 Layout.leftMargin: 14
-                label: qsTr("Threads to show")
-                options: [{ value: "all", label: qsTr("All") }, { value: "unread", label: qsTr("Unread") }]
-                value: listOptions.only.includes("unread") ? "unread" : "all"
-                onActivated: v => listOptions.setFilter("unread", v === "unread")
+                Layout.rightMargin: 8
+                spacing: 8
+                Tabs {
+                    objectName: "listTabs"
+                    label: qsTr("Threads to show")
+                    options: [{ value: "all", label: qsTr("All") }, { value: "unread", label: qsTr("Unread") }]
+                    value: listOptions.only.includes("unread") ? "unread" : "all"
+                    onActivated: v => listOptions.setFilter("unread", v === "unread")
+                }
+                Item { Layout.fillWidth: true }
+                Button {
+                    id: arrangement
+                    objectName: "listArrangement"
+                    visible: !root.draftsView && !root.outboxView
+                    variant: "ghost"
+                    size: "sm"
+                    text: listOptions.groupWords
+                    trailingIcon: "chevron-down"
+                    Accessible.description: qsTr("How the list is arranged")
+                    onClicked: listOptions.toggle()
+                }
+                // The order: a click turns the list around.
+                IconButton {
+                    objectName: "listOrder"
+                    visible: arrangement.visible
+                    size: "sm"
+                    icon.name: listOptions.oldestFirst ? "arrow-up" : "arrow-down"
+                    text: listOptions.oldestFirst ? qsTr("Oldest first") : qsTr("Newest first")
+                    onClicked: listOptions.turn()
+                }
             },
             // An account that cannot sync, why, and when it tries again (artboard Offline).
             Banner {

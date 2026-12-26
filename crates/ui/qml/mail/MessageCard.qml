@@ -735,7 +735,7 @@ T.Control {
                         weight: 600
                         restColor: Theme.fg
                         hoverColor: Theme.fg
-                        text: root.from
+                        text: Format.sender(root.from)
                         Accessible.description: qsTr("Show sender")
                         onClicked: root.senderClicked(this)
                     }
@@ -759,7 +759,7 @@ T.Control {
                         style: Theme.text.caption
                         color: Theme.fgMuted
                         elide: Text.ElideRight
-                        text: root.snippet || root.email
+                        text: root.snippet || Format.toLine(root.email)
                         opacity: Motion.outgoing(root.headerOpenness, root.handOver)
                         visible: opacity > 0
                         Accessible.ignored: true
@@ -780,7 +780,7 @@ T.Control {
                             restColor: Theme.fgSubtle
                             hoverColor: Theme.fgMuted
                             enabled: !root.readOnly
-                            text: root.email
+                            text: Format.toLine(root.email)
                             trailingIcon: root.readOnly ? "" : "chevron-down"
                             trailingIconFlipped: root.details !== null
                             Accessible.checkable: true
@@ -923,7 +923,7 @@ T.Control {
                                      : qsTr("Collapse message from %1").arg(root.from)
                 Accessible.checkable: true
                 Accessible.checked: !root.collapsed
-                Accessible.description: root.collapsed ? [root.snippet || root.email, root.exactTime || root.time].filter(Boolean).join(", ") : (root.exactTime || root.time)
+                Accessible.description: root.collapsed ? [root.snippet || Format.toLine(root.email), root.exactTime || root.time].filter(Boolean).join(", ") : (root.exactTime || root.time)
                 onClicked: root.collapsed ? root.expandClicked() : root.collapseClicked()
                 Keys.onReturnPressed: clicked()
                 Keys.onEnterPressed: clicked()

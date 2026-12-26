@@ -33,7 +33,7 @@ pub enum Kind {
     Senders,
     /// `{account key: choice}` as JSON text.
     Scopes,
-    /// `{"<account>/<mailbox>/<folder>": {group, only}}` as JSON text.
+    /// `{"<account>/<mailbox>/<folder>": {group, only, oldest}}` as JSON text.
     Views,
 }
 
@@ -61,7 +61,10 @@ pub const KEYS: &[(&str, Kind)] = &[
         Choice(&["classic", "islands", "inverted"]),
     ),
     ("appearance/readingPane", Choice(&["right", "bottom"])),
-    ("appearance/density", Choice(&["compact", "comfortable"])),
+    (
+        "appearance/density",
+        Choice(&["compact", "comfortable", "classic"]),
+    ),
     ("appearance/accountStyle", Choice(&["bar", "dot", "icon"])),
     ("appearance/previews", Bool),
     ("appearance/dimReadThreads", Bool),

@@ -161,8 +161,10 @@ T.Control {
     // groups) and `tail`: what is in view, from the top of the rows' area.
     function places() {
         const parts = {}
-        const items = { title: titleLabel, count: countLabel, search, refresh: refreshButton, view: viewButton,
+        const items = { title: titleLabel, count: countLabel, refresh: refreshButton, view: viewButton,
                         chips: chipRow, afterHead, footStart, footEnd }
+        // A search field in another place is not a part of the pane.
+        if (!searchHost) items.search = search
         for (const name in items) {
             const item = items[name]
             if (item.visible && item.width > 0 && item.height > 0) parts[name] = item.mapToItem(root, 0, 0, item.width, item.height)
@@ -191,6 +193,12 @@ T.Control {
     readonly property alias listView: rows
     property alias search: search
     property bool searchVisible: true
+    // Another place for the search field (LK Mail's ribbon): the field moves there and fills it,
+    // and the pane keeps no room for it.
+    property Item searchHost: null
+    // False where another part of the window names the mailbox and has the refresh and the View
+    // options (LK Mail's ribbon with the Classic density): the title's row goes.
+    property bool titleVisible: true
     property string footerStart
     // An icon before footerStart (`wifi-off` offline), and a tooltip on it.
     property string footerIcon
@@ -374,6 +382,8 @@ T.Control {
                 // .hb-listpane__title: space-between, min-height 20px.
                 RowLayout {
                     id: titleRow
+                    objectName: "listTitleRow"
+                    visible: root.titleVisible
                     Layout.fillWidth: true
                     Layout.fillHeight: false
                     Layout.minimumHeight: 20
@@ -419,7 +429,7 @@ T.Control {
                     Item { Layout.fillWidth: true }
                     Item {
                         id: searchBeside
-                        visible: root.wide && root.searchVisible
+                        visible: root.wide && root.searchVisible && !root.searchHost
                         Layout.fillWidth: true
                         Layout.minimumWidth: 160
                         Layout.preferredWidth: 360
@@ -515,12 +525,12 @@ T.Control {
             // a resize keeps its words and the focus.
             Item {
                 id: searchUnder
-                visible: !root.wide && root.searchVisible
+                visible: !root.wide && root.searchVisible && !root.searchHost
                 Layout.fillWidth: true
                 implicitHeight: search.implicitHeight
                 SearchField {
                     id: search
-                    parent: root.wide ? searchBeside : searchUnder
+                    parent: root.searchHost ?? (root.wide ? searchBeside : searchUnder)
                     anchors.fill: parent
                     kbd: Keymap.hint("workspace.search")
                 }

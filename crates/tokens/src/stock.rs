@@ -1,4 +1,5 @@
-//! The stock themes: popular color schemes as Hyperbox themes (`data/themes/`). Each file holds the
+//! The stock themes: popular color schemes as Hyperbox themes (`data/themes/`), and LK Mail's Classic
+//! Blue, the blue of the classic mail clients, which upstream does not have. Each file holds the
 //! scheme's own ground and signature accent for its dark and light flavor; the engine makes the
 //! rest, so every stock theme keeps Hyperbox's steps and passes the audit.
 
@@ -23,7 +24,8 @@ macro_rules! stock {
 }
 
 /// Every stock theme, in the order the picker shows them.
-pub const ALL: [Stock; 10] = [
+pub const ALL: [Stock; 11] = [
+    stock!("classic-blue", "Dark · Light"),
     stock!("catppuccin", "Mocha · Latte"),
     stock!("nord", "Polar Night · Snow Storm"),
     stock!("gruvbox", "Dark · Light"),
@@ -37,8 +39,17 @@ pub const ALL: [Stock; 10] = [
 ];
 
 impl Stock {
+    /// The theme with the single colors that its file sets (`tokens`): Classic Blue sets its
+    /// selection and its primary colors.
     pub fn theme(&self) -> Result<Theme, Error> {
-        theme::read(self.file, &[]).map(|(t, _)| t)
+        let tokens = crate::bundled();
+        let known: Vec<&str> = tokens
+            .color
+            .tokens
+            .iter()
+            .map(|t| t.name.as_str())
+            .collect();
+        theme::read(self.file, &known).map(|(t, _)| t)
     }
 }
 

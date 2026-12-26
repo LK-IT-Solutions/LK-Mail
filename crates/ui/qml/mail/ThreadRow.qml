@@ -103,7 +103,7 @@ ThreadRowLayout {
     hoverEnabled: true
     focusPolicy: Qt.NoFocus // the list holds focus; rows are options of its listbox
     Accessible.role: Accessible.ListItem
-    Accessible.name: (unread ? qsTr("Unread. ") : "") + row.from + ", " + row.subject
+    Accessible.name: (unread ? qsTr("Unread. ") : "") + Format.sender(row.from) + ", " + row.subject
         + (status === "failed" || status === "notSent" ? qsTr(". Not sent") : status === "sending" ? qsTr(". Sending")
             : status === "countdown" ? qsTr(". Sending soon") : status === "queued" ? qsTr(". Queued") : status === "draft" ? qsTr(". Draft")
             : status === "waiting" ? qsTr(". Waiting for sign-in") : status === "noReply" ? qsTr(". No reply yet") : "")
@@ -210,7 +210,7 @@ ThreadRowLayout {
             color: row.nameColor
             opacity: row.textOpacity
             elide: Text.ElideRight
-            text: row.from
+            text: Format.sender(row.from)
         },
         Label {
             visible: row.count > 1

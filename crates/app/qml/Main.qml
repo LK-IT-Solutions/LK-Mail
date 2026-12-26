@@ -145,9 +145,12 @@ Window {
         location: AppInfo.settingsFile
         category: "appearance"
         // system (the desktop's choice) | dark | light: the version of the theme on show.
-        property string mode: "system"
+        // LK Mail starts with light, the look of the classic mail clients; upstream starts
+        // with system.
+        property string mode: "light"
         // The theme (docs/adr/0019): hyperbox | desktop | stock:<id> | custom:<id>.
-        property string theme: "desktop"
+        // LK Mail starts with its own theme, the LK green; upstream starts with desktop.
+        property string theme: "hyperbox"
         // Another theme for the light version; empty: the same theme.
         property string themeLight: ""
         // classic | islands | inverted
@@ -166,7 +169,8 @@ Window {
         // What the sidebar counts: new (new mail since you last looked) | unread (every unread thread).
         // LK Mail starts with unread, as the classic mail clients count; upstream starts with new.
         property string sidebarCounts: "unread"
-        property bool relativeTimestamps: true
+        // LK Mail starts with false: a row shows the time or the date, not "2 h ago".
+        property bool relativeTimestamps: false
         property bool matchHtmlMail: true
         // system (the desktop's setting) | full | reduced
         property string motion: "system"
@@ -175,6 +179,10 @@ Window {
         property bool hideTitleBar: true
         // The ribbon over the mail page (Ribbon.qml), and whether only its tab row shows.
         property bool ribbon: true
+        // The step of `lkDefaults()` that this profile has: Settings writes each default into
+        // the file on the first run, so a later change of a default reaches no profile that
+        // exists.
+        property int lkDefaults: 0
         property bool ribbonCollapsed: false
         // false: a mouse wheel notch moves at once, with no easing (WheelScroller).
         property bool smoothScrolling: true
@@ -982,7 +990,7 @@ Window {
         // cover the mail (the calendar, the settings, the setup) cover it too. A compact window
         // has no room for it.
         readonly property bool ribbonShown: window.ribbonAllowed && appearanceSettings.ribbon && window.mailReady && !!shell.item && !shell.item.compact
-        // The ribbon's tab row is the header at the window's top-right corner.
+        // The ribbon's title row is the header at the window's top-right corner.
         readonly property bool ribbonAtCorner: ribbonShown && !window.setupShown && !window.settingsOpen && !window.displayingCalendar
         Ribbon {
             id: ribbon
@@ -993,6 +1001,8 @@ Window {
             enabled: shell.enabled
             collapsed: appearanceSettings.ribbonCollapsed
             buttonsRoom: windowButtons.visible ? windowButtons.room : 0
+            searchHosted: stage.ribbonShown
+            canRefresh: (shell.item?.accounts.length ?? 0) > 0
             hasTarget: (shell.item?.readerActions.target ?? -1) >= 0
             single: hasTarget && !shell.item.readerActions.onSelection
             canReplyAll: shell.item?.readerActions.current?.canReplyAll ?? true
@@ -1283,13 +1293,14 @@ Window {
             : window.settingsOpen ? settingsView.item
             : window.displayingCalendar ? calendar.item : shell.item
         inset: stage.ribbonAtCorner ? 0 : page?.islands ? 6 : 0
-        rowHeight: stage.ribbonAtCorner ? ribbon.tabRowHeight : 48
+        rowHeight: stage.ribbonAtCorner ? ribbon.titleRowHeight : 48
+        onPrimary: stage.ribbonAtCorner && ribbon.titleOnPrimary
         cornerRadius: inset > 0 ? Theme.radiusMd : 0
         // In line with the actions of the header below: the calendar toolbar (56 px), a list
         // page's title row, else the reader toolbar's and the pages' 48 px row.
         center: window.settingsOpen || window.setupShown ? inset + rowHeight / 2
             : window.displayingCalendar ? inset + 28
-            : stage.ribbonAtCorner ? ribbon.tabRowCenter
+            : stage.ribbonAtCorner ? ribbon.titleRowCenter
             : (shell.item?.cornerActionsCenter ?? -1) >= 0 ? shell.item.cornerActionsCenter
             : inset + rowHeight / 2
     }
@@ -1347,6 +1358,7 @@ Window {
         switch (id) {
         case "compose": mail.compose.newMessage("toolbar"); break
         case "search": mail.listPane.search.input.forceActiveFocus(Qt.MouseFocusReason); break
+        case "refresh": mail.refreshMail(); break
         case "sidebar": mail.toggleSidebar(Qt.MouseFocusReason); break
         case "readingPane": mail.togglePane(); break
         case "fullView": mail.toggleFullView(); break
@@ -1485,6 +1497,9 @@ Window {
         settings: settingsView.item
     }
     Binding { target: shell.item; property: "commandCenter"; value: commandCenter; when: !!shell.item }
+    Binding { target: shell.item; property: "ribbonShown"; value: stage.ribbonShown; when: !!shell.item }
+    // The list's search field is in the ribbon's title row while the ribbon shows.
+    Binding { target: shell.item?.listPane ?? null; property: "searchHost"; value: ribbon.searchSlot; when: stage.ribbonShown }
 
     // The last account removed: first-run setup starts again from Welcome.
     Connections {
@@ -1535,11 +1550,27 @@ Window {
         }
     }
 
+    // LK Mail's classic view for a profile that an earlier release made: that release wrote its
+    // defaults into the file. A value that is still the old default becomes the new one; another
+    // value is the person's choice and stays. Each step runs once.
+    function lkDefaults() {
+        const a = appearanceSettings
+        if (a.lkDefaults >= 1) return
+        if (a.density === "compact") a.density = "classic"
+        if (a.dimReadThreads) a.dimReadThreads = false
+        if (a.sidebarCounts === "new") a.sidebarCounts = "unread"
+        if (a.relativeTimestamps) a.relativeTimestamps = false
+        if (a.mode === "system") a.mode = "light"
+        if (a.theme === "desktop") a.theme = "hyperbox"
+        a.lkDefaults = 1
+    }
+
     Component.onCompleted: {
         if (Platform.nativeMenuBar) menuBar = macMenuBar.createObject(window)
         showWhereChosen()
         if (updateFlow.startToast === "") updateFlow.firstRun()
         appTheme.migrate()
+        lkDefaults()
         // The colors of the last run, before the window shows.
         applyTheme()
         if (mailOpen) startMail()

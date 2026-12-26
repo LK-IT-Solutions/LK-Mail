@@ -1,0 +1,40 @@
+{
+  "format": "hyperbox-theme",
+  "version": 1,
+  "name": "Classic Blue",
+  "author": "LK IT Solutions",
+  "dark": {
+    "accent": "oklch(0.6863 0.1534 251.1)",
+    "neutral": "oklch(0.2393 0.0020 251.0)",
+    "code": {
+      "name": "#569cd6",
+      "attr": "#dcdcaa",
+      "value": "#ce9178",
+      "mark": "#c586c0"
+    },
+    "tokens": {
+      "surface-selected": "oklch(0.3050 0.0450 251.0)",
+      "island-selected": "oklch(0.3050 0.0450 251.0)",
+      "primary": "oklch(0.7400 0.1300 251.1)",
+      "primary-hover": "oklch(0.8000 0.1050 251.1)",
+      "primary-active": "oklch(0.7150 0.1400 251.1)"
+    }
+  },
+  "light": {
+    "accent": "oklch(0.5263 0.1493 251.6)",
+    "neutral": "oklch(0.9900 0.0020 251.0)",
+    "code": {
+      "name": "#0451a5",
+      "attr": "#795e26",
+      "value": "#a31515",
+      "mark": "#af00db"
+    },
+    "tokens": {
+      "surface-selected": "oklch(0.9130 0.0320 251.0)",
+      "island-selected": "oklch(0.9130 0.0320 251.0)",
+      "primary": "oklch(0.4400 0.1400 251.6)",
+      "primary-hover": "oklch(0.3900 0.1250 251.6)",
+      "primary-active": "oklch(0.3400 0.1100 251.6)"
+    }
+  }
+}

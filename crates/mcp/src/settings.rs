@@ -62,7 +62,7 @@ pub const KEYS: &[Key] = &[
         category: "appearance",
         stored: "mode",
         kind: Kind::Choice(&[("system", "system"), ("dark", "dark"), ("light", "light")]),
-        default: r#""system""#,
+        default: r#""light""#,
         about: "Which version of the theme shows; system follows the desktop.",
     },
     Key {
@@ -115,7 +115,7 @@ pub const KEYS: &[Key] = &[
         category: "appearance",
         stored: "theme",
         kind: Kind::Theme { empty: false },
-        default: r#""desktop""#,
+        default: r#""hyperbox""#,
         about: "The theme in use (an id from list_themes).",
     },
     Key {
@@ -141,9 +141,13 @@ pub const KEYS: &[Key] = &[
         needs: Action::Compose,
         category: "appearance",
         stored: "density",
-        kind: Kind::Choice(&[("compact", "compact"), ("comfortable", "comfortable")]),
-        default: r#""compact""#,
-        about: "The mail list; comfortable adds a subject line.",
+        kind: Kind::Choice(&[
+            ("compact", "compact"),
+            ("comfortable", "comfortable"),
+            ("classic", "classic"),
+        ]),
+        default: r#""classic""#,
+        about: "The mail list; comfortable adds a subject line, classic a third line.",
     },
     Key {
         name: "relative_timestamps",
@@ -151,7 +155,7 @@ pub const KEYS: &[Key] = &[
         category: "appearance",
         stored: "relativeTimestamps",
         kind: Kind::Bool,
-        default: "true",
+        default: "false",
         about: "The mail list shows times such as 5m; hover shows the exact time.",
     },
     Key {
@@ -160,7 +164,7 @@ pub const KEYS: &[Key] = &[
         category: "appearance",
         stored: "dimReadThreads",
         kind: Kind::Bool,
-        default: "true",
+        default: "false",
         about: "Read threads get lighter in the mail list.",
     },
     Key {
@@ -555,7 +559,7 @@ mod tests {
         );
         assert_eq!(
             stored_form("appearance", "theme", &Value::Null),
-            json!("desktop")
+            json!("hyperbox")
         );
         assert_eq!(
             stored_form("compose", "snippets", &json!("[]")),

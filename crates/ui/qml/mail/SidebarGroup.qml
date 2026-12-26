@@ -33,6 +33,8 @@ ColumnLayout {
     property url avatar
     property bool open: false
     property bool animate: true
+    // No account mark: the head of a folder tree (Favorites, the account's address).
+    property bool plain: false
     // Mail: the unread mail in the folders under the head, shown while closed.
     property int count: 0
     // Calendar: [{ color, on }], one per calendar, shown while closed: filled when shown.
@@ -211,10 +213,18 @@ ColumnLayout {
             }
         }
 
+        component Chevron: Icon {
+            name: "chevron-right"
+            size: 12
+            stroke: 2
+            rotation: 90 * root.progress
+            color: head.showHover || head.visualFocus ? Theme.fgMuted : Theme.fgSubtle
+        }
         contentItem: RowLayout {
             spacing: head.spacing
             // .gh__mark: 15 px wide, the account's icon or letter centered.
             Item {
+                visible: !root.plain
                 implicitWidth: 15
                 implicitHeight: 15
                 AccountMark {
@@ -226,6 +236,11 @@ ColumnLayout {
                     avatar: root.avatar
                 }
             }
+            // A plain group is a branch of a tree: the chevron is before the name.
+            Chevron {
+                objectName: "groupChevronBefore"
+                visible: root.plain
+            }
             // The name takes its own width (cut when the row is short); the chevron follows it.
             Label {
                 id: name
@@ -235,18 +250,14 @@ ColumnLayout {
                 Layout.maximumWidth: Math.ceil(implicitWidth)
                 Layout.minimumWidth: 0
                 style: Theme.text.label
-                font.weight: root.count > 0 && !root.open ? 600 : 500
-                color: head.showHover || head.down || root.count > 0 && !root.open ? Theme.fg : Theme.fgMuted
+                font.weight: root.plain || root.count > 0 && !root.open ? 600 : 500
+                color: root.plain || head.showHover || head.down || root.count > 0 && !root.open ? Theme.fg : Theme.fgMuted
                 elide: Text.ElideRight
                 text: root.text
             }
-            Icon {
+            Chevron {
+                visible: !root.plain
                 Layout.leftMargin: -6
-                name: "chevron-right"
-                size: 12
-                stroke: 2
-                rotation: 90 * root.progress
-                color: head.showHover || head.visualFocus ? Theme.fgMuted : Theme.fgSubtle
             }
             Item {
                 id: spare

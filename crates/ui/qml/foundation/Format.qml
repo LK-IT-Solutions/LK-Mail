@@ -19,6 +19,19 @@ QtObject {
         onTriggered: Format.clockMs = Date.now()
     }
 
+    // Words that the Rust core makes in English, in the app's language: the sender "You", the
+    // line "to you, Omar" and a mailbox's name. Other text passes as it is.
+    readonly property var mailboxWords: ({
+        "Inbox": qsTr("Inbox"), "Starred": qsTr("Starred"), "Sent": qsTr("Sent"), "Drafts": qsTr("Drafts"),
+        "Archive": qsTr("Archive", "mailbox"), "Spam": qsTr("Spam"), "Trash": qsTr("Trash")
+    })
+    function sender(name) { return name === "You" ? qsTr("You") : name }
+    function toLine(line) {
+        if (!line.startsWith("to ")) return line
+        return qsTr("to %1").arg(line.slice(3).split(", ").map(name => name === "you" ? qsTr("you") : name).join(", "))
+    }
+    function mailbox(label) { return mailboxWords[label] ?? label }
+
     function displayTime(seconds) {
         const reference = now ?? clockMs
         return relativeTimestamps

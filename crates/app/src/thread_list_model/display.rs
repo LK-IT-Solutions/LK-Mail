@@ -1,7 +1,7 @@
 //! View options (Hyperbox UI ViewOptions README): what the list shows
 //! ("Show only" filters, part of the store query) and how it groups the rows (group keys and
-//! the row order, made here from the loaded rows). The order is always newest first, in the list
-//! and inside each group.
+//! the row order, made here from the loaded rows). The order is newest first, in the list and
+//! inside each group; [`oldest_first`] turns the rows of a list that the person turned around.
 //!
 //! The rows of Threads with your sends on their way (`with_sending`): from its launch, a send's
 //! Thread shows as the store will list it once the send's copy is in, so the row moves at once
@@ -161,6 +161,20 @@ fn group(rows: Vec<Row>, grouping: Grouping, accounts: &[AccountId]) -> Vec<Row>
         return all;
     }
     groups.into_iter().flat_map(|(_, rows)| rows).collect()
+}
+
+/// Turns rows that are newest first (as [`arrange`] gives them) to oldest first: the list as a
+/// whole, with its date groups; where the groups are senders or accounts, the rows inside each
+/// group, and the groups keep their order.
+pub(super) fn oldest_first(mut rows: Vec<Row>, grouping: Grouping) -> Vec<Row> {
+    if matches!(grouping, Grouping::Sender | Grouping::Account) {
+        for group in rows.chunk_by_mut(|a, b| a.group == b.group) {
+            group.reverse();
+        }
+    } else {
+        rows.reverse();
+    }
+    rows
 }
 
 /// The store's order: newest first, then the higher id.
@@ -510,6 +524,26 @@ mod tests {
             serde_json::from_str(&groups_json(&out, &HashMap::new())).unwrap();
         assert_eq!(json.as_array().unwrap().len(), 4);
         assert!(!json.to_string().contains("\"week\""));
+    }
+
+    #[test]
+    fn oldest_first_turns_the_list_and_the_rows_inside_sender_groups() {
+        let rows = vec![
+            row(1, 1, 1500, "Lina"),
+            row(2, 1, 950, "Omar"),
+            row(3, 1, 650, "Lina"),
+            row(4, 1, -5, "Omar"),
+        ];
+        let grouping = Grouping::Date([1000, 900, 700, 0]);
+        let dated = oldest_first(arrange(rows.clone(), grouping, &[]), grouping);
+        assert_eq!(ids(&dated), [4, 3, 2, 1]);
+        let keys: Vec<_> = dated.iter().map(|r| r.group.as_str()).collect();
+        assert_eq!(keys, ["earlier", "lastweek", "yesterday", "today"]);
+        let plain = oldest_first(arrange(rows.clone(), Grouping::None, &[]), Grouping::None);
+        assert_eq!(ids(&plain), [4, 3, 2, 1]);
+        // Lina's group stays first (her newest Thread is the newest); inside, the oldest is first.
+        let by_sender = oldest_first(arrange(rows, Grouping::Sender, &[]), Grouping::Sender);
+        assert_eq!(ids(&by_sender), [3, 1, 4, 2]);
     }
 
     #[test]
