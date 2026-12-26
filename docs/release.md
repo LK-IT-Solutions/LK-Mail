@@ -2,6 +2,8 @@
 
 The release workflow (`.github/workflows/release.yml`, [ADR 0017](adr/0017-distribution-and-updates.md)) makes a release in one run: it tags the next version, builds Hyperbox once for each architecture, each on a native runner (Linux x86_64 and aarch64, macOS arm64 and x86_64, Windows x64 and ARM64). Each Linux build job runs **one** cargo build in an Ubuntu 22.04 container (24.04 for aarch64, see below) with Qt 6.12.0 from Qt's own builds (`packaging/appimage/build.sh`). linuxdeploy puts Qt and Qt WebEngine next to the binary in an AppDir, and the job makes all of the architecture's files from that one AppDir:
 
+A macOS job that GitHub ends because no hosted Mac took it does not hold the release: the release goes out with the Linux and the Windows files. Run the failed jobs of that run again (Actions › the run › Re-run failed jobs) to add the DMG and the macOS sums. A macOS build that fails holds the release.
+
 | File | For |
 | --- | --- |
 | `LKMail-X.Y.Z-linux-<arch>.AppImage` | Ubuntu, Debian, Fedora, other Linux. Made by `vpk pack` (Velopack). |

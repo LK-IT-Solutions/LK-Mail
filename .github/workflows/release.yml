@@ -661,9 +661,12 @@ jobs:
           if-no-files-found: error
 
   # Linux, macOS and Windows must build: a release is public only with the files of every platform.
+  # A macOS job that GitHub ends because no hosted Mac took it (its result is `cancelled`) does not
+  # hold the release: Linux and Windows go out, and a re-run of the macOS jobs adds the DMG and
+  # the macOS sums later. A macOS build that fails holds it, as a Linux or a Windows one does.
   publish:
     needs: [prepare, build, build-macos, build-windows]
-    if: ${{ !inputs.dry_run && !cancelled() && needs.prepare.result == 'success' && needs.build.result == 'success' && needs.build-macos.result == 'success' && needs.build-windows.result == 'success' }}
+    if: ${{ !inputs.dry_run && !cancelled() && needs.prepare.result == 'success' && needs.build.result == 'success' && needs.build-macos.result != 'failure' && needs.build-windows.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

@@ -136,6 +136,8 @@ The installer puts LK Mail in your user's folder (no administrator) and adds it 
 irm https://github.com/LK-IT-Solutions/LK-Mail/releases/latest/download/install.ps1 | iex
 ```
 
+If PowerShell says that the connection was closed ("Die Verbindung wurde unerwartet getrennt"), it did not offer TLS 1.2 to GitHub. Run `[Net.ServicePointManager]::SecurityProtocol = 'Tls12'` first, then the line above again. The script sets TLS 1.2 for its own downloads; the first request is PowerShell's.
+
 1. It finds the processor of Windows itself (x64, or ARM64), also from a PowerShell that runs under x64 emulation on an ARM PC, and checks the Windows version (10 version 1903 or later; Windows 11 for ARM64).
 2. It downloads `SHA256SUMS` and the release's `LKMail-X.Y.Z-windows-<arch>-Setup.exe`, and stops if the checksum is wrong.
 3. It runs Setup.exe with no dialogs (`--silent`). An installed LK Mail of the same or a newer version stays as it is.
