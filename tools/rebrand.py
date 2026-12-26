@@ -38,6 +38,8 @@ SKIP = (
     'services/', 'docs/adr/', 'docs/bench/', 'docs/brand/', 'docs/providers/',
     'crates/core/build.rs', 'crates/core/src/profile.rs',
     'crates/tokens/data/', 'crates/migrate/tests/fixtures/',
+    # The catalog's keys are the QML source texts as they are; tools/i18n.py checks them.
+    'crates/app/i18n/',
 )
 
 # Files whose product name is a technical value (the icon's name in the asset catalog, the

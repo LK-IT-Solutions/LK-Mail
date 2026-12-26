@@ -43,6 +43,9 @@ Window {
     readonly property bool mailReady: mailOpen && !AccountSetup.needed
     // "Add account" opened from the app.
     property bool adding: false
+    // False takes the ribbon away whatever the setting says: the tests of the headers at the
+    // window's top edge look at the mail page without it.
+    property bool ribbonAllowed: true
     // Add account shows. `keepOpen` too: the first account is saved (`needed` turns false) before
     // `adding` turns true, and without it the page began to fade out and in again on the way back
     // from the browser sign-in.
@@ -167,6 +170,9 @@ Window {
         // The app draws in the title bar's place, and the window buttons sit in the rail (macOS)
         // or at the top right; false keeps the system's title bar (WindowChrome).
         property bool hideTitleBar: true
+        // The ribbon over the mail page (Ribbon.qml), and whether only its tab row shows.
+        property bool ribbon: true
+        property bool ribbonCollapsed: false
         // false: a mouse wheel notch moves at once, with no easing (WheelScroller).
         property bool smoothScrolling: true
         // The interface font (Appearance › Text): "" (Geist), "system" (the desktop's), or a family.
@@ -969,9 +975,33 @@ Window {
             }
         }
 
+        // The ribbon belongs to the mail page: it shows and fades with it, and the pages that
+        // cover the mail (the calendar, the settings, the setup) cover it too. A compact window
+        // has no room for it.
+        readonly property bool ribbonShown: window.ribbonAllowed && appearanceSettings.ribbon && window.mailReady && !!shell.item && !shell.item.compact
+        // The ribbon's tab row is the header at the window's top-right corner.
+        readonly property bool ribbonAtCorner: ribbonShown && !window.setupShown && !window.settingsOpen && !window.displayingCalendar
+        Ribbon {
+            id: ribbon
+            objectName: "ribbon"
+            anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: stage.pageLeft; rightMargin: themeEditor.dockWidth }
+            height: implicitHeight
+            visible: stage.ribbonShown && shell.visible
+            enabled: shell.enabled
+            collapsed: appearanceSettings.ribbonCollapsed
+            buttonsRoom: windowButtons.visible ? windowButtons.room : 0
+            hasTarget: (shell.item?.readerActions.target ?? -1) >= 0
+            single: hasTarget && !shell.item.readerActions.onSelection
+            canReplyAll: shell.item?.readerActions.current?.canReplyAll ?? true
+            inSpam: shell.item?.readerActions.current?.inSpam ?? false
+            fullViewAvailable: shell.item?.fullViewAvailable ?? false
+            onCollapseRequested: collapsed => appearanceSettings.ribbonCollapsed = collapsed
+            onTriggered: id => window.runRibbon(id)
+        }
+
         Loader {
             id: shell
-            anchors { fill: parent; leftMargin: stage.pageLeft; rightMargin: themeEditor.dockWidth }
+            anchors { fill: parent; leftMargin: stage.pageLeft; rightMargin: themeEditor.dockWidth; topMargin: stage.ribbonShown ? ribbon.height : 0 }
             active: !window.shuttingDown && window.mailReady
             visible: (!window.settingsOpen || settingsFade.progress < 1) && (!window.displayingCalendar || workspaceFade.progress < 1)
             enabled: !window.settingsOpen && !window.displayingCalendar && !window.adding
@@ -1249,12 +1279,14 @@ Window {
         readonly property Item page: window.setupShown ? setup.item
             : window.settingsOpen ? settingsView.item
             : window.displayingCalendar ? calendar.item : shell.item
-        inset: page?.islands ? 6 : 0
+        inset: stage.ribbonAtCorner ? 0 : page?.islands ? 6 : 0
+        rowHeight: stage.ribbonAtCorner ? ribbon.tabRowHeight : 48
         cornerRadius: inset > 0 ? Theme.radiusMd : 0
         // In line with the actions of the header below: the calendar toolbar (56 px), a list
         // page's title row, else the reader toolbar's and the pages' 48 px row.
         center: window.settingsOpen || window.setupShown ? inset + rowHeight / 2
             : window.displayingCalendar ? inset + 28
+            : stage.ribbonAtCorner ? ribbon.tabRowCenter
             : (shell.item?.cornerActionsCenter ?? -1) >= 0 ? shell.item.cornerActionsCenter
             : inset + rowHeight / 2
     }
@@ -1267,7 +1299,8 @@ Window {
         active: chrome.active && Platform.appWindowFrame
         radius: window.cornerRadius
     }
-    Binding { target: WindowFrame; property: "buttonsRoom"; value: windowButtons.visible ? windowButtons.room : 0 }
+    // Under the ribbon no header of the mail page is at the corner: the ribbon keeps the room.
+    Binding { target: WindowFrame; property: "buttonsRoom"; value: windowButtons.visible && !stage.ribbonAtCorner ? windowButtons.room : 0 }
 
     // The one entry for every explicit quit: Ctrl Q, the app menu's Quit (macOS), the tray's
     // or the menu bar item's Quit, the Dock menu's Quit and a quit from the system (Tray's
@@ -1303,6 +1336,25 @@ Window {
     // window or a thread's own window.
     function frontWindow() {
         return shell.item?.compose.windows.concat(shell.item.readerWindows, shell.item.originalWindows).find(w => w.active) ?? window
+    }
+    // A ribbon command (Ribbon.qml): the entry point its key and the palette use. A thread
+    // action goes to the thread or the selection, as the keys do.
+    function runRibbon(id) {
+        const mail = shell.item
+        switch (id) {
+        case "compose": mail.compose.newMessage("toolbar"); break
+        case "search": mail.listPane.search.input.forceActiveFocus(Qt.MouseFocusReason); break
+        case "sidebar": mail.toggleSidebar(Qt.MouseFocusReason); break
+        case "readingPane": mail.togglePane(); break
+        case "fullView": mail.toggleFullView(); break
+        case "calendar": window.requestWorkspace(true, Qt.MouseFocusReason); break
+        case "palette": commandCenter.open("toolbar"); break
+        case "settings": window.showSettings(Qt.MouseFocusReason); break
+        case "shortcuts": window.openShortcuts("toolbar"); break
+        case "report": Qt.openUrlExternally(AppInfo.reportUrl); break
+        case "about": window.openSettingsSection(qsTr("About")); break
+        default: mail.readerActions.runCurrent(id, "toolbar")
+        }
     }
     function toggleSettings() {
         if (window.settingsOpen) window.closeSettings()

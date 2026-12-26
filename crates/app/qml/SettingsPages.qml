@@ -21,7 +21,7 @@ Item {
     // A narrow window: the section list is the first page, and a section opens over it.
     property bool narrow: false
     // { mode: system | dark | light, theme, themeLight, density: compact | comfortable,
-    //   motion: system | full | reduced, hideTitleBar, smoothScrolling, sidebarCounts: new | unread } (QtCore Settings in Main.qml).
+    //   motion: system | full | reduced, hideTitleBar, ribbon, smoothScrolling, sidebarCounts: new | unread } (QtCore Settings in Main.qml).
     required property QtObject appearance
     // The theme engine's state (Main.qml); the Theme group shows when there is one.
     property ThemeState themeState: null
@@ -867,6 +867,18 @@ Item {
                         hideLabel: true
                         checked: root.appearance.hideTitleBar
                         onToggled: root.appearance.hideTitleBar = checked
+                    }
+                }
+                // The band of tabs and command groups over the mail page (Ribbon.qml).
+                SettingRow {
+                    title: qsTr("Show the ribbon")
+                    description: qsTr("A band with the mail commands over the list and the reader.")
+                    Switch {
+                        objectName: "ribbonSwitch"
+                        text: qsTr("Show the ribbon")
+                        hideLabel: true
+                        checked: root.appearance.ribbon ?? true
+                        onToggled: root.appearance.ribbon = checked
                     }
                 }
                 SettingRow {

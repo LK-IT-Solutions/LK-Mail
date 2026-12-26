@@ -28,7 +28,7 @@ Item {
     readonly property real endSpace: ghost ? 6 : 0
     // The width the header below keeps free (WindowFrame.buttonsRoom).
     readonly property real room: buttonWidth * 3 + endSpace
-    readonly property real rowHeight: 48
+    property real rowHeight: 48
     // The middle of the header's action row below, from the window's top: the glyphs sit on it,
     // in line with the header's own buttons.
     property real center: inset + rowHeight / 2

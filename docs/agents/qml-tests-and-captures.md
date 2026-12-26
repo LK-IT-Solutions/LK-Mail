@@ -2,6 +2,7 @@
 
 ## Tests
 - QML tests (`tst_*.qml` in `crates/ui/tests` and `crates/app/tests/qml`) pass when they print nothing. Break a new test once to see it fail.
+- `Main` shows the ribbon over the mail page (`Ribbon.qml`), so the mail page starts below it, and the ribbon's tab row is the header at the window's top-right corner. A test of the mail page's own headers at the top edge (the window buttons' room, the drag area) makes `Main { ribbonAllowed: false }`.
 - A test with steps uses `StepDriver` (`crates/ui/tests/support`), never its own step Timer. It runs each step once, waits for the layout polish before each step, and at the end waits for popups that close (a teardown mid-fade crashes Qt); one that rests open does not hold the end. A step during a Shape's dash motion sets `layout: false` (it polishes on every frame). A hidden window runs no exit transition: show it again before a popup in it closes.
 - A test that closes Main and makes it again waits until the old window is gone (`until: () => test.closed === null`): `destroy()` is deferred, and Settings writes 500 ms later.
 - A test checks no motion: the host runs it at reduced motion and checks only the end state (`docs/ci.md`, "No motion in QML tests"). Only `// motion: <why>` tests may turn motion on.
