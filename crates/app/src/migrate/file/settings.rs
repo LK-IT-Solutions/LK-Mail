@@ -61,7 +61,10 @@ pub const KEYS: &[(&str, Kind)] = &[
         Choice(&["classic", "islands", "inverted"]),
     ),
     ("appearance/readingPane", Choice(&["right", "bottom"])),
-    ("appearance/density", Choice(&["compact", "comfortable"])),
+    (
+        "appearance/density",
+        Choice(&["compact", "comfortable", "classic"]),
+    ),
     ("appearance/accountStyle", Choice(&["bar", "dot", "icon"])),
     ("appearance/previews", Bool),
     ("appearance/dimReadThreads", Bool),

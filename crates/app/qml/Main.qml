@@ -145,7 +145,9 @@ Window {
         location: AppInfo.settingsFile
         category: "appearance"
         // system (the desktop's choice) | dark | light: the version of the theme on show.
-        property string mode: "system"
+        // LK Mail starts with light, the look of the classic mail clients; upstream starts
+        // with system.
+        property string mode: "light"
         // The theme (docs/adr/0019): hyperbox | desktop | stock:<id> | custom:<id>.
         property string theme: "desktop"
         // Another theme for the light version; empty: the same theme.
@@ -166,7 +168,8 @@ Window {
         // What the sidebar counts: new (new mail since you last looked) | unread (every unread thread).
         // LK Mail starts with unread, as the classic mail clients count; upstream starts with new.
         property string sidebarCounts: "unread"
-        property bool relativeTimestamps: true
+        // LK Mail starts with false: a row shows the time or the date, not "2 h ago".
+        property bool relativeTimestamps: false
         property bool matchHtmlMail: true
         // system (the desktop's setting) | full | reduced
         property string motion: "system"
