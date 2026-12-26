@@ -475,7 +475,7 @@ impl Agents {
                 Some(undo)
             }
             Some(_) => {
-                return Err(Error::Rejected("Hyperbox cannot undo this change.".into()));
+                return Err(Error::Rejected("LK Mail cannot undo this change.".into()));
             }
             None => None,
         };

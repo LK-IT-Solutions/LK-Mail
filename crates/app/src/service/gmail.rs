@@ -812,7 +812,7 @@ pub(super) mod tests {
         assert_eq!(status, 400);
         assert!(
             page.contains(
-                "You signed in as other@example.com. Go back to Hyperbox and choose \
+                "You signed in as other@example.com. Go back to LK Mail and choose \
                  someone@example.com on the Google page."
             ),
             "{page}"
@@ -858,7 +858,7 @@ pub(super) mod tests {
         let err = added.unwrap_err();
         assert!(matches!(err, SignInError::AlreadyAdded(_)), "{err:?}");
         assert_eq!(err.state(), "duplicate");
-        assert_eq!(err.text(), "This account is already in Hyperbox.");
+        assert_eq!(err.text(), "This account is already in LK Mail.");
         assert_eq!(s.accounts().len(), 1);
         assert_eq!(test.refresh_token(id).as_deref(), Some("saved"));
     }
@@ -1233,7 +1233,7 @@ pub(super) mod tests {
             (
                 SignInError::NotSetUp(ClientError::NotSetUp { file: file.clone() }),
                 "noClient",
-                "Put the Hyperbox Google client in /home/me/.config/hyperbox/google.env",
+                "Put the LK Mail Google client in /home/me/.config/hyperbox/google.env",
             ),
             (
                 SignInError::NotSetUp(ClientError::Exposed {
@@ -1301,7 +1301,7 @@ pub(super) mod tests {
         let failed = SignInError::Failed(Error::Auth("401 from the profile".into()));
         assert_eq!(
             failed.text(),
-            "Hyperbox could not finish the sign-in. Try again."
+            "LK Mail could not finish the sign-in. Try again."
         );
         assert!(failed.details().contains("401 from the profile"));
         let keyring = SignInError::Keyring(Error::Storage("the keyring failed: locked".into()));

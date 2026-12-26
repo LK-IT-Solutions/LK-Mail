@@ -83,7 +83,7 @@ mod tests {
         let entry =
             fs::read_to_string(dir.path().join(format!("applications/{APP_ID}.desktop"))).unwrap();
         assert!(
-            entry.contains(&format!("\nName=Hyperbox ({})\n", profile::NAME)),
+            entry.contains(&format!("\nName=LK Mail ({})\n", profile::NAME)),
             "{entry}"
         );
         assert!(entry.contains(&format!("\nIcon={APP_ID}\n")), "{entry}");

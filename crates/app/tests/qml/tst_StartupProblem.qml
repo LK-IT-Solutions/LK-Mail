@@ -15,11 +15,11 @@ Item {
     readonly property bool busy: driver.busy
 
     readonly property var expected: ({
-        corrupt: { title: "The mail store is damaged", text: "Hyperbox could not read the mail store", tone: "danger" },
-        tooNew: { title: "A newer Hyperbox made this mail store", text: "Install the newer version", tone: "danger" },
-        migrationFailed: { title: "Hyperbox could not update the mail store", text: "the update stopped", tone: "danger" },
+        corrupt: { title: "The mail store is damaged", text: "LK Mail could not read the mail store", tone: "danger" },
+        tooNew: { title: "A newer LK Mail made this mail store", text: "Install the newer version", tone: "danger" },
+        migrationFailed: { title: "LK Mail could not update the mail store", text: "the update stopped", tone: "danger" },
         locked: { title: "Another program is using the mail store", text: "another program holds a lock", tone: "warning" },
-        other: { title: "Hyperbox could not open the mail store", text: "free space", tone: "danger" }
+        other: { title: "LK Mail could not open the mail store", text: "free space", tone: "danger" }
     })
     property int retries: 0
     property var opened: []

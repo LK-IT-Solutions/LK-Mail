@@ -37,7 +37,7 @@ Item {
             } },
             { what: "its window opens", until: () => win?.pane.thread && win.actions.current, then: () => main.close() },
             { what: "the main window hides and the thread's window stays", until: () => !main.visible, then: () => {
-                check(win.visible && win.pane.reader.shown === test.thread && !shell.compose.quitting, "Hyperbox stays open")
+                check(win.visible && win.pane.reader.shown === test.thread && !shell.compose.quitting, "LK Mail stays open")
                 win.actions.runCurrent("fromSender")
             } },
             { what: "the main window shows the sender's mail", until: () => main.visible && shell.threads.searching && shell.query.startsWith("from:"),

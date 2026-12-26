@@ -83,7 +83,7 @@ fn every_crate_uses_one_jiff_and_one_time_zone_database() {
                 .filter(|l| *l == "jiff" || l.starts_with("jiff ")),
         );
     }
-    assert_eq!(ours.len(), 1, "one jiff for the Hyperbox crates: {ours:?}");
+    assert_eq!(ours.len(), 1, "one jiff for the LK Mail crates: {ours:?}");
     let mut readers = 0;
     for folder in std::fs::read_dir(format!("{root}/crates")).unwrap() {
         let manifest = folder.unwrap().path().join("Cargo.toml");

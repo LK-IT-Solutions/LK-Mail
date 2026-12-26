@@ -50,7 +50,7 @@ Item {
             { what: "a reply from a thread's own window opens in a window", until: () => test.window?.state.loading === "failed",
               then: () => {
                   const toast = test.window.toast
-                  check(toast.visible && toast.message === "Hyperbox could not download the original message. The reply is sent without it.",
+                  check(toast.visible && toast.message === "LK Mail could not download the original message. The reply is sent without it.",
                         "the window's toast says it, got " + toast.message)
                   check(test.window.form.sendReason === "", "Send waits for nothing, got " + test.window.form.sendReason)
                   toast.close()

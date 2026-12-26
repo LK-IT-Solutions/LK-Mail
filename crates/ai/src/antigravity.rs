@@ -21,7 +21,8 @@ const ISOLATED_PROFILE: &str = "hyperbox-isolated";
 const WORKSPACE_PROFILE: &str = "hyperbox-workspace";
 const ISOLATED_AGENT: &str = "hyperbox-text";
 const MIN_VERSION: (u64, u64, u64) = (1, 6, 1);
-const ISOLATED_AGENT_MD: &str = "---\nname: hyperbox-text\ndescription: Isolated text-only agent for Hyperbox\ntools: []\n---\n";
+const ISOLATED_AGENT_MD: &str =
+    "---\nname: hyperbox-text\ndescription: Isolated text-only agent for LK Mail\ntools: []\n---\n";
 
 static TMP_SEQ: AtomicU64 = AtomicU64::new(0);
 
@@ -330,7 +331,7 @@ async fn ensure_no_user_hooks_or_plugins(
         Ok(false) => {}
         Ok(true) => {
             log::warn!(
-                "ai: agy: refusing run because global hooks file has active entries; remove hooks from hooks.json to use Antigravity in Hyperbox"
+                "ai: agy: refusing run because global hooks file has active entries; remove hooks from hooks.json to use Antigravity in LK Mail"
             );
             return Err(AiError::Failed(FailKind::PluginsEnabled));
         }

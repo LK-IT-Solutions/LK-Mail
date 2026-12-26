@@ -26,7 +26,7 @@ pub fn restart_in_software() {
     if crate::software_rendering() {
         return;
     }
-    log::warn!("the graphics did not start: Hyperbox starts again and draws with the processor");
+    log::warn!("the graphics did not start: LK Mail starts again and draws with the processor");
     let error = std::env::current_exe().map(|program| {
         std::process::Command::new(program)
             .args(std::env::args_os().skip(1))
@@ -36,5 +36,5 @@ pub fn restart_in_software() {
             .exec()
     });
     let (Ok(error) | Err(error)) = error;
-    log::error!("cannot start Hyperbox again: {error}");
+    log::error!("cannot start LK Mail again: {error}");
 }

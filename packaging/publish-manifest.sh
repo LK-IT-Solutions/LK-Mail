@@ -13,17 +13,17 @@ here=$(cd "$(dirname "$0")" && pwd)
 if [ -n "${4:-}" ]; then
   sums=$(cat "$4")
 else
-  sums=$(curl -sSfL "https://github.com/daedlock/hyperbox/releases/download/v$version/SHA256SUMS")
+  sums=$(curl -sSfL "https://github.com/LK-IT-Solutions/LK-Mail/releases/download/v$version/SHA256SUMS")
 fi
 
 case $kind in
   homebrew)
     template=$here/homebrew/hyperbox.rb out=Casks/hyperbox.rb
-    files=("macos-arm64:Hyperbox-$version-macos-arm64.dmg" "macos-x86_64:Hyperbox-$version-macos-x86_64.dmg")
+    files=("macos-arm64:LKMail-$version-macos-arm64.dmg" "macos-x86_64:LKMail-$version-macos-x86_64.dmg")
     ;;
   scoop)
     template=$here/scoop/hyperbox.json out=bucket/hyperbox.json
-    files=("windows-x86_64:Hyperbox-$version-windows-x86_64-Portable.zip" "windows-arm64:Hyperbox-$version-windows-arm64-Portable.zip")
+    files=("windows-x86_64:LKMail-$version-windows-x86_64-Portable.zip" "windows-arm64:LKMail-$version-windows-arm64-Portable.zip")
     ;;
   *) echo "unknown kind: $kind" >&2; exit 1 ;;
 esac

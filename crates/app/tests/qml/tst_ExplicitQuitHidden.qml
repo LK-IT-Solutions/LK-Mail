@@ -29,7 +29,7 @@ Item {
     Timer {
         id: stillRunning
         interval: 1000
-        onTriggered: console.error("FAIL: the explicit quit did not end Hyperbox while it ran hidden from the start")
+        onTriggered: console.error("FAIL: the explicit quit did not end LK Mail while it ran hidden from the start")
     }
 
     function shellOf(item) {

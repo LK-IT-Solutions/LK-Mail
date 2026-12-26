@@ -33,7 +33,7 @@ fn main() {
     // SAFETY: the C++ build uses the private headers from this same Qt version.
     unsafe {
         let builder = CxxQtBuilder::new_qml_module(
-            QmlModule::new("Hyperbox")
+            QmlModule::new("LK Mail")
                 .qml_files([
                     "qml/Main.qml",
                     "qml/StartupProblem.qml",
@@ -440,13 +440,13 @@ fn windows_resources(app_dir: &std::path::Path) {
            BEGIN\n\
              BLOCK \"040904B0\"\n\
              BEGIN\n\
-               VALUE \"CompanyName\", \"Hyperbox\"\n\
-               VALUE \"FileDescription\", \"Hyperbox\"\n\
+               VALUE \"CompanyName\", \"LK Mail\"\n\
+               VALUE \"FileDescription\", \"LK Mail\"\n\
                VALUE \"FileVersion\", \"{version}\"\n\
-               VALUE \"InternalName\", \"hyperbox\"\n\
+               VALUE \"InternalName\", \"lk-mail\"\n\
                VALUE \"LegalCopyright\", \"GPL-3.0-or-later\"\n\
-               VALUE \"OriginalFilename\", \"hyperbox.exe\"\n\
-               VALUE \"ProductName\", \"Hyperbox\"\n\
+               VALUE \"OriginalFilename\", \"lk-mail.exe\"\n\
+               VALUE \"ProductName\", \"LK Mail\"\n\
                VALUE \"ProductVersion\", \"{version}\"\n\
              END\n\
            END\n\
@@ -466,5 +466,5 @@ fn windows_resources(app_dir: &std::path::Path) {
         .status()
         .unwrap_or_else(|e| panic!("{compiler} did not start: {e}"));
     assert!(status.success(), "{compiler} failed: {status}");
-    println!("cargo:rustc-link-arg-bin=hyperbox={}", res.display());
+    println!("cargo:rustc-link-arg-bin=lk-mail={}", res.display());
 }

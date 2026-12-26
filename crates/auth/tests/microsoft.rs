@@ -542,7 +542,7 @@ fn admin_consent_required() -> ResponseTemplate {
         "error": "invalid_grant",
         "error_description": format!(
             "AADSTS65001: The user or administrator has not consented to use the application \
-             with ID '{CLIENT_ID}' named 'Hyperbox'. Send an interactive authorization request \
+             with ID '{CLIENT_ID}' named 'LK Mail'. Send an interactive authorization request \
              for this user and resource. Trace ID: 0b7e3c2a-0000-0000-0000-000000000001"
         ),
         "error_codes": [65001],

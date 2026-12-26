@@ -161,7 +161,7 @@ Item {
               } },
             { what: "a change of preset moves the keys and every hint at once", then: () => {
                   const ctrlShift = Qt.ControlModifier | Qt.ShiftModifier
-                  check(ran(() => key(Qt.Key_Return, ctrlShift)) === "popOut", "Hyperbox: Ctrl Shift Enter pops out, got " + test.log)
+                  check(ran(() => key(Qt.Key_Return, ctrlShift)) === "popOut", "LK Mail: Ctrl Shift Enter pops out, got " + test.log)
                   check(answer(KeymapEngine.add("app.commandPalette", "Ctrl+Shift+P", false)).ok, "Ctrl Shift P is free")
                   check(answer(KeymapEngine.add("mail.goArchive", "G,E", false)).ok, "so is G E")
                   const clashes = Keymap.presetClashes("superhuman")

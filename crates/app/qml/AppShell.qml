@@ -115,7 +115,7 @@ AppFrame {
         id: draftRetention
         objectName: "mailWorkspaceDraftError"
         property int requestReason: Qt.TabFocusReason
-        title: qsTr("Hyperbox could not keep this draft")
+        title: qsTr("LK Mail could not keep this draft")
         body: qsTr("Your draft is still open. Check the sending account and available storage, then try again.")
         cancelText: qsTr("Keep editing")
         confirmText: qsTr("Retry and switch")
@@ -972,7 +972,7 @@ AppFrame {
              spam: qsTr("Spam"), trash: qsTr("Trash") })[mailbox] ?? ""
     // "Inbox · Work · Hyperbox", "Starred · Hyperbox" (sidebar.md "See where I am").
     readonly property string windowTitle: [inbox.searching ? qsTr("Search") : mailboxTitle]
-        .concat(scopeAccount && !singleAccount ? [scopeAccount.name] : []).concat(["Hyperbox"]).join(" · ")
+        .concat(scopeAccount && !singleAccount ? [scopeAccount.name] : []).concat(["LK Mail"]).join(" · ")
 
     // Opens a mailbox: the list shows it from its top, with no search; the scope follows.
     function go(account, key, folderName) {
@@ -1984,7 +1984,7 @@ AppFrame {
         if (!mailSearch.failedSearch.length) return searchState.capped ? searched + " · " + qsTr("First 200 server matches per account") : searched
         const issue = mailSearch.failedSearch[0]
         const details = issue.state === "auth" ? qsTr("Sign in to %1 to search its mail.").arg(issue.name)
-            : issue.state === "wait" ? qsTr("%1 asked Hyperbox to wait until %2.").arg(issue.name).arg(new Date(issue.retryAt).toLocaleTimeString(Format.locale, Locale.ShortFormat))
+            : issue.state === "wait" ? qsTr("%1 asked LK Mail to wait until %2.").arg(issue.name).arg(new Date(issue.retryAt).toLocaleTimeString(Format.locale, Locale.ShortFormat))
             : issue.state === "unsupported" ? (issue.reason || qsTr("%1 does not support this search.").arg(issue.name))
             : issue.state === "offline" ? qsTr("%1 is offline.").arg(issue.name)
             : qsTr("Could not search %1.").arg(issue.name)
@@ -2116,7 +2116,7 @@ AppFrame {
         // Search over what is downloaded (old-mail.md S2, S4).
         footerIcon: inbox.searching && root.searchOffline ? "wifi-off" : ""
         footerTip: inbox.searching && inbox.missingBodies > 0
-            ? qsTr("Hyperbox downloads message text in the background: %1 messages left.").arg(inbox.missingBodies.toLocaleString(Format.locale, "f", 0)) : ""
+            ? qsTr("LK Mail downloads message text in the background: %1 messages left.").arg(inbox.missingBodies.toLocaleString(Format.locale, "f", 0)) : ""
         footerTone: root.outboxView ? (root.outboxFailed > 0 ? "danger" : "")
             : !inbox.searching && root.fixStatus !== "" ? "danger"
             : !inbox.searching && (status.viewStatus === "Offline" || status.viewStatus === "Sync failed") ? "warning" : ""
@@ -2442,7 +2442,7 @@ AppFrame {
             body: calendars ? qsTr("Your %1 mail and %n calendars are on this computer.", "", root.addedCalendars.length).arg(root.addedAccount)
                 : ready ? qsTr("Your %1 mail is on this computer. Pick a thread, or add another account.").arg(root.addedAccount)
                 : waiting === "offline" ? qsTr("Your mail downloads when you reconnect. Then pick a thread to read it here.")
-                : waiting === "busy" ? qsTr("%1 asked Hyperbox to wait. Your mail downloads when syncing goes on.").arg(account)
+                : waiting === "busy" ? qsTr("%1 asked LK Mail to wait. Your mail downloads when syncing goes on.").arg(account)
                 : waiting === "signIn" ? qsTr("Open the account in Settings to sign in again.")
                 : waiting === "failed" ? qsTr("Your mail downloads when the sync works again. Retry is above the list.")
                 : qsTr("Mail shows up in the list as it downloads, newest first.")

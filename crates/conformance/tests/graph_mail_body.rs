@@ -16,7 +16,7 @@ fn source(fake: &FakeGraphMail) -> GraphMail {
     GraphMail::routed(FakeToken::new(TOKEN), &fake.uri(), &MailboxLimit::new()).unwrap()
 }
 
-const PDF: &[u8] = b"%PDF-1.4\n% Hyperbox test file\n";
+const PDF: &[u8] = b"%PDF-1.4\n% LK Mail test file\n";
 
 /// A message with a text and an HTML body, a PDF, a text file and a forwarded message.
 fn mime() -> Vec<u8> {

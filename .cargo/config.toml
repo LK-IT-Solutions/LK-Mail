@@ -3,9 +3,10 @@
 [build]
 rustc-wrapper = "sccache"
 
-# The product's web domain (owner, 2026-11-28): the site, and booking links at book.<domain> (the
-# demo's links, Qt's organization domain). The app ID email.hyperbox.Hyperbox is its reverse.
-# Change it here, or build with HYPERBOX_DOMAIN=<domain> in the environment, which wins. The
-# booking service has its own copy in services/booking/wrangler.jsonc ("vars").
+# The product's web domain: booking links at book.<domain> (the demo's links, Qt's organization
+# domain). LK Mail has no web services yet, so this is a reserved name that never resolves: no
+# request reaches the upstream services. Change it here when LK Mail has its own domain, or
+# build with HYPERBOX_DOMAIN=<domain> in the environment, which wins. The booking service has
+# its own copy in services/booking/wrangler.jsonc ("vars").
 [env]
-HYPERBOX_DOMAIN = { value = "hyperbox.email", force = false }
+HYPERBOX_DOMAIN = { value = "lk-mail.invalid", force = false }

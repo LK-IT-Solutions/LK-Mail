@@ -3,7 +3,7 @@
 //! update to an unsigned or ad-hoc-signed app asks the person for Keychain access at most once
 //! instead of once per account.
 //!
-//! The default profile home (`~/.hyperbox` or `~/.hyperbox-<profile>`) keeps plain
+//! The default profile home (`~/.lk-mail` or `~/.lk-mail-<profile>`) keeps plain
 //! `<account id>/<kind>` entries in the JSON map and migrates pre-consolidation per-secret
 //! Keychain items (`account` = `<account id>/<kind>`). Any other `HYPERBOX_HOME` prefixes its
 //! entries with `<sha256(home)>/` (canonicalized) so separate copies never collide with the
@@ -111,7 +111,7 @@ fn scope_id_for_canonical(canonical_home: &Path) -> String {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum ProfileScope {
-    /// The default profile home (`~/.hyperbox` or `~/.hyperbox-<profile>`): keeps plain
+    /// The default profile home (`~/.lk-mail` or `~/.lk-mail-<profile>`): keeps plain
     /// `<account id>/<kind>` keys in the consolidated vault and migrates pre-consolidation
     /// per-secret Keychain items.
     Default,
@@ -431,7 +431,7 @@ impl<S: KeychainStore> VaultKeychain<S> {
 
     #[cfg(test)]
     fn new(store: S) -> Self {
-        let default_home = PathBuf::from("/Users/test/.hyperbox-test");
+        let default_home = PathBuf::from("/Users/test/.lk-mail-test");
         Self::with_scope(store, ProfileScope::new(&default_home, &default_home))
     }
 
@@ -1068,7 +1068,7 @@ mod tests {
     async fn process_connections_share_one_cached_state() {
         let store = FakeStore::default();
         let shared = VaultKeychain::new_state(store.clone());
-        let default_home = PathBuf::from("/Users/test/.hyperbox-test");
+        let default_home = PathBuf::from("/Users/test/.lk-mail-test");
         let scope = ProfileScope::new(&default_home, &default_home);
         let a = VaultKeychain::from_state(Arc::clone(&shared), scope.clone());
         let b = VaultKeychain::from_state(shared, scope);
@@ -1254,8 +1254,8 @@ mod tests {
     async fn default_home_keeps_plain_keys_across_renamed_home_and_downgrade() {
         let store = FakeStore::default();
         let dir = tempfile::tempdir().unwrap();
-        let old_default = dir.path().join("alice/.hyperbox");
-        let renamed_default = dir.path().join("bob/.hyperbox");
+        let old_default = dir.path().join("alice/.lk-mail");
+        let renamed_default = dir.path().join("bob/.lk-mail");
 
         let before_rename =
             VaultKeychain::with_scope(store.clone(), ProfileScope::new(&old_default, &old_default));

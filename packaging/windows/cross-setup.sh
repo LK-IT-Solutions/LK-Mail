@@ -9,8 +9,8 @@
 #        The architecture is x86_64 (the default, prefix ~/qt-win) or arm64 (~/qt-win-arm64); each
 #        has its own prefix.
 # Then:  source <prefix>/env.sh
-#        cargo xwin build --target "$HYPERBOX_WIN_TARGET" -p hyperbox --bin hyperbox
-#        packaging/windows/deploy.py target/$HYPERBOX_WIN_TARGET/debug/hyperbox.exe \
+#        cargo xwin build --target "$HYPERBOX_WIN_TARGET" -p hyperbox --bin lk-mail
+#        packaging/windows/deploy.py target/$HYPERBOX_WIN_TARGET/debug/lk-mail.exe \
 #            "$HYPERBOX_QT_WIN" dist/windows/Hyperbox <prefix>/vc-runtime
 # Needs: clang, lld and LLVM's tools (clang-cl, lld-link, llvm-ar, llvm-lib, llvm-readobj;
 # Ubuntu: `apt install clang lld llvm`), 7z, curl, rustup.

@@ -1,8 +1,8 @@
 //! `org.freedesktop.Application` on the session bus, for the `DBusActivatable` desktop entry.
 //! A launcher, a dock or a desktop action sends `Activate` or `ActivateAction` to
-//! `email.hyperbox.Hyperbox`, and a `mailto:` link that the desktop opens with Hyperbox comes in
+//! `io.github.lk_it_solutions.LKMail`, and a `mailto:` link that the desktop opens with Hyperbox comes in
 //! `Open` (`MimeType=x-scheme-handler/mailto`). When Hyperbox runs, the bus delivers it to the running process: no new
-//! process starts. When it does not run, the bus starts it from `email.hyperbox.Hyperbox.service`
+//! process starts. When it does not run, the bus starts it from `io.github.lk_it_solutions.LKMail.service`
 //! (`hyperbox --background`) and then delivers it. No Qt.
 
 use std::collections::HashMap;
@@ -145,7 +145,7 @@ mod tests {
     /// the front.
     #[test]
     fn a_link_to_the_app_opens_the_window_with_its_token() {
-        let launch = Launch::of_links(["hyperbox://return"]);
+        let launch = Launch::of_links(["lk-mail://return"]);
         assert_eq!(launch, Launch::Open);
         assert_eq!(
             request(launch, &data("activation-token", "wayland-1")),
@@ -154,16 +154,14 @@ mod tests {
                 token: "wayland-1".into()
             }
         );
-        let entry = include_str!("../../data/email.hyperbox.Hyperbox.desktop");
+        let entry = include_str!("../../data/io.github.lk_it_solutions.LKMail.desktop");
         let types = entry
             .lines()
             .filter_map(|l| l.strip_prefix("MimeType="))
             .collect::<Vec<_>>();
         assert_eq!(types.len(), 1, "one MimeType key: {entry}");
         assert!(
-            types[0]
-                .split(';')
-                .any(|t| t == "x-scheme-handler/hyperbox"),
+            types[0].split(';').any(|t| t == "x-scheme-handler/lk-mail"),
             "{entry}"
         );
         assert!(entry.lines().any(|l| l == "DBusActivatable=true"));

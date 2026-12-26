@@ -53,7 +53,7 @@ impl CalDav {
             }
         }
         Err(Error::Server {
-            message: "The calendar server changed this event while Hyperbox answered. Hyperbox tries again.".into(),
+            message: "The calendar server changed this event while LK Mail answered. LK Mail tries again.".into(),
             retry_after: None,
         })
     }
@@ -72,7 +72,7 @@ pub(crate) fn answered(
         .iana_name()
         .unwrap_or("UTC")
         .to_owned();
-    let unreadable = || Error::Rejected("Hyperbox cannot read this invitation.".into());
+    let unreadable = || Error::Rejected("LK Mail cannot read this invitation.".into());
     let parsed = hyperbox_ical::parse(ics.as_bytes(), &floating).map_err(|_| unreadable())?;
     let object = (parsed.objects.into_iter())
         .find(|o| o.uid == key.uid)

@@ -62,7 +62,7 @@ rustPlatform.buildRustPackage {
     "-p"
     "hyperbox"
     "--bin"
-    "hyperbox"
+    "lk-mail"
   ];
   buildNoDefaultFeatures = true;
   doCheck = false;
@@ -88,7 +88,7 @@ rustPlatform.buildRustPackage {
     # secrets stay out of the repo (OWASP ASVS), so Gmail here signs in with the person's own
     # client (docs/install.md, "Nix").
     HYPERBOX_MICROSOFT_CLIENT_ID = "68589adb-2028-4f73-8ea5-a3f38cf4715e";
-    HYPERBOX_UPDATE_EXPLANATION = "Hyperbox came from Nix. Update it with Nix: nix profile upgrade, or update your flake inputs.";
+    HYPERBOX_UPDATE_EXPLANATION = "LK Mail came from Nix. Update it with Nix: nix profile upgrade, or update your flake inputs.";
     # .cargo/config.toml names sccache for local builds.
     RUSTC_WRAPPER = "";
     CARGO_BUILD_RUSTC_WRAPPER = "";
@@ -101,20 +101,20 @@ rustPlatform.buildRustPackage {
 
   postInstall = ''
     data=crates/desktop/data
-    install -Dm644 $data/email.hyperbox.Hyperbox.desktop -t $out/share/applications
-    install -Dm644 $data/email.hyperbox.Hyperbox.metainfo.xml -t $out/share/metainfo
+    install -Dm644 $data/io.github.lk_it_solutions.LKMail.desktop -t $out/share/applications
+    install -Dm644 $data/io.github.lk_it_solutions.LKMail.metainfo.xml -t $out/share/metainfo
     install -d $out/share/icons
     cp -r $data/icons/hicolor $out/share/icons/
     install -d $out/share/dbus-1/services
-    printf '[D-BUS Service]\nName=email.hyperbox.Hyperbox\nExec=%s --background\n' \
-      $out/bin/hyperbox > $out/share/dbus-1/services/email.hyperbox.Hyperbox.service
+    printf '[D-BUS Service]\nName=io.github.lk_it_solutions.LKMail\nExec=%s --background\n' \
+      $out/bin/lk-mail > $out/share/dbus-1/services/io.github.lk_it_solutions.LKMail.service
   '';
 
   meta = {
     description = "Hyper fast email client for the modern human, written in Rust";
-    homepage = "https://hyperbox.email";
+    homepage = "https://github.com/LK-IT-Solutions/LK-Mail";
     license = lib.licenses.gpl3Plus;
-    mainProgram = "hyperbox";
+    mainProgram = "lk-mail";
     platforms = lib.platforms.linux;
   };
 }

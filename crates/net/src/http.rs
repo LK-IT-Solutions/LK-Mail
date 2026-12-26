@@ -296,7 +296,7 @@ impl Builder {
         let build = |redirect| {
             let client = Client::builder()
                 .use_rustls_tls()
-                .user_agent(format!("hyperbox/{}", hyperbox_core::version()))
+                .user_agent(format!("lk-mail/{}", hyperbox_core::version()))
                 .redirect(redirect);
             let client = if self.timeouts {
                 client

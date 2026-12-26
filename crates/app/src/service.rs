@@ -163,7 +163,7 @@ pub fn service() -> &'static Service {
     }
     start_once().unwrap_or_else(|failure| {
         panic!(
-            "hyperbox: the mail store in {} did not open: {}",
+            "lk-mail: the mail store in {} did not open: {}",
             failure.folder.display(),
             failure.detail
         )
@@ -708,7 +708,7 @@ impl Service {
             crate::account_avatar::save_from_file(&save_dir, id, &path)
         })
         .await
-        .map_err(|_| Error::Invalid("Hyperbox could not process the selected image.".into()))??;
+        .map_err(|_| Error::Invalid("LK Mail could not process the selected image.".into()))??;
         let _changing = self.account_changes.lock().await;
         let mut account = self
             .account(id)
@@ -747,13 +747,13 @@ impl Service {
     ) -> Result<bool> {
         if self.is_demo() {
             return Err(Error::Invalid(
-                "Hyperbox cannot fetch photos in the demo. Choose an image from your computer."
+                "LK Mail cannot fetch photos in the demo. Choose an image from your computer."
                     .into(),
             ));
         }
         if matches!(MODE.get(), Some(Mode::Real { offline: true, .. })) {
             return Err(Error::Offline(
-                "Hyperbox is offline. Choose an image from your computer.".into(),
+                "LK Mail is offline. Choose an image from your computer.".into(),
             ));
         }
         let dir = self.avatar_dir();

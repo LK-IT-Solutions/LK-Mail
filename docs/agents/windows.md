@@ -14,7 +14,7 @@
 ## The cloud machine (`hb-win`)
 - `hb-win up` on agent-env makes a Windows Server 2025 server (1920 x 1080, user `hb` signed in, PowerShell over SSH) from the golden snapshot; `ssh win-cloud` reaches it. `hb-win down` at the end, always.
 - Copy a build with `scp -r <folder> win-cloud:C:/Users/hb/` (or a `.tgz` and `tar -xzf` there: faster).
-- The image has helpers in `C:\hb`. `insession.ps1 <script.ps1> [args]` runs a script in the desktop session with no window (a scheduled task, as above) and waits: `powershell -File C:\hb\insession.ps1 C:\hb\start.ps1 C:\Users\hb\hyperbox\hyperbox.exe --demo` starts the app, `... C:\hb\shot.ps1 C:\Users\hb\shot.png` takes a screenshot (then `scp` it back and look at it), `... C:\hb\resolution.ps1 1280 800` changes the screen size.
+- The image has helpers in `C:\hb`. `insession.ps1 <script.ps1> [args]` runs a script in the desktop session with no window (a scheduled task, as above) and waits: `powershell -File C:\hb\insession.ps1 C:\hb\start.ps1 C:\Users\hb\hyperbox\lk-mail.exe --demo` starts the app, `... C:\hb\shot.ps1 C:\Users\hb\shot.png` takes a screenshot (then `scp` it back and look at it), `... C:\hb\resolution.ps1 1280 800` changes the screen size.
 - The server is not activated (Windows Server with no key): it works, with a watermark after a while.
 - It signs in by itself with no password, so the Credential Manager refuses to keep a secret (error 1312). For a keyring test, make a local user with a password and run the test as that user in a scheduled task (`-User`, `-Password`).
 

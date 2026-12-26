@@ -106,7 +106,7 @@ Surface {
             Layout.bottomMargin: 18
             style: Theme.text.caption
             color: Theme.fgSubtle
-            text: qsTr("Booked with Hyperbox")
+            text: qsTr("Booked with LK Mail")
         }
     }
 }

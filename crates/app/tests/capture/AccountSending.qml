@@ -26,9 +26,9 @@ Rectangle {
              signIn: "google", server: "", mailHost: "imap.gmail.com", sendHost: "smtp.gmail.com", calendar: true,
              addresses: [
                  { address: "sam@example.com", name: "Sam Rivera", own: true,
-                   signature: { stored: { html: "<p><b>Sam Rivera</b></p><p>Product, Hyperbox · <a href=\"https://hyperbox.email\">hyperbox.email</a></p>" },
-                                design: "custom", text: "Sam Rivera\nProduct, Hyperbox · hyperbox.email", forNew: true, forReplies: true, aboveQuote: true } },
-                 { address: "help@example.com", name: "Hyperbox help", own: false, signature: null },
+                   signature: { stored: { html: "<p><b>Sam Rivera</b></p><p>Product, LK Mail · <a href=\"https://hyperbox.email\">hyperbox.email</a></p>" },
+                                design: "custom", text: "Sam Rivera\nProduct, LK Mail · hyperbox.email", forNew: true, forReplies: true, aboveQuote: true } },
+                 { address: "help@example.com", name: "LK Mail help", own: false, signature: null },
                  { address: "press@example.com", name: "", own: false, signature: null }
              ] })
 

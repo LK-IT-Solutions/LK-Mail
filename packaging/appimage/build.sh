@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # The one Linux build of a release, for the architecture of this machine (x86_64 or aarch64): one
 # cargo build, one AppDir, and from that AppDir (docs/adr/0017):
-#   dist/hyperbox-<version>-<arch>.tar.gz   the AppDir in opt/hyperbox, for the AUR package
-#   dist/appimage/                          Hyperbox-<version>-linux-<arch>.AppImage, its Velopack update
+#   dist/lk-mail-<version>-<arch>.tar.gz   the AppDir in opt/lk-mail, for the AUR package
+#   dist/appimage/                          LKMail-<version>-linux-<arch>.AppImage, its Velopack update
 #                                           packages and feed (made by vpk)
 # Runs in the image of the Dockerfile next to this file (packaging/appimage/docker.sh starts it on
 # a developer machine; the release workflow in CI).
@@ -17,7 +17,7 @@ export HYPERBOX_VERSION=$version
 arch=$(uname -m)
 out=${OUT:-dist}
 # vpk takes a folder whose name ends in .AppDir as a finished AppDir.
-appdir=$(mktemp -d)/Hyperbox.AppDir
+appdir=$(mktemp -d)/LKMail.AppDir
 target=${CARGO_TARGET_DIR:-target}
 
 # The release workflow passes sccache (CARGO_BUILD_RUSTC_WRAPPER and RUSTC_WRAPPER, which cc uses
@@ -25,21 +25,21 @@ target=${CARGO_TARGET_DIR:-target}
 # builds). sccache hashes every file a crate reads, also the sign-in clients that
 # crates/auth/build.rs writes, so a changed value compiles again.
 export CARGO_BUILD_RUSTC_WRAPPER=${CARGO_BUILD_RUSTC_WRAPPER:-}
-cargo build --release --locked -p hyperbox --bin hyperbox
+cargo build --release --locked -p hyperbox --bin lk-mail
 # The binary with its line tables, for the release workflow's symbol upload (docs/adr/0026); the
 # AppDir's copy is stripped. Its build ID ties a crash's frames to it.
 mkdir -p "${OUT:-dist}/symbols"
-cp "$target/release/hyperbox" "${OUT:-dist}/symbols/"
+cp "$target/release/lk-mail" "${OUT:-dist}/symbols/"
 
 data=crates/desktop/data
-install -Dm755 "$target/release/hyperbox" "$appdir/usr/bin/hyperbox"
-install -Dm644 "$data/email.hyperbox.Hyperbox.desktop" "$appdir/usr/share/applications/email.hyperbox.Hyperbox.desktop"
+install -Dm755 "$target/release/lk-mail" "$appdir/usr/bin/lk-mail"
+install -Dm644 "$data/io.github.lk_it_solutions.LKMail.desktop" "$appdir/usr/share/applications/io.github.lk_it_solutions.LKMail.desktop"
 mkdir -p "$appdir/usr/share/icons"
 cp -r "$data/icons/hicolor" "$appdir/usr/share/icons/"
 # The AppStream entry with this build's release, for software centers and package managers.
 install -d "$appdir/usr/share/metainfo"
 sed "s|<releases>|&\n    <release version=\"$version\" date=\"$(date -u +%F)\"/>|" \
-  "$data/email.hyperbox.Hyperbox.metainfo.xml" > "$appdir/usr/share/metainfo/email.hyperbox.Hyperbox.metainfo.xml"
+  "$data/io.github.lk_it_solutions.LKMail.metainfo.xml" > "$appdir/usr/share/metainfo/io.github.lk_it_solutions.LKMail.metainfo.xml"
 install -Dm644 LICENSE "$appdir/usr/share/licenses/hyperbox/LICENSE"
 
 # The QML is compiled into the binary; the plugin reads the sources to find the Qt modules they
@@ -48,8 +48,8 @@ export QML_SOURCES_PATHS="$PWD/crates/app/qml:$PWD/crates/ui/qml"
 export EXTRA_PLATFORM_PLUGINS="libqwayland.so"
 export EXTRA_QT_MODULES="waylandclient"
 linuxdeploy --appdir "$appdir" \
-  --executable "$appdir/usr/bin/hyperbox" \
-  --desktop-file "$appdir/usr/share/applications/email.hyperbox.Hyperbox.desktop" \
+  --executable "$appdir/usr/bin/lk-mail" \
+  --desktop-file "$appdir/usr/share/applications/io.github.lk_it_solutions.LKMail.desktop" \
   --plugin qt
 
 # Qt's Wayland platform loads these plugin folders by name; linuxdeploy-plugin-qt does not deploy
@@ -64,13 +64,13 @@ linuxdeploy --appdir "$appdir" --deploy-deps-only "$appdir/usr/plugins/wayland-g
 mkdir -p "$out"
 # The AUR package installs the same files in /opt/hyperbox. vpk below works on a copy of the
 # AppDir, so the tarball has no Velopack install context and its updater stays off.
-tarball="$out/hyperbox-$version-$arch.tar.gz"
-tar -C "$(dirname "$appdir")" --transform "s,^$(basename "$appdir"),opt/hyperbox," \
+tarball="$out/lk-mail-$version-$arch.tar.gz"
+tar -C "$(dirname "$appdir")" --transform "s,^$(basename "$appdir"),opt/lk-mail," \
   --owner=0 --group=0 --numeric-owner -czf "$tarball" "$(basename "$appdir")"
 echo "built $tarball"
 
 # vpk adds its updater (usr/bin/UpdateNix) and the version file (usr/bin/sq.version), then makes
-# Hyperbox-linux-<arch>.AppImage (renamed below), the full package, a delta from the last release when that
+# LKMail-linux-<arch>.AppImage (renamed below), the full package, a delta from the last release when that
 # release's full package is in the folder, and the feed releases.linux-<arch>.json. Each
 # architecture is its own channel, so an AppImage only gets packages of its own architecture.
 # The pack ID and the channels name the packages and the updater's folders: never change them.
@@ -80,20 +80,20 @@ echo "built $tarball"
 #   launcher entry of their own ("Hyperbox (1)"): the app writes its own, with the app ID that D-Bus
 #   activation needs (crates/app/src/appimage.rs).
 # - The others tell AppImage managers (AppManager) which version this is and where the next one is.
-repo=daedlock/hyperbox
+repo=LK-IT-Solutions/LK-Mail
 sed -i "/^\[Desktop Entry\]\$/a \\
 X-AppImage-Integrate=false\\
-X-AppImage-Name=Hyperbox\\
+X-AppImage-Name=LK Mail\\
 X-AppImage-Version=$version\\
 X-AppImage-Arch=$arch\\
 X-AppImage-Homepage=https://github.com/$repo\\
 X-AppImage-UpdateURL=https://github.com/$repo" \
-  "$appdir/usr/share/applications/email.hyperbox.Hyperbox.desktop"
+  "$appdir/usr/share/applications/io.github.lk_it_solutions.LKMail.desktop"
 # The same for AppImageUpdate: the newest release's .zsync file, which the release workflow makes.
 # These tools and Velopack do not meet: both put a whole AppImage at the same path, and Velopack
 # installs only a version newer than the one that runs.
 packaging/appimage/update-info.py \
-  "gh-releases-zsync|${repo/\//|}|latest|Hyperbox-*-linux-$arch.AppImage.zsync" \
+  "gh-releases-zsync|${repo/\//|}|latest|LKMail-*-linux-$arch.AppImage.zsync" \
   /opt/vpk/.store/vpk/*/vpk/*/vendor/appimagekit-runtime-"$arch"
 releases="$out/appimage"
 channel="linux-$arch"
@@ -102,9 +102,9 @@ if [ -n "${PREVIOUS_RELEASES:-}" ]; then
   vpk download github --repoUrl "$PREVIOUS_RELEASES" --channel "$channel" --outputDir "$releases" \
     || echo "no earlier release in $PREVIOUS_RELEASES: no delta package"
 fi
-vpk pack --yes --skip-updates --packId Hyperbox --packTitle Hyperbox --packVersion "$version" \
-  --channel "$channel" --packDir "$appdir" --mainExe hyperbox --outputDir "$releases"
+vpk pack --yes --skip-updates --packId LKMail --packTitle "LK Mail" --packVersion "$version" \
+  --channel "$channel" --packDir "$appdir" --mainExe lk-mail --outputDir "$releases"
 # Every file people download names its version (owner, 2026-12-05). vpk names the AppImage
 # without it, and no feed or package refers to that name.
-mv "$releases/Hyperbox-$channel.AppImage" "$releases/Hyperbox-$version-$channel.AppImage"
+mv "$releases/LKMail-$channel.AppImage" "$releases/LKMail-$version-$channel.AppImage"
 echo "built $releases"

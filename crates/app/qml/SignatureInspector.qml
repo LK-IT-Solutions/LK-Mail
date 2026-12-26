@@ -700,7 +700,7 @@ Rectangle {
                     style: Theme.text.caption
                     color: Theme.fgMuted
                     wrapMode: Text.WordWrap
-                    text: qsTr("Hyperbox finds the icon from the address: LinkedIn, X, GitHub, Instagram, YouTube and more.")
+                    text: qsTr("LK Mail finds the icon from the address: LinkedIn, X, GitHub, Instagram, YouTube and more.")
                 }
             }
         }
@@ -818,7 +818,7 @@ Rectangle {
                     style: Theme.text.caption
                     color: Theme.fgMuted
                     wrapMode: Text.WordWrap
-                    text: qsTr("Hyperbox keeps the logo at r2.hyperbox.email, so every mail program can show it. Anyone with the link can see it.")
+                    text: qsTr("This version of LK Mail has no image host, so it cannot upload a logo.")
                 }
             }
         }
@@ -839,7 +839,7 @@ Rectangle {
                     style: Theme.text.row
                     color: Theme.fgMuted
                     wrapMode: Text.WordWrap
-                    text: qsTr("The signature is your own HTML now. Hyperbox can still change your name, title, phone, links and logo. The design and colour tools are off.")
+                    text: qsTr("The signature is your own HTML now. LK Mail can still change your name, title, phone, links and logo. The design and colour tools are off.")
                 }
                 RowLayout {
                     Layout.topMargin: 12

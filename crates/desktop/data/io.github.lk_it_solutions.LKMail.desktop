@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=LK Mail
+Exec=lk-mail %u
+Icon=io.github.lk_it_solutions.LKMail
+Terminal=false
+Categories=Network;Email;
+MimeType=x-scheme-handler/mailto;x-scheme-handler/lk-mail;
+StartupNotify=true
+DBusActivatable=true
+Actions=compose;
+
+[Desktop Action compose]
+Name=Compose
+Exec=lk-mail --compose

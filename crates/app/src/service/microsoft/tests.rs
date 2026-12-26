@@ -606,7 +606,7 @@ fn a_sign_in_that_needs_admin_approval_gives_the_admin_page() {
     let error = signed_in.unwrap_err();
     assert_eq!(
         error.text_for(Issuer::Microsoft),
-        "Your organization's admin must allow Hyperbox first."
+        "Your organization's admin must allow LK Mail first."
     );
     assert!(
         error.details().contains("adminconsent?client_id="),

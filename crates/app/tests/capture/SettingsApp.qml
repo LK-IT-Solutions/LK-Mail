@@ -134,7 +134,7 @@ Item {
         if (page !== "general" || !state.startsWith("usage")) return false
         const row = find(main.contentItem, i => i.objectName === "usageDataRow")
         if (state === "usageoff") Analytics.setEnabled(false, "settings")
-        if (state === "usageoff") pages().showToast(qsTr("Hyperbox stopped sending usage data"), false)
+        if (state === "usageoff") pages().showToast(qsTr("LK Mail stopped sending usage data"), false)
         if (state === "usagelist") row.listOpen = true
         Qt.callLater(() => Scroll.reveal(find(main.contentItem, i => i.objectName === "privacyPolicyLink")))
         return true

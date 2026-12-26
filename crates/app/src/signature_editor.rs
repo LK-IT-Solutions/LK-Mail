@@ -421,7 +421,7 @@ fn answer(job: Job, cache: &mut IconCache, done: &impl Fn(Done) -> bool) -> bool
             let set = preview::icons(&sig, cache);
             let result = preview::mail_html(&sig, &set)
                 .ok_or_else(|| {
-                    "The signature is too large. Hyperbox takes at most 64 KB.".to_owned()
+                    "The signature is too large. LK Mail takes at most 64 KB.".to_owned()
                 })
                 .map(|mail| {
                     let mut stored = sig.to_stored();
@@ -434,7 +434,7 @@ fn answer(job: Job, cache: &mut IconCache, done: &impl Fn(Done) -> bool) -> bool
         }
         Job::Logo { generation, path } => {
             let result = std::fs::read(&path)
-                .map_err(|_| "Hyperbox could not read this file.".to_owned())
+                .map_err(|_| "LK Mail could not read this file.".to_owned())
                 .and_then(|bytes| logo::read(bytes).map_err(str::to_owned));
             done(Done::Logo(generation, result))
         }
@@ -667,7 +667,7 @@ impl qobject::SignatureEditor {
             .and_then(|v| match Signature::from_stored(v) {
                 Ok(sig) => Some(sig),
                 Err(StoredError::Newer) => {
-                    log::warn!("signature: a newer Hyperbox saved this signature");
+                    log::warn!("signature: a newer LK Mail saved this signature");
                     None
                 }
                 Err(StoredError::Invalid) => None,
@@ -1137,7 +1137,7 @@ impl qobject::SignatureEditor {
             Err(()) => {
                 self.as_mut().set_logo_state(QString::from("failed"));
                 self.as_mut().set_logo_error(QString::from(
-                    "Hyperbox could not upload the logo. Check your connection, then try again.",
+                    "LK Mail could not upload the logo. Check your connection, then try again.",
                 ));
                 if self.rust().save_waits {
                     self.as_mut().rust_mut().save_waits = false;
@@ -1330,7 +1330,7 @@ impl qobject::SignatureEditor {
         let read = result.and_then(|(answer, made, base)| {
             let next = read_answer_with(&answer.value, &base, &made).inspect_err(|e| {
                 self.as_mut()
-                    .log_line(&format!("Hyperbox did not use the answer: {e}."));
+                    .log_line(&format!("LK Mail did not use the answer: {e}."));
             })?;
             Ok((next, made))
         });
@@ -1538,7 +1538,7 @@ pub(crate) fn stored_with_mail(sig: &Signature) -> Result<(Value, Vec<Vec<u8>>),
     let mut cache = IconCache::default();
     let set = preview::icons(sig, &mut cache);
     let mail = preview::mail_html(sig, &set)
-        .ok_or_else(|| "The signature is too large. Hyperbox takes at most 64 KB.".to_owned())?;
+        .ok_or_else(|| "The signature is too large. LK Mail takes at most 64 KB.".to_owned())?;
     let mut stored = sig.to_stored();
     if let Some(o) = stored.as_object_mut() {
         o.insert(sender::MAIL_HTML.into(), Value::String(mail));
@@ -1561,8 +1561,16 @@ pub(crate) fn upload_icons(pngs: Vec<Vec<u8>>) {
     });
 }
 
+/// LK Mail has no image host of its own, and the upstream host is not ours to use: while this
+/// is off, every upload fails without a request.
+const HAS_IMAGE_HOST: bool = false;
+
 /// One image to the image host with this install's key.
 async fn upload_bytes(bytes: Vec<u8>) -> Result<String, ()> {
+    if !HAS_IMAGE_HOST {
+        log::info!("signature: this build has no image host");
+        return Err(());
+    }
     let key = service().image_host_key().await.map_err(|e| {
         log::warn!("signature: no image host key: {e}");
     })?;

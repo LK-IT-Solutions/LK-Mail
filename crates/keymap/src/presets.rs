@@ -21,7 +21,7 @@ pub const DEFAULT_PRESET: &str = "hyperbox";
 pub const PRESETS: &[Preset] = &[
     Preset {
         id: "hyperbox",
-        name: "Hyperbox",
+        name: "LK Mail",
         keys: &[],
     },
     Preset {

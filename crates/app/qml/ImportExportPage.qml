@@ -28,7 +28,7 @@ SettingsPage {
     signal notice(string text, string action, var run)
 
     title: qsTr("Import and export")
-    lede: qsTr("Move your Hyperbox to another computer, or keep a copy of it.")
+    lede: qsTr("Move your LK Mail to another computer, or keep a copy of it.")
 
     readonly property var exporting: JSON.parse(file.exportState)
     readonly property bool importing: ["running", "done"].includes(JSON.parse(file.importState).state)
@@ -68,16 +68,16 @@ SettingsPage {
 
     FileDialog {
         id: dialog
-        title: qsTr("Export your Hyperbox")
+        title: qsTr("Export your LK Mail")
         fileMode: FileDialog.SaveFile
         defaultSuffix: "hyperbox"
-        nameFilters: [qsTr("Hyperbox file (*.hyperbox)")]
+        nameFilters: [qsTr("LK Mail file (*.hyperbox)")]
         currentFolder: StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
         onAccepted: root.exportTo(selectedFile)
     }
     function chooseTarget() {
         const folder = StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
-        dialog.selectedFile = folder + "/" + encodeURIComponent("Hyperbox " + Qt.formatDate(new Date(), "yyyy-MM-dd") + ".hyperbox")
+        dialog.selectedFile = folder + "/" + encodeURIComponent("LK Mail " + Qt.formatDate(new Date(), "yyyy-MM-dd") + ".hyperbox")
         openDialog(dialog)
     }
 
@@ -95,7 +95,7 @@ SettingsPage {
             return { tone: "ok", text: qsTr("Exported %1 at %2 to %3").arg(day).arg(time).arg(e.folder) }
         }
         case "full": return { tone: "danger", text: qsTr("The disk is full. Free some space, then export again.") }
-        case "failed": return { tone: "danger", text: qsTr("Hyperbox could not write the file. Choose another folder, then export again.") }
+        case "failed": return { tone: "danger", text: qsTr("LK Mail could not write the file. Choose another folder, then export again.") }
         }
         if (!anything) return { tone: "", text: qsTr("Choose at least one part") }
         return { tone: "", text: qsTr("About 60 KB") }
@@ -243,8 +243,8 @@ SettingsPage {
             SettingRow {
                 title: qsTr("Lock the file with a password")
                 description: root.withSignIns
-                    ? qsTr("Always on for a file with passwords and sign-ins. Hyperbox cannot recover a lost password.")
-                    : qsTr("Nobody can open the file without it. Hyperbox cannot recover a lost password.")
+                    ? qsTr("Always on for a file with passwords and sign-ins. LK Mail cannot recover a lost password.")
+                    : qsTr("Nobody can open the file without it. LK Mail cannot recover a lost password.")
                 Switch {
                     id: lockSwitch
                     text: qsTr("Lock the file with a password")
@@ -356,8 +356,8 @@ SettingsPage {
         title: qsTr("Import")
         SettingCard {
             SettingRow {
-                title: qsTr("Hyperbox file")
-                description: qsTr("A file that Hyperbox exported on this or another computer")
+                title: qsTr("LK Mail file")
+                description: qsTr("A file that LK Mail exported on this or another computer")
                 Button {
                     id: fileButton
                     text: root.importing ? qsTr("Show the import") : qsTr("Choose file…")

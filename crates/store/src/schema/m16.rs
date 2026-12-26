@@ -206,7 +206,7 @@ pub(super) fn upgrade(db: &Connection) -> Result<()> {
         ALTER TABLE accounts ADD COLUMN semantics TEXT;
         -- One OAuth refresh token of an account. Its keyring name comes from `grant`
         -- (hyperbox-auth `SecretKind::from(GrantId)`). `scopes`: a JSON list, NULL when the
-        -- grant was made before Hyperbox kept it.
+        -- grant was made before LK Mail kept it.
         CREATE TABLE oauth_grants (
             account INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
             "grant" TEXT NOT NULL CHECK ("grant" IN ('mail', 'calendar_read', 'calendar_write')),

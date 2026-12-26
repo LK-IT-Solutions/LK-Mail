@@ -59,7 +59,7 @@ Item {
                 check(compose.windows.length === 1 && compose.windows[0].visible, "the compose window stays")
                 compose.quitDialog.reject()
             } },
-            { what: "Cancel keeps Hyperbox open", until: () => !compose.quitDialog.visible, then: () => {
+            { what: "Cancel keeps LK Mail open", until: () => !compose.quitDialog.visible, then: () => {
                 check(main.visible && !compose.quitting && !test.quitAsked, "the window stays open")
                 check(test.cancels === 1, "the quit is cancelled once, got " + test.cancels)
                 compose.outbox = []

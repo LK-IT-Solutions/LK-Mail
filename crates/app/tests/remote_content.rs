@@ -57,7 +57,7 @@ fn connections_while_showing(images: bool) -> (usize, usize) {
     let document = hyperbox::html::document(&mail(&base), images, palette, true);
     let driver = format!(
         r#"import QtQuick
-import Hyperbox
+import LK Mail
 Item {{
     id: test
     property bool busy: true
@@ -143,7 +143,7 @@ fn html_text_is_visible_while_an_allowed_image_is_still_loading() {
     let document = serde_json::to_string(&hyperbox::html::document(html, true, "", false)).unwrap();
     let driver = format!(
         r#"import QtQuick
-import Hyperbox
+import LK Mail
 Item {{
     // No reader answers, so the image the page asked for never comes.
     property bool asked: false
@@ -184,7 +184,7 @@ fn senders_native_media_queries_follow_the_reader_scheme() {
     };
     capture(&format!(
         r#"import QtQuick
-import Hyperbox
+import LK Mail
 Item {{
     id: test
     property bool busy: true

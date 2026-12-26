@@ -240,7 +240,7 @@ Item {
             { what: "Privacy shows", until: () => test.settings.section === "Privacy" && test.pages.remoteImages.visible && !test.pages.stack.busy,
               then: () => {
                   check(!test.pages.remoteImages.checked && test.settings.privacy.blockRemoteImages && test.shell.blockRemoteImages, "remote images are blocked by default")
-                  check(!!test.findBy(test.pages.privacyPage ?? test.pages, c => c.text === "Hyperbox blocks them. A message offers “Show images”."), "the row says what happens")
+                  check(!!test.findBy(test.pages.privacyPage ?? test.pages, c => c.text === "LK Mail blocks them. A message offers “Show images”."), "the row says what happens")
                   test.click(test.pages.remoteImages)
               } },
             { what: "Load remote images turns on", until: () => !test.settings.privacy.blockRemoteImages && !test.shell.blockRemoteImages,
@@ -307,16 +307,14 @@ Item {
             { what: "Copy version says Copied", until: () => test.named("copyVersion").text === "Copied",
               then: () => {
                   test.click(test.find(test.pages.aboutPage, "All release notes"))
-                  test.click(test.find(test.pages.aboutPage, "github.com/daedlock/hyperbox"))
+                  test.click(test.find(test.pages.aboutPage, "github.com/LK-IT-Solutions/LK-Mail"))
                   test.click(test.find(test.pages.aboutPage, "New issue"))
                   test.click(test.named("starOnGitHub"))
-                  test.click(test.named("joinDiscord"))
               } },
-            { what: "the links open their pages", until: () => test.opened.length === 5,
+            { what: "the links open their pages", until: () => test.opened.length === 4,
               then: () => {
                   check(test.opened[0].endsWith("/releases") && test.opened[2].includes("/issues/new?template=bug_report.yml&version="), "the release notes and a filled bug report form: " + test.opened)
-                  check(test.opened[3] === "https://github.com/daedlock/hyperbox", "Star opens the repository: " + test.opened[3])
-                  check(test.opened[4] === "https://discord.gg/SWndJDP7tn", "the Discord invite: " + test.opened[4])
+                  check(test.opened[3] === "https://github.com/LK-IT-Solutions/LK-Mail", "Star opens the repository: " + test.opened[3])
                   test.nav("Accounts")
               } },
             { what: "Accounts lists the accounts", until: () => test.settings.section === "Accounts" && test.pages.accountList.visible && !test.pages.stack.busy,

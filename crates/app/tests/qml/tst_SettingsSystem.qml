@@ -63,7 +63,7 @@ Item {
             { what: "an unanswered query is unknown, not off or on", until: () => test.row && test.row.state === "unknown",
               then: () => {
                   check(test.row.status === "warning", "unknown has a warning mark, got " + test.row.status)
-                  check(test.row.description === "Hyperbox could not read the notification setting. Check System Settings.",
+                  check(test.row.description === "LK Mail could not read the notification setting. Check System Settings.",
                         "unknown description, got " + test.row.description)
                   check(test.named("systemNotificationSettings").visible, "System Settings can still open")
                   fakeSystem.notifications = "needsYou"
@@ -78,7 +78,7 @@ Item {
             { what: "an allowed app says it shows banners", until: () => test.row.state === "ok",
               then: () => {
                   check(test.row.status === "", "on has no warning mark, got " + test.row.status)
-                  check(test.row.description === "Your system shows Hyperbox banners and plays their sound.",
+                  check(test.row.description === "Your system shows LK Mail banners and plays their sound.",
                         "on description, got " + test.row.description)
                   check(!test.named("systemAllowNotifications").visible, "no Allow button after the answer")
               } }

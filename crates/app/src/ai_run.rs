@@ -203,7 +203,7 @@ async fn run<T: Threading + 'static, R>(spec: Spec<T, R>, tell: &Tell<T>) -> Res
     let name = spec.backend.name();
     let folder = if spec.tools {
         Some(run_folder().map_err(|_| {
-            tell.line("Hyperbox could not make the run's folder.".into());
+            tell.line("LK Mail could not make the run's folder.".into());
             AiError::Failed(FailKind::CouldNotStart)
         })?)
     } else {
@@ -280,7 +280,7 @@ pub fn error_text(backend: AiBackend, error: &AiError, thing: &str) -> String {
     match error {
         AiError::NotInstalled => {
             format!(
-                "Hyperbox cannot start {name}. Install it, or correct its command in Settings › AI."
+                "LK Mail cannot start {name}. Install it, or correct its command in Settings › AI."
             )
         }
         AiError::NotSignedIn => {
@@ -292,18 +292,18 @@ pub fn error_text(backend: AiBackend, error: &AiError, thing: &str) -> String {
         AiError::Overloaded { .. } => "The AI service is busy. Try again in a minute.".into(),
         AiError::Timeout { .. } => format!("{name} took too long to answer. Try again."),
         AiError::Failed(FailKind::Outdated) => {
-            format!("{name} is too old for Hyperbox. Update it, then try again.")
+            format!("{name} is too old for LK Mail. Update it, then try again.")
         }
         AiError::Failed(FailKind::PluginsEnabled) => match backend {
             AiBackend::Antigravity => format!(
-                "{name} has hooks or plugins turned on. Hyperbox does not run them. Disable plugins with `agy plugin disable` and remove hooks from `hooks.json`, then try again."
+                "{name} has hooks or plugins turned on. LK Mail does not run them. Disable plugins with `agy plugin disable` and remove hooks from `hooks.json`, then try again."
             ),
             _ => format!(
-                "{name} has hooks or plugins turned on. Hyperbox does not run them. Turn them off, then try again."
+                "{name} has hooks or plugins turned on. LK Mail does not run them. Turn them off, then try again."
             ),
         },
         AiError::NoAnswer | AiError::InvalidAnswer(_) | AiError::Failed(FailKind::BadOutput) => {
-            format!("{name} gave no {thing} Hyperbox can use. Try again.")
+            format!("{name} gave no {thing} LK Mail can use. Try again.")
         }
         _ => format!("{name} stopped with an error. Try again."),
     }
@@ -389,7 +389,7 @@ mod tests {
         );
         assert_eq!(
             error_text(AiBackend::Codex, &AiError::NoAnswer, "reply"),
-            "Codex gave no reply Hyperbox can use. Try again."
+            "Codex gave no reply LK Mail can use. Try again."
         );
         assert_eq!(
             error_text(
@@ -397,7 +397,7 @@ mod tests {
                 &AiError::Failed(FailKind::PluginsEnabled),
                 "signature"
             ),
-            "Antigravity has hooks or plugins turned on. Hyperbox does not run them. Disable plugins with `agy plugin disable` and remove hooks from `hooks.json`, then try again."
+            "Antigravity has hooks or plugins turned on. LK Mail does not run them. Disable plugins with `agy plugin disable` and remove hooks from `hooks.json`, then try again."
         );
         for e in [
             AiError::NotInstalled,

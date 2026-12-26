@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fast Hyperbox dev loop: compile only what the change needs, and skip cargo for QML.
+"""Fast LK Mail dev loop: compile only what the change needs, and skip cargo for QML.
 
     hb check [crate ...]          cargo check --tests for the crates you changed (default: from git)
     hb build [app|capture|bench]  build only these binaries (default: app)
@@ -15,7 +15,7 @@
     hb run --fresh                the real app with no account (first-run setup), in a new temp
                                   folder with its own keyring: your data and keyring stay untouched
 
-QML tests and captures run on a private D-Bus session: a Hyperbox that already runs on the desktop
+QML tests and captures run on a private D-Bus session: a LK Mail that already runs on the desktop
 owns the app's bus name, and a second copy waited for it until its time limit (33 min lost once).
 `hb run` sees only xdg-desktop-portal on the desktop's bus (file dialogs, links), owns no name.
 They read QML from crates/*/qml (HYPERBOX_QML_SOURCE=1, debug builds), so a QML edit needs
@@ -42,7 +42,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-BINS = {"app": "hyperbox", "capture": "hyperbox-capture", "bench": "hyperbox-bench"}
+BINS = {"app": "lk-mail", "capture": "hyperbox-capture", "bench": "hyperbox-bench"}
 CARGO_ENV = {**os.environ, "CARGO_BUILD_JOBS": os.environ.get("CARGO_BUILD_JOBS", "4")}
 MACOS = sys.platform == "darwin"
 
@@ -159,8 +159,8 @@ def mac_bundle(path):
     """The debug binary in its own app bundle (packaging/macos/bundle.py): macOS gives notifications, the
     Keychain's app name and the Dock icon only to a bundle. Made again when the binary changed."""
     profile = profile_name()
-    app = path.parent / (f"Hyperbox {profile}.app" if profile else "Hyperbox.app")
-    exe = app / "Contents" / "MacOS" / "hyperbox"
+    app = path.parent / (f"LK Mail {profile}.app" if profile else "LKMail.app")
+    exe = app / "Contents" / "MacOS" / "lk-mail"
     if not exe.exists() or exe.stat().st_mtime < path.stat().st_mtime:
         cmd = [sys.executable, ROOT / "packaging/macos/bundle.py", path, app, "--version", "0.0.0-dev"]
         subprocess.run([*cmd, *(["--dev", profile] if profile else [])], check=True, stdout=subprocess.DEVNULL)

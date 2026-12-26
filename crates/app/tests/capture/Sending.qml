@@ -57,9 +57,9 @@ Item {
                   const id = test.gmail().id
                   const on = { forNew: true, forReplies: true, aboveQuote: true }
                   MailService.setSenderName(id, "Sam Rivera")
-                  MailService.saveIdentity(id, "help@example.com", "Hyperbox help")
-                  MailService.saveSignature(id, "sam@example.com", JSON.stringify(Object.assign({ html: "<p><b>Sam Rivera</b></p><p>Product, Hyperbox</p>" }, on)))
-                  MailService.saveSignature(id, "help@example.com", JSON.stringify(Object.assign({ html: "<p><b>Hyperbox help</b></p><p>We answer within a day.</p>" }, on)))
+                  MailService.saveIdentity(id, "help@example.com", "LK Mail help")
+                  MailService.saveSignature(id, "sam@example.com", JSON.stringify(Object.assign({ html: "<p><b>Sam Rivera</b></p><p>Product, LK Mail</p>" }, on)))
+                  MailService.saveSignature(id, "help@example.com", JSON.stringify(Object.assign({ html: "<p><b>LK Mail help</b></p><p>We answer within a day.</p>" }, on)))
               } },
             { what: "saved", until: () => test.updates >= 4,
               then: () => {

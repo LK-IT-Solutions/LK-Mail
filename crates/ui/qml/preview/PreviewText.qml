@@ -91,7 +91,7 @@ FocusScope {
                             style: Theme.text.row
                             color: Theme.fgMuted
                             wrapMode: Text.WordWrap
-                            text: qsTr("Hyperbox does not open files that can run programs. You can save it.")
+                            text: qsTr("LK Mail does not open files that can run programs. You can save it.")
                         }
                     }
                 }

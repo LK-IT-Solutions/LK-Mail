@@ -184,7 +184,7 @@ async fn stalwart_first_sync_brings_the_fixture_mail_and_its_bodies() {
     assert!(!mail["Lunch on Friday"].flags.seen);
     assert!(mail["Welcome to the team"].flags.seen);
     let body = jmap.body(&mail["Lunch on Friday"].remote_id).await.unwrap();
-    assert!(String::from_utf8_lossy(&body).contains("A test message for Hyperbox"));
+    assert!(String::from_utf8_lossy(&body).contains("A test message for LK Mail"));
 }
 
 #[tokio::test]

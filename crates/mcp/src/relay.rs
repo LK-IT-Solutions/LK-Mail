@@ -1,4 +1,4 @@
-//! `hyperbox mcp --key <key>`: the command an agent runs. It speaks MCP on its standard input and
+//! `lk-mail mcp --key <key>`: the command an agent runs. It speaks MCP on its standard input and
 //! output and relays both ways to the running Hyperbox's agent socket. When no Hyperbox runs,
 //! it starts one in the background and waits for it. The key goes only to the socket: never to
 //! a log or an error text.
@@ -40,7 +40,7 @@ pub fn run(home: &Path, key: &str, start: Command) -> i32 {
     match relay(home, key, start) {
         Ok(()) => 0,
         Err(text) => {
-            eprintln!("hyperbox mcp: {text}");
+            eprintln!("lk-mail mcp: {text}");
             1
         }
     }
@@ -50,16 +50,16 @@ fn check_hello_answer(answer: &str) -> Result<(), String> {
     match answer.trim_end() {
         OK => Ok(()),
         OFF => Err(
-            "agent access is off. Turn on “Allow agents to connect” in Hyperbox › \
+            "agent access is off. Turn on “Allow agents to connect” in LK Mail › \
              Settings › AI, then start the agent again."
                 .into(),
         ),
         BAD_KEY => Err(
-            "Hyperbox does not know this key: it is wrong, or the agent was \
-             removed or got a new key. Make a new command in Hyperbox › Settings › AI."
+            "LK Mail does not know this key: it is wrong, or the agent was \
+             removed or got a new key. Make a new command in LK Mail › Settings › AI."
                 .into(),
         ),
-        _ => Err("Hyperbox did not answer as expected.".into()),
+        _ => Err("LK Mail did not answer as expected.".into()),
     }
 }
 
@@ -68,19 +68,19 @@ fn relay(home: &Path, key: &str, start: Command) -> Result<(), String> {
     let stream = connect(home, start)?;
     let mut hello = stream
         .try_clone()
-        .map_err(|e| format!("Hyperbox did not answer: {e}"))?;
+        .map_err(|e| format!("LK Mail did not answer: {e}"))?;
     hello
         .write_all(format!("{HELLO} {key}\n").as_bytes())
-        .map_err(|e| format!("Hyperbox did not answer: {e}"))?;
+        .map_err(|e| format!("LK Mail did not answer: {e}"))?;
     let mut answer = String::new();
     BufReader::new(
         stream
             .try_clone()
-            .map_err(|e| format!("Hyperbox did not answer: {e}"))?,
+            .map_err(|e| format!("LK Mail did not answer: {e}"))?,
     )
     .take(64)
     .read_line(&mut answer)
-    .map_err(|e| format!("Hyperbox did not answer: {e}"))?;
+    .map_err(|e| format!("LK Mail did not answer: {e}"))?;
     check_hello_answer(&answer)?;
     forward(stream)
 }
@@ -95,7 +95,7 @@ fn relay(home: &Path, key: &str, start: Command) -> Result<(), String> {
         .enable_io()
         .enable_time()
         .build()
-        .map_err(|e| format!("Hyperbox did not answer: {e}"))?;
+        .map_err(|e| format!("LK Mail did not answer: {e}"))?;
     rt.block_on(async move {
         let stream = connect_pipe(home, start).await?;
         let (read, write) = hello_async(stream, key).await?;
@@ -151,18 +151,18 @@ where
     write
         .write_all(format!("{HELLO} {key}\n").as_bytes())
         .await
-        .map_err(|e| format!("Hyperbox did not answer: {e}"))?;
+        .map_err(|e| format!("LK Mail did not answer: {e}"))?;
     write
         .flush()
         .await
-        .map_err(|e| format!("Hyperbox did not answer: {e}"))?;
+        .map_err(|e| format!("LK Mail did not answer: {e}"))?;
     let mut read = tokio::io::BufReader::new(read);
     let mut answer = String::new();
     (&mut read)
         .take(64)
         .read_line(&mut answer)
         .await
-        .map_err(|e| format!("Hyperbox did not answer: {e}"))?;
+        .map_err(|e| format!("LK Mail did not answer: {e}"))?;
     check_hello_answer(&answer)?;
     Ok((read, write))
 }
@@ -174,7 +174,7 @@ where
 fn forward(stream: Stream) -> Result<(), String> {
     let mut to_hyperbox = stream
         .try_clone()
-        .map_err(|e| format!("Hyperbox did not answer: {e}"))?;
+        .map_err(|e| format!("LK Mail did not answer: {e}"))?;
     std::thread::spawn(move || {
         let _ = std::io::copy(&mut std::io::stdin().lock(), &mut to_hyperbox);
         let _ = to_hyperbox.shutdown(std::net::Shutdown::Write);
@@ -195,7 +195,7 @@ fn forward(stream: Stream) -> Result<(), String> {
                 }
             }
             Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {}
-            Err(e) => return Err(format!("the connection to Hyperbox ended: {e}")),
+            Err(e) => return Err(format!("the connection to LK Mail ended: {e}")),
         }
     }
 }
@@ -268,7 +268,7 @@ where
                     }
                 }
                 Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {}
-                Err(e) => break Err(format!("the connection to Hyperbox ended: {e}")),
+                Err(e) => break Err(format!("the connection to LK Mail ended: {e}")),
             }
         }
     };
@@ -333,7 +333,7 @@ async fn connect_pipe(
             Err(e) if e.raw_os_error() == Some(ERROR_PIPE_BUSY) => {
                 if Instant::now() > deadline {
                     return Err(
-                        "Hyperbox did not start in time. Open Hyperbox, then start the agent \
+                        "LK Mail did not start in time. Open LK Mail, then start the agent \
                          again."
                             .into(),
                     );
@@ -348,12 +348,12 @@ async fn connect_pipe(
                         .stderr(Stdio::null())
                         .spawn()
                         .map_err(|e| {
-                            format!("Hyperbox is not running, and it did not start: {e}")
+                            format!("LK Mail is not running, and it did not start: {e}")
                         })?;
                     started = true;
                 } else if Instant::now() > deadline {
                     return Err(
-                        "Hyperbox did not start in time. Open Hyperbox, then start the agent \
+                        "LK Mail did not start in time. Open LK Mail, then start the agent \
                          again."
                             .into(),
                     );
@@ -376,7 +376,7 @@ fn connect(home: &Path, mut start: Command) -> Result<Stream, String> {
         .stdout(Stdio::null())
         .stderr(Stdio::null())
         .spawn()
-        .map_err(|e| format!("Hyperbox is not running, and it did not start: {e}"))?;
+        .map_err(|e| format!("LK Mail is not running, and it did not start: {e}"))?;
     let deadline = Instant::now() + START_WAIT;
     loop {
         if let Some(stream) = open() {
@@ -384,7 +384,7 @@ fn connect(home: &Path, mut start: Command) -> Result<Stream, String> {
         }
         if Instant::now() > deadline {
             return Err(
-                "Hyperbox did not start in time. Open Hyperbox, then start the agent \
+                "LK Mail did not start in time. Open LK Mail, then start the agent \
                  again."
                     .into(),
             );

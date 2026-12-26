@@ -26,7 +26,7 @@ pub enum Kind {
 impl Kind {
     pub fn label(self) -> &'static str {
         match self {
-            Kind::Hyperbox => "A Hyperbox theme",
+            Kind::Hyperbox => "A LK Mail theme",
             Kind::Kde => "A KDE color scheme",
             Kind::Qt6ct => "A qt6ct color scheme",
             Kind::Base16 => "A base16 scheme",

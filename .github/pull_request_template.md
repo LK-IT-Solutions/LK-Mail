@@ -1,6 +1,6 @@
 Closes #
 
-<!-- The issue above must have the `accepted` label: https://github.com/daedlock/hyperbox/blob/main/CONTRIBUTING.md#before-you-open-a-pull-request -->
+<!-- The issue above must have the `accepted` label: https://github.com/LK-IT-Solutions/LK-Mail/blob/main/CONTRIBUTING.md#before-you-open-a-pull-request -->
 
 ## Change
 

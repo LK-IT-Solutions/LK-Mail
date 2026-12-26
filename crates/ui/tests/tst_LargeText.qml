@@ -22,7 +22,7 @@ Item {
     }
     TestEvent { id: events }
 
-    readonly property string note: "Reads Hyperbox, KDE, qt6ct, base16, base24, pywal, matugen and GTK 4 colors"
+    readonly property string note: "Reads LK Mail, KDE, qt6ct, base16, base24, pywal, matugen and GTK 4 colors"
 
     Button { id: viewButton; x: 900; y: 20; text: "View" }
     ViewOptions { id: options; anchor: viewButton; scopeName: "Unified Inbox" }

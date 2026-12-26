@@ -4,11 +4,11 @@ The release workflow (`.github/workflows/release.yml`, [ADR 0017](adr/0017-distr
 
 | File | For |
 | --- | --- |
-| `Hyperbox-X.Y.Z-linux-<arch>.AppImage` | Ubuntu, Debian, Fedora, other Linux. Made by `vpk pack` (Velopack). |
-| `Hyperbox-X.Y.Z-linux-<arch>.AppImage.zsync` | AppImage managers and AppImageUpdate: the block list of the AppImage, to download only what changed. |
-| `Hyperbox-X.Y.Z-linux-<arch>-full.nupkg`, `…-delta.nupkg`, `releases.linux-<arch>.json`, `assets.linux-<arch>.json` | The AppImage's updates: the packages and the feed that installed AppImages read. |
-| `hyperbox-X.Y.Z-<arch>.tar.gz` | The AUR package `hyperbox-bin`: the same AppDir in `opt/hyperbox`. |
-| `install.sh` | The one-line installer (`packaging/install.sh` of the release commit). `https://hyperbox.email/install.sh` redirects to the latest release's copy (`_redirects` in `daedlock/hushbox-site`). |
+| `LKMail-X.Y.Z-linux-<arch>.AppImage` | Ubuntu, Debian, Fedora, other Linux. Made by `vpk pack` (Velopack). |
+| `LKMail-X.Y.Z-linux-<arch>.AppImage.zsync` | AppImage managers and AppImageUpdate: the block list of the AppImage, to download only what changed. |
+| `LKMail-X.Y.Z-linux-<arch>-full.nupkg`, `…-delta.nupkg`, `releases.linux-<arch>.json`, `assets.linux-<arch>.json` | The AppImage's updates: the packages and the feed that installed AppImages read. |
+| `lk-mail-X.Y.Z-<arch>.tar.gz` | For a distribution package: the same AppDir in `opt/lk-mail`. |
+| `install.sh` | The one-line installer (`packaging/install.sh` of the release commit). `https://github.com/LK-IT-Solutions/LK-Mail/releases/latest/download/install.sh` redirects to the latest release's copy. |
 
 Every file that people download names its version (owner, 2026-12-05), so a download says what it installs. Only the files that must keep one name do not: `install.sh` (its stable URL), `SHA256SUMS` and the Velopack feed files (`releases.*.json`, `assets.*.json`, `RELEASES-*`), whose names the installed apps look for. vpk names the AppImage without the version, and `build.sh` renames it; nothing refers to its name. The installer finds the versioned file in `SHA256SUMS` and still installs the older releases, whose files have no version. The download page reads the latest version from GitHub's API to link the versioned files.
 
@@ -16,7 +16,7 @@ It adds `SHA256SUMS` and publishes the GitHub release with all the files and not
 
 ## Updates (Velopack)
 
-The feed is the GitHub releases of `daedlock/hyperbox`: the app asks GitHub's API for the latest releases and reads `releases.linux-<arch>.json` from them (`crates/app/src/updater.rs`). Each architecture is a Velopack channel (`linux-x86_64`, `linux-aarch64`). The pack ID `Hyperbox` and the channel names are in every installed AppImage: never change them.
+The feed is the GitHub releases of `LK-IT-Solutions/LK-Mail`: the app asks GitHub's API for the latest releases and reads `releases.linux-<arch>.json` from them (`crates/app/src/updater.rs`). Each architecture is a Velopack channel (`linux-x86_64`, `linux-aarch64`). The pack ID `Hyperbox` and the channel names are in every installed AppImage: never change them.
 
 - Before it packs, the build downloads the last published release's full package (`vpk download github`), so `vpk pack` also makes a delta package from it. The first release has no delta.
 - `prepare` makes the release as a draft; each build job uploads its architecture's AppImage, update packages, feed and AUR tarball to it; `publish` adds `SHA256SUMS` and `install.sh` and makes it public. Installed AppImages see the new version only then, with every file in place. The last release's full package (downloaded for the delta) stays out.
@@ -25,7 +25,7 @@ The feed is the GitHub releases of `daedlock/hyperbox`: the app asks GitHub's AP
 
 ### AppImage managers
 
-The AppImage also tells other tools where its updates are. Its runtime holds the update information `gh-releases-zsync|daedlock|hyperbox|latest|Hyperbox-*-linux-<arch>.AppImage.zsync` (`packaging/appimage/update-info.py` writes it before `vpk pack`), and its desktop file has the `X-AppImage-*` keys (`build.sh`). `smoke.sh` checks both. AppImageUpdate and managers such as AppManager read them.
+The AppImage also tells other tools where its updates are. Its runtime holds the update information `gh-releases-zsync|LK-IT-Solutions|LK-Mail|latest|LKMail-*-linux-<arch>.AppImage.zsync` (`packaging/appimage/update-info.py` writes it before `vpk pack`), and its desktop file has the `X-AppImage-*` keys (`build.sh`). `smoke.sh` checks both. AppImageUpdate and managers such as AppManager read them.
 
 Velopack does not use any of this, and the two do not meet: each puts a whole AppImage at the same path, the update package holds the same bytes as the AppImage, and Velopack installs only a version newer than the one that runs. Installed tools look for the name pattern, so keep the AppImage's name.
 
@@ -34,18 +34,18 @@ Velopack does not use any of this, and the two do not meet: each puts a whole Ap
 `HYPERBOX_UPDATE_FEED` points the app at another feed: a folder or a URL. Pack two versions into one folder, start the older AppImage with the variable, and quit it:
 
 ```sh
-HYPERBOX_UPDATE_FEED=/path/to/feed ./Hyperbox-0.1.20-linux-x86_64.AppImage
+HYPERBOX_UPDATE_FEED=/path/to/feed ./LKMail-0.1.20-linux-x86_64.AppImage
 ```
 
-Velopack keeps the packages it downloads in one folder per app, `/var/tmp/velopack/Hyperbox/packages`, not one per AppImage file. A test copy therefore downloads the test version into the folder that the installed Hyperbox reads, and the installed Hyperbox applies it at its next quit. Run the test with a private `/var/tmp`, for example in a mount namespace:
+Velopack keeps the packages it downloads in one folder per app, `/var/tmp/velopack/LKMail/packages`, not one per AppImage file. A test copy therefore downloads the test version into the folder that the installed Hyperbox reads, and the installed Hyperbox applies it at its next quit. Run the test with a private `/var/tmp`, for example in a mount namespace:
 
 ```sh
-unshare -Urm sh -c 'mount -t tmpfs tmpfs /var/tmp && HYPERBOX_HOME=/tmp/hb-test HYPERBOX_UPDATE_FEED=/path/to/feed APPIMAGE_EXTRACT_AND_RUN=1 ./Hyperbox-0.1.20-linux-x86_64.AppImage --demo'
+unshare -Urm sh -c 'mount -t tmpfs tmpfs /var/tmp && HYPERBOX_HOME=/tmp/hb-test HYPERBOX_UPDATE_FEED=/path/to/feed APPIMAGE_EXTRACT_AND_RUN=1 ./LKMail-0.1.20-linux-x86_64.AppImage --demo'
 ```
 
-After the update, Velopack starts the new version again. End that copy before you leave the namespace's shell, and check that `/var/tmp/velopack/Hyperbox/packages` holds no test package.
+After the update, Velopack starts the new version again. End that copy before you leave the namespace's shell, and check that `/var/tmp/velopack/LKMail/packages` holds no test package.
 
-The workflow runs in the repo `daedlock/hyperbox`, where all work happens, so each binary is built from the source that people can see (GPL-3.0).
+The workflow runs in the repo `LK-IT-Solutions/LK-Mail`, where all work happens, so each binary is built from the source that people can see (GPL-3.0).
 
 ## For distribution packagers
 
@@ -59,7 +59,7 @@ A package manager updates a packaged Hyperbox, so the package must not update it
 ### Tell the person how to update
 
 - **`HYPERBOX_UPDATE_EXPLANATION="text"`** in the build environment (as Zed's `ZED_UPDATE_EXPLANATION`). The updater is then off, also when the `updater` feature is in the build. Settings › About shows the package state with this text in place of an update command. Keep the text short: it wraps, and a text of more than 3 lines is a packaging bug. A text of only spaces counts as no text.
-- **The marker `/opt/hyperbox/package.json`**, for a package that installs the release build in `/opt/hyperbox` (the AUR package `hyperbox-bin` writes it). Hyperbox reads it only when the running program is in `/opt/hyperbox`, so an AppImage on the same computer stays an AppImage. Each field is optional:
+- **The marker `/opt/lk-mail/package.json`**, for a package that installs the release build in `/opt/lk-mail` (the AUR package `lk-mail-bin` writes it). Hyperbox reads it only when the running program is in `/opt/lk-mail`, so an AppImage on the same computer stays an AppImage. Each field is optional:
 
   | Field | What About shows |
   | --- | --- |
@@ -72,7 +72,7 @@ A package manager updates a packaged Hyperbox, so the package must not update it
   Example:
 
   ```json
-  {"manager": "pacman", "label": "AUR", "source": "the AUR", "update": "yay -Syu hyperbox-bin", "version": "0.1.0"}
+  {"manager": "pacman", "label": "AUR", "source": "the AUR", "update": "yay -Syu lk-mail-bin", "version": "0.1.0"}
   ```
 
   A marker that is not valid JSON still makes the install a package, with no command.
@@ -82,13 +82,13 @@ A package manager updates a packaged Hyperbox, so the package must not update it
 The first rule that matches wins:
 
 1. `HYPERBOX_UPDATE_EXPLANATION` is set and not blank: a package.
-2. `/opt/hyperbox/package.json` exists and the running program is in `/opt/hyperbox`: a package.
+2. `/opt/lk-mail/package.json` exists and the running program is in `/opt/lk-mail`: a package.
 3. Velopack's install context (an AppImage that `vpk pack` made), and the updater is in the build and not turned off: an AppImage that updates itself.
 4. Anything else: a source build. It does no update checks.
 
 ### What a package install does on the network
 
-A package install never downloads an update and never replaces its files. It asks GitHub for the latest release of `daedlock/hyperbox` (one request every 6 hours, and when the person presses "Check for updates") to say that a newer version exists. The person can stop the automatic checks with the "Check for new versions" switch in Settings › About.
+A package install never downloads an update and never replaces its files. It asks GitHub for the latest release of `LK-IT-Solutions/LK-Mail` (one request every 6 hours, and when the person presses "Check for updates") to say that a newer version exists. The person can stop the automatic checks with the "Check for new versions" switch in Settings › About.
 
 ### Examples
 
@@ -125,7 +125,7 @@ The values are in the public repo, in the environment `release` (Settings → En
 
 None of these is confidential: a client ID is in every sign-in URL, and anyone can read all of them from the binary. They stay out of git so that forks and source builds make their own clients and do not use Hyperbox's quota and consent screen.
 
-`crates/auth/build.rs` and `crates/app/build.rs` read them at build time. A build without them still works: sign-in then reads the environment or `~/.hyperbox/*.env` (`~/.hyperbox-devel/` in a debug build) at run time. The environment and those files also come before the built-in client.
+`crates/auth/build.rs` and `crates/app/build.rs` read them at build time. A build without them still works: sign-in then reads the environment or `~/.lk-mail/*.env` (`~/.lk-mail-devel/` in a debug build) at run time. The environment and those files also come before the built-in client.
 
 ## The version
 
@@ -150,7 +150,7 @@ The run does the rest:
 
 If a build fails after `prepare` pushed the tag, the tag and the draft stay (a draft is invisible to installed AppImages): use "Re-run failed jobs" when the cause was outside the code. When the code must change, delete the draft and the tag, merge the fix and run the workflow again.
 
-Nothing remains by hand: after `publish`, the `aur` job updates the AUR package `hyperbox-bin`, the `manifests` job the Homebrew tap and the Scoop bucket, and the `winget` job opens the winget pull request (below). A release is one click.
+LK Mail has no AUR package, Homebrew tap, Scoop bucket or winget entry: the upstream jobs for them are not in `release.yml`, and `packaging/aur/`, `packaging/homebrew/` and `packaging/scoop/` keep their files for a later start.
 
 ## aarch64 (beta)
 
@@ -196,7 +196,7 @@ The Windows job runs on agent-env (the Hetzner VM) when the repo variable `RUNNE
 
 Caches keep a release run from compiling everything again:
 
-- **The build image** (Ubuntu 22.04, Qt, linuxdeploy, vpk with .NET; `packaging/appimage/Dockerfile`) is in GHCR: `ghcr.io/daedlock/hyperbox-build:<qt-version>-<arch>-<Dockerfile hash>`. A run pulls it; only a changed Dockerfile builds and pushes a new tag (once for each architecture). vpk and .NET are in the image, so no run downloads them.
+- **The build image** (Ubuntu 22.04, Qt, linuxdeploy, vpk with .NET; `packaging/appimage/Dockerfile`) is in GHCR: `ghcr.io/<owner>/hyperbox-build:<qt-version>-<arch>-<Dockerfile hash>`. A run pulls it; only a changed Dockerfile builds and pushes a new tag (once for each architecture). vpk and .NET are in the image, so no run downloads them.
 - **Compiled code: sccache** with the GitHub Actions cache (`mozilla-actions/sccache-action`). The container runs the runner's sccache binary with the cache token, and both Rust and the C++ that cxx-qt compiles through `cc` go through it (`RUSTC_WRAPPER`, `CARGO_BUILD_RUSTC_WRAPPER`). sccache hashes every file a crate reads, also the sign-in clients that `crates/auth/build.rs` writes, so a changed secret compiles again. The end of the build step prints `sccache --show-stats` (hit rate).
 - **Downloaded crates: `Swatinem/rust-cache`** with `cache-targets: false` (the registry and git sources only, no multi-GB `target/`), one key for each architecture.
 
@@ -207,38 +207,19 @@ The caches work on Blacksmith too: Blacksmith serves the GitHub Actions cache fr
 ## Build on your machine
 
 ```sh
-packaging/appimage/docker.sh      # dist/appimage/ and dist/hyperbox-<version>-<arch>.tar.gz, needs Docker
+packaging/appimage/docker.sh      # dist/appimage/ and dist/lk-mail-<version>-<arch>.tar.gz, needs Docker
 ```
 
 It builds for the machine's architecture and reads the same names as the workflow, from the environment or from the project's `.env`.
 
-## AUR
-
-The `aur` job (an Arch Linux container) clones `hyperbox-bin` from the AUR, runs `packaging/aur/publish.sh` (it sets `pkgver`, `pkgrel=1` and the checksums of the tarballs, leaves out an architecture without a tarball, writes `.SRCINFO` and commits as "Hyperbox Release Bot <hello@hyperbox.email>"), and pushes to `master`. The first push creates the package. In a dry run it stops before the push and shows the commit.
-
-It needs, in the public repo:
-
-| Name | Kind | Value |
-| --- | --- | --- |
-| `AUR_SSH_PRIVATE_KEY` | secret of the `release` environment | An ed25519 key used only for this. Its public key is on the AUR account `dlock` (https://aur.archlinux.org/account). |
-| `AUR_KNOWN_HOSTS` | repo variable | The output of `ssh-keyscan aur.archlinux.org`. The push checks the host against it (`StrictHostKeyChecking=yes`). |
-
-By hand (the same script):
-
-```sh
-git clone ssh://aur@aur.archlinux.org/hyperbox-bin.git ~/aur/hyperbox-bin
-packaging/aur/publish.sh 0.1.0 ~/aur/hyperbox-bin   # reads the release's SHA256SUMS, commits
-cd ~/aur/hyperbox-bin && makepkg -si && git push
-```
-
-`hyperbox-bin` installs the release tarball in `/opt/hyperbox`, with its own Qt: an Arch Qt upgrade does not break it. It depends only on the system libraries that the bundled Qt leaves out.
+## Distribution packages
 
 ### The package marker
 
-A package that a package manager installs writes `package.json` next to `AppRun` (for `hyperbox-bin`: `/opt/hyperbox/package.json`). It tells the app that the package manager updates it: the app never updates itself, even with the `updater` feature built in, and About shows the update command. One line of JSON:
+A package that a package manager installs writes `package.json` next to `AppRun` (for `lk-mail-bin`: `/opt/lk-mail/package.json`). It tells the app that the package manager updates it: the app never updates itself, even with the `updater` feature built in, and About shows the update command. One line of JSON:
 
 ```json
-{"manager":"pacman","package":"hyperbox-bin","update":"yay -Syu hyperbox-bin"}
+{"manager":"pacman","package":"lk-mail-bin","update":"yay -Syu lk-mail-bin"}
 ```
 
 | Key | Value |
@@ -251,37 +232,9 @@ A deb or rpm package writes the same file with its own values (for example `{"ma
 
 `packaging/aur/PKGBUILD.source` is a draft of a source package `hyperbox` that builds against Arch's Qt 6 on the person's machine. It is not published.
 
-## Homebrew, Scoop and winget
-
-After `publish`, the `manifests` job updates the Homebrew tap and the Scoop bucket, and the `winget` job opens a pull request to Microsoft's winget repo. Each one fails alone: the release stays published.
-
-- **Homebrew** ([daedlock/homebrew-tap](https://github.com/daedlock/homebrew-tap), `Casks/hyperbox.rb`) and **Scoop** ([daedlock/scoop-bucket](https://github.com/daedlock/scoop-bucket), `bucket/hyperbox.json`): `packaging/publish-manifest.sh` fills the templates in `packaging/homebrew/` and `packaging/scoop/` with the version and the release's `SHA256SUMS` lines (the two DMGs; the two portable zips), commits in a clone, and the job pushes. The cask says `auto_updates true` and the bucket's app updates itself: both stay the Velopack releases. By hand: `packaging/publish-manifest.sh homebrew 0.1.64 <clone>`, check the commit, push.
-- **winget** (`Hyperbox.Hyperbox` in [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs)): komac copies the last version's manifest with the new Setup.exe files (x64, ARM64) and opens the pull request from the token owner's fork. Microsoft's checks and a reviewer merge it, so a new version reaches `winget install Hyperbox.Hyperbox` some hours or days after the release. The manifest runs Setup.exe with `--silent`, for the user (no administrator); its entry in Settings › Apps (`ProductCode: Hyperbox`) lets winget see an installed copy and its version. komac can update only a package that winget-pkgs already has: until Microsoft merges the first version's pull request, the job warns and passes, and those versions do not go to winget.
-
-| Name | Kind | Value |
-| --- | --- | --- |
-| `HOMEBREW_TAP_DEPLOY_KEY` | secret of the `release` environment | The private half of an ed25519 deploy key with write access on `daedlock/homebrew-tap` (its Settings › Deploy keys, "Hyperbox release workflow"). |
-| `SCOOP_BUCKET_DEPLOY_KEY` | secret of the `release` environment | The same for `daedlock/scoop-bucket`. |
-| `WINGET_TOKEN` | secret of the `release` environment | A classic GitHub token with the `public_repo` scope only, of the account whose fork of winget-pkgs gets the branches. |
-
 ## Nix
 
 The flake (`flake.nix`, `nix/package.nix`) builds from the source at any commit or tag with the Qt of nixpkgs (nixos-unstable): there is no job, and nothing to publish. cxx-qt finds every Qt module through one qmake, and nixpkgs keeps each module in its own prefix, so the package joins them in one tree with a qmake that reports it (`qt.conf`). Qt's setup hook sets `QMAKE` again, so the package sets it in `preBuild`. It builds without the `updater` feature and sets `HYPERBOX_UPDATE_EXPLANATION`. It sets `HYPERBOX_MICROSOFT_CLIENT_ID` (an application ID, not a secret) so Microsoft sign-in works; it carries no Google client, because the Google client has a secret and secrets stay out of the repo (OWASP ASVS: the CASA assessment for the Gmail scope follows it). When the Microsoft client changes, change `nix/package.nix` too. When nixpkgs moves to a Qt that the app does not build with, pin `flake.lock` to an older nixpkgs. To check: `nix build .#hyperbox -L` (agent-env has Nix with flakes).
-
-## Discord
-
-The `discord` job posts each published release in the Discord releases channel as plain text with the server's emoji: the version, a link to the release notes, one line per pull request (its title without the area before the colon) and the install command. It runs after `publish`, never in a dry run. A failed post fails only this job: the release stays published.
-
-| Name | Kind | Value |
-| --- | --- | --- |
-| `DISCORD_RELEASES_WEBHOOK` | secret of the `release` environment | The webhook URL of the releases channel (Discord: channel settings → Integrations → Webhooks). Without it, the job writes a warning and posts nothing. |
-
-By hand (the same script), for example to post a release again:
-
-```sh
-packaging/discord-release.py v0.1.41 --dry-run                          # prints the message
-DISCORD_RELEASES_WEBHOOK=<url> packaging/discord-release.py v0.1.41     # posts it
-```
 
 ## macOS
 
@@ -289,10 +242,10 @@ The job `build-macos` runs `packaging/macos/build.sh` on a Mac runner (`macos-15
 
 | File | For |
 | --- | --- |
-| `Hyperbox-X.Y.Z-macos-<arch>.dmg` | The disk image people download: `Hyperbox.app` and a link to Applications, each in a frosted well on the app icon's lilac background (`packaging/macos/dmg/`, drawn by `background.py`; the icon positions are in `settings.py`; `dmgbuild` lays the window out without Finder scripting, so it also works on a headless Mac). The mounted volume shows `hyperbox-volume.icns`. The icons come from `crates/desktop/data/icons/macos/build.py` (on a Mac with Xcode 26 or later; its outputs are committed). The volume icon's drive is a 3D render, `macos/volume/drive.png`, made by `macos/volume/render.py` in Blender (`blender -b --factory-startup -P …/render.py`); it is committed too. |
-| `Hyperbox-X.Y.Z-macos-<arch>-full.nupkg`, `…-delta.nupkg`, `releases.macos-<arch>.json`, `assets.macos-<arch>.json` | The app's own updates (Velopack, channel `macos-<arch>`): `UpdateMac` in the bundle replaces `Hyperbox.app` when the app quits. |
+| `LKMail-X.Y.Z-macos-<arch>.dmg` | The disk image people download: `LKMail.app` and a link to Applications, each in a frosted well on the app icon's lilac background (`packaging/macos/dmg/`, drawn by `background.py`; the icon positions are in `settings.py`; `dmgbuild` lays the window out without Finder scripting, so it also works on a headless Mac). The mounted volume shows `hyperbox-volume.icns`. The icons come from `crates/desktop/data/icons/macos/build.py` (on a Mac with Xcode 26 or later; its outputs are committed). The volume icon's drive is a 3D render, `macos/volume/drive.png`, made by `macos/volume/render.py` in Blender (`blender -b --factory-startup -P …/render.py`); it is committed too. |
+| `LKMail-X.Y.Z-macos-<arch>-full.nupkg`, `…-delta.nupkg`, `releases.macos-<arch>.json`, `assets.macos-<arch>.json` | The app's own updates (Velopack, channel `macos-<arch>`): `UpdateMac` in the bundle replaces `LKMail.app` when the app quits. |
 
-Steps of `build.sh`: `bundle.py` makes `Hyperbox.app` (Info.plist, the icon, the binary); `macdeployqt` copies Qt, the plugins and the QML modules into it; `vpk pack` adds the updater and makes the packages; the finished app comes out of vpk's portable zip into the DMG. `smoke.sh` checks that the DMG is unsigned or notarized, mounts it, checks the signature, that no library points outside the bundle, that the updater is in place, and that the demo starts and runs for 8 s on the offscreen platform.
+Steps of `build.sh`: `bundle.py` makes `LKMail.app` (Info.plist, the icon, the binary); `macdeployqt` copies Qt, the plugins and the QML modules into it; `vpk pack` adds the updater and makes the packages; the finished app comes out of vpk's portable zip into the DMG. `smoke.sh` checks that the DMG is unsigned or notarized, mounts it, checks the signature, that no library points outside the bundle, that the updater is in place, and that the demo starts and runs for 8 s on the offscreen platform.
 
 **Signing.** The `release` environment holds the certificate as `APPLE_CERTIFICATE_P12` (a base64 `.p12`) and `APPLE_CERTIFICATE_PASSWORD`. The job signs the bundle with it, with the hardened runtime and `packaging/macos/hyperbox.entitlements` (the QML engine's JIT, Qt's frameworks from the bundle). The DMG gets a signature only when it is notarized: macOS checks a signed disk image when the Finder opens it, and refuses one it does not trust ("Not Opened": 0.1.30 shipped a self-signed DMG that no browser download could open). An unsigned DMG is not checked. `smoke.sh` fails a signed DMG that carries no notarization ticket (`stapler validate`; GitHub's runners turn Gatekeeper off, so `spctl` there accepts everything).
 
@@ -312,12 +265,12 @@ To make a self-signed certificate (`openssl` on any machine): a key and an X.509
 
 The Windows release builds on Linux (docs/adr/0028); no Windows machine is necessary. It builds for x64 and, as a beta, for ARM64 (`HYPERBOX_WIN_ARCH=x86_64` or `arm64`; `<arch>` below). The release workflow's `build-windows` job (a matrix of the two) runs it on an `ubuntu-latest` runner (Qt for Linux for the tools, `packaging/windows/cross-setup.sh` for Qt for Windows, cached between runs). sccache keeps the compiled Rust and C++ in the GitHub Actions cache, and the job caches cargo-xwin's MSVC CRT and Windows SDK (`~/.cache/cargo-xwin`): without the two caches the job took 44 min (a 15 min download from Microsoft and a 27 min compile). `packaging/windows/build.sh` makes, in `dist/windows/`:
 
-- `Hyperbox-<version>-windows-<arch>-Setup.exe`: the installer. It installs for the person only (`%LocalAppData%\Hyperbox`, no administrator) and adds a Start menu and a desktop shortcut.
-- `Hyperbox-<version>-windows-<arch>-Portable.zip`: the same app with no install. Unzip it anywhere and start `Hyperbox.exe`; it updates itself in its folder. The Microsoft C++ runtime DLLs are in the app folder (`packaging/windows/vc-runtime.py`, from Visual Studio's CRT redist), so it starts on a PC that does not have the runtime; the installed app has them too, and Setup.exe asks nothing. The mail and settings are in the same place as for an installed Hyperbox.
+- `LKMail-<version>-windows-<arch>-Setup.exe`: the installer. It installs for the person only (`%LocalAppData%\Hyperbox`, no administrator) and adds a Start menu and a desktop shortcut.
+- `LKMail-<version>-windows-<arch>-Portable.zip`: the same app with no install. Unzip it anywhere and start `lk-mail.exe`; it updates itself in its folder. The Microsoft C++ runtime DLLs are in the app folder (`packaging/windows/vc-runtime.py`, from Visual Studio's CRT redist), so it starts on a PC that does not have the runtime; the installed app has them too, and Setup.exe asks nothing. The mail and settings are in the same place as for an installed Hyperbox.
 - The full package and `releases.windows-<arch>.json`: the app's own updates (Velopack), as on Linux and macOS. The channel is `windows-<arch>`.
-- `dist/symbols/hyperbox.pdb`: the line tables, for the symbol upload.
+- `dist/symbols/lk-mail.pdb`: the line tables, for the symbol upload.
 
-**On a Linux machine by hand** (agent-env has it all): `clang`, `lld` and LLVM's tools (`apt install clang lld llvm`), `7z`, Rust from rustup, the .NET 10 SDK and `dotnet tool install -g vpk --version 1.3.39-g8d2844f`, then once `packaging/windows/cross-setup.sh ~/Qt/6.12.0/gcc_64` (the Linux Qt of the same version; it makes `~/qt-win`: Qt for Windows, `qmake-cross`, `env.sh`; with `HYPERBOX_WIN_ARCH=arm64`, `~/qt-win-arm64`), then `HYPERBOX_VERSION=0.0.1-dev packaging/windows/build.sh` (the same `HYPERBOX_WIN_ARCH`). A debug build for a quick look: `source ~/qt-win/env.sh && cargo xwin build --target x86_64-pc-windows-msvc -p hyperbox --bin hyperbox`, then `packaging/windows/deploy.py target/x86_64-pc-windows-msvc/debug/hyperbox.exe ~/qt-win/msvc2022_64 <folder>`, and copy the folder to the PC.
+**On a Linux machine by hand** (agent-env has it all): `clang`, `lld` and LLVM's tools (`apt install clang lld llvm`), `7z`, Rust from rustup, the .NET 10 SDK and `dotnet tool install -g vpk --version 1.3.39-g8d2844f`, then once `packaging/windows/cross-setup.sh ~/Qt/6.12.0/gcc_64` (the Linux Qt of the same version; it makes `~/qt-win`: Qt for Windows, `qmake-cross`, `env.sh`; with `HYPERBOX_WIN_ARCH=arm64`, `~/qt-win-arm64`), then `HYPERBOX_VERSION=0.0.1-dev packaging/windows/build.sh` (the same `HYPERBOX_WIN_ARCH`). A debug build for a quick look: `source ~/qt-win/env.sh && cargo xwin build --target x86_64-pc-windows-msvc -p hyperbox --bin lk-mail`, then `packaging/windows/deploy.py target/x86_64-pc-windows-msvc/debug/lk-mail.exe ~/qt-win/msvc2022_64 <folder>`, and copy the folder to the PC.
 
 **ARM64 (beta).** The same scripts with Qt's `msvc2022_arm64` build (`~/qt-win-arm64`) and Rust's `aarch64-pc-windows-msvc`. Qt for ARM64 ships no `d3dcompiler_47.dll` (Windows has it) and no software OpenGL. ring compiles its ARM64 code with plain clang, not clang-cl, and plain clang reads cargo-xwin's `/imsvc <dir>` as a file: the ARM64 `env.sh` puts a `clang` first on PATH that passes `-isystem <dir>` instead (`cross-setup.sh`). It is a beta because no one has run it on an ARM device yet: every file is ARM64 and the package names `win-arm64` (checked with `llvm-readobj`), but there is no ARM Windows machine or VM to start it on.
 

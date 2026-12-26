@@ -165,10 +165,10 @@ Item {
             googleTyped("you@north.example")
             refusal("refusedAdmin", "The admin of your Google Workspace blocks apps that Google has not verified.", "481209537716-hb4kq0v2n8c5ld3e7r1m9t6s.apps.googleusercontent.com")
             break
-        case "denied": refusal("denied", "Google did not give Hyperbox access to Gmail. Sign in again, and allow access to Gmail and your email address.", ""); break
+        case "denied": refusal("denied", "Google did not give LK Mail access to Gmail. Sign in again, and allow access to Gmail and your email address.", ""); break
         case "partial":
             googleTyped("you@gmail.com")
-            refusal("partial", "Google did not give Hyperbox access to mail. Sign in again, and check “Select all”.", "")
+            refusal("partial", "Google did not give LK Mail access to mail. Sign in again, and check “Select all”.", "")
             break
         case "app-password":
             flow.pick("google")

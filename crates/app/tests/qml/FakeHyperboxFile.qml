@@ -10,7 +10,7 @@ QtObject {
     readonly property var last: calls[calls.length - 1] ?? []
 
     function exports(state) { exportState = JSON.stringify(state) }
-    function imports(state) { importState = JSON.stringify(Object.assign({ file: "Hyperbox 2026-12-23.hyperbox" }, state)) }
+    function imports(state) { importState = JSON.stringify(Object.assign({ file: "LK Mail 2026-12-23.hyperbox" }, state)) }
     function note(...call) { calls = calls.concat([call]) }
 
     function exportFile(choice, settings) { note("exportFile", JSON.parse(choice), JSON.parse(settings)) }

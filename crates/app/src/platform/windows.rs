@@ -92,7 +92,7 @@ impl Platform for Windows {
                 )
             });
         if let Err(e) = registered {
-            log::warn!("Windows does not know this install of Hyperbox: {e}");
+            log::warn!("Windows does not know this install of LK Mail: {e}");
         }
     }
 

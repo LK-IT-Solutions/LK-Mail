@@ -2,10 +2,14 @@
 
 Every agent reads this file at the start. `AGENTS.md` points here. A rule that matters to more than one task goes here; a lesson about one area goes in that area's file in `docs/agents/` (see **Lessons**). Write each rule once, without history notes.
 
-## Name and slogan
-- The product is **Hyperbox**. Write "Hyperbox" in sentences; lowercase `hyperbox` is the logo only. Domain `hyperbox.email`, app ID `email.hyperbox.Hyperbox`.
-- Only these external names keep the old name: the project folder (`~/code/projects/hushbox`), the D1 database `hushbox-booking`, the site repo `daedlock/hushbox-site` and the git history. Do not add the old name anywhere else.
-- The only slogan: "Hyper fast email client for the modern human, written in Rust." Use these words, unchanged, wherever a tagline goes. The platforms (Linux, macOS and Windows) go in a separate line.
+## This fork: LK Mail
+- This repo is **LK Mail**, the fork of Hyperbox (`daedlock/hyperbox`) by LK IT Solutions. `origin` is `LK-IT-Solutions/LK-Mail`.
+- What a person sees, and what identifies the app on a system, has the LK Mail name: "LK Mail" in sentences, `LKMail` as one word (release files, the bundle, the data folder), `lk-mail` as the slug (the binary, `~/.lk-mail`, the URI scheme), and the app ID `io.github.lk_it_solutions.LKMail`.
+- Crate, module and QML module names, the `HYPERBOX_*` environment variables, wire and file formats (`X-HYPERBOX-*`, `.hyperbox`, `.hyperbox-theme`) and code comments keep the upstream name, so that upstream changes merge with few conflicts. Do not rename them.
+- After each merge of upstream, run `python3 tools/rebrand.py` (`--check` lists what would change). It is idempotent. A line that names upstream on purpose has the mark `rebrand:keep`.
+- LK Mail uses no upstream online service: no usage data, no image host, no `hyperbox.email` address, no Discord, no donation link. Do not add one back.
+- The brand is the LK IT Solutions look: deep green `#002917` and off-white `#F5F5F2`. The logo sources are in `crates/desktop/data/icons/brand/` and `docs/brand/`; `crates/desktop/data/icons/build.py` makes every icon from them.
+- The rules below come from upstream. A rule that names upstream's owner, machines, Plane or design artifacts does not apply to this fork as written: ask the owner of this repo.
 
 ## Communication
 - Write to the owner (Hossam) in ASD-STE100 Simplified Technical English. Docs and ADRs use it too.
@@ -14,7 +18,7 @@ Every agent reads this file at the start. `AGENTS.md` points here. A rule that m
 - Never rewrite or reset git history. Commit only on your own task branch.
 
 ## The repo
-- All code, releases and the release workflow live in the public repo `daedlock/hyperbox` (`origin`). The archived `daedlock/hyperbox-dev` (remote `dev-archive`) is for reading only: never push, open a PR or add tasks there.
+- The code and the release workflow live in the public repo `LK-IT-Solutions/LK-Mail` (`origin`). Upstream `daedlock/hyperbox` is for reading and merging only: never push or open a PR there.
 - The repo is public: never commit personal data (the owner's addresses, real mail, screenshots of real accounts) or secrets. Keys go in the gitignored `.env` (`.env.example`) or in GitHub Actions secrets.
 - The repo holds code and what stays true with it: ADRs, `CONTEXT.md`, install and release docs, these agent docs. Specs, plans and task notes go in the PR or the Plane work item.
 - Code and comments never name a task number (`HYPERBOX-N`, `HB-NNN`) or a private plan id. The task number goes in the commit message or the PR.

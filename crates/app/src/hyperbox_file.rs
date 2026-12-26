@@ -284,7 +284,7 @@ impl qobject::HyperboxFile {
                     }
                     Err(e) => {
                         if !matches!(e, OpenError::Locked | OpenError::WrongPassword) {
-                            log::warn!("a Hyperbox file did not open: {e:?}");
+                            log::warn!("a LK Mail file did not open: {e:?}");
                         }
                         let wrong = e == OpenError::WrongPassword;
                         let state = if wrong { "locked" } else { open_error(&e) };

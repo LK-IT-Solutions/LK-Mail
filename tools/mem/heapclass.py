@@ -11,7 +11,7 @@ highest total. Both come from `heaptrack_print --flamegraph-cost-type`.
 
 Each stack goes to one owner: the frame nearest the allocation that matches an owner rule (litehtml,
 SQLite, images, fonts, QML, Qt Quick, the GPU driver, …; bare addresses under a GL or RHI frame are
-the driver, which has no symbols) or a Hyperbox Rust crate (`hyperbox_sync`,
+the driver, which has no symbols) or a LK Mail Rust crate (`hyperbox_sync`,
 or `hyperbox::<module>` for the app crate). Only when no frame matches does a generic rule (Qt
 containers, glib, Rust std) or "other" take it. `--stacks` prints the heaviest stacks of each owner.
 """
@@ -45,7 +45,7 @@ RUST_CRATE = re.compile(r'\b(hyperbox(?:_[a-z0-9]+)?)::([a-z_][a-z0-9_]*)')
 GENERIC = [
     ('Qt containers and objects (no owner frame)', r'\bQ[A-Z]\w+|qt_'),
     ('glib and gio', r'\bg_|\bgio'),
-    ('Rust runtime and libraries (no Hyperbox frame)', r'\btokio::|\bstd::|\balloc::|\bcore::|\bhashbrown::|\bserde'),
+    ('Rust runtime and libraries (no LK Mail frame)', r'\btokio::|\bstd::|\balloc::|\bcore::|\bhashbrown::|\bserde'),
 ]
 
 

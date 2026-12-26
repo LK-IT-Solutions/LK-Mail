@@ -3,7 +3,7 @@
 //! socket address holds at most [`SUN_PATH_MAX`] bytes, and a profile folder under a long XDG
 //! path can be longer. On Linux a path that does not fit goes through the open folder's
 //! `/proc/self/fd` entry, which is short for any folder; elsewhere the path is used as it is
-//! (macOS has no `/proc`, and the profile's home folder, `~/.hyperbox`, is short).
+//! (macOS has no `/proc`, and the profile's home folder, `~/.lk-mail`, is short).
 
 use std::fs::File;
 use std::io;
@@ -68,7 +68,7 @@ pub fn pipe_name(dir: &Path, name: &str) -> String {
             hash = hash.wrapping_mul(0x0100_0000_01b3);
         }
     }
-    format!(r"\\.\pipe\hyperbox-{hash:016x}-{name}")
+    format!(r"\\.\pipe\lk-mail-{hash:016x}-{name}")
 }
 
 #[cfg(test)]
@@ -94,7 +94,7 @@ mod tests {
             a,
             pipe_name(Path::new("C:/Users/b/Hyperbox"), "agents.sock")
         );
-        assert!(a.starts_with(r"\\.\pipe\hyperbox-") && a.ends_with("-agents.sock"));
+        assert!(a.starts_with(r"\\.\pipe\lk-mail-") && a.ends_with("-agents.sock"));
     }
 
     #[cfg(target_os = "linux")]

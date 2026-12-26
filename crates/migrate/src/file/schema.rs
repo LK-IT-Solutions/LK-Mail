@@ -20,7 +20,7 @@ CREATE TABLE about (
     name TEXT PRIMARY KEY NOT NULL,
     value TEXT NOT NULL
 );
--- name: 'category/key' as in Hyperbox's settings file. value: JSON.
+-- name: 'category/key' as in LK Mail's settings file. value: JSON.
 CREATE TABLE settings (
     name TEXT PRIMARY KEY NOT NULL,
     value TEXT NOT NULL

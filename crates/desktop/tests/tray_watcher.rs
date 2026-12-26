@@ -95,7 +95,7 @@ fn the_item_registers_when_the_bar_starts_late_and_again_after_it_restarts() {
     let runtime = tokio::runtime::Runtime::new().unwrap();
     runtime.block_on(async {
         let text = TrayText {
-            title: "Hyperbox".into(),
+            title: "LK Mail".into(),
             open: "Open".into(),
             compose: "New message".into(),
             quit: "Quit".into(),

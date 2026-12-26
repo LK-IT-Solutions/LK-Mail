@@ -1,4 +1,4 @@
-# Hyperbox installer for Windows: irm https://hyperbox.email/install.ps1 | iex
+# Hyperbox installer for Windows: irm https://github.com/LK-IT-Solutions/LK-Mail/releases/latest/download/install.ps1 | iex
 #
 # It takes the release's Setup.exe for this PC's processor (x64, or ARM64: a beta), checks it
 # against the release's SHA256SUMS, and runs it with no dialogs. Setup.exe installs Hyperbox for
@@ -11,7 +11,7 @@
 #   $env:HYPERBOX_VERSION = 'X.Y.Z'    install this release, not the latest
 #   $env:HYPERBOX_UNINSTALL = '1'      remove Hyperbox; the mail, settings and secrets stay
 #   $env:HYPERBOX_FORCE = '1'          install also when the same or a newer version is installed
-#   $env:HYPERBOX_RELEASE_BASE_URL     a mirror of https://github.com/daedlock/hyperbox/releases,
+#   $env:HYPERBOX_RELEASE_BASE_URL     a mirror of https://github.com/LK-IT-Solutions/LK-Mail/releases,
 #                                      with the same layout: latest/download/<file>,
 #                                      download/vX.Y.Z/<file>
 #   $env:NO_COLOR = '1'                no colors and no animation
@@ -27,10 +27,10 @@ param(
     [switch]$Force = ($env:HYPERBOX_FORCE -eq '1')
 )
 
-$Repo = 'daedlock/hyperbox'
+$Repo = 'LK-IT-Solutions/LK-Mail'
 # Setup.exe's install: its folder and its entry in Settings > Apps (Velopack, packaging/windows).
-$InstallDir = Join-Path $env:LOCALAPPDATA 'Hyperbox'
-$UninstallKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Hyperbox'
+$InstallDir = Join-Path $env:LOCALAPPDATA 'LKMail'
+$UninstallKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\LKMail'
 
 # --- output -------------------------------------------------------------------------------------
 
@@ -86,18 +86,18 @@ function Get-Mix([double]$A, [double]$B, [double]$T) { return $A + ($B - $A) * $
 function Show-Header {
     Write-Host ''
     if (-not $script:Fancy) {
-        Write-Host '  Hyperbox' -ForegroundColor Magenta -NoNewline
+        Write-Host '  LK Mail' -ForegroundColor Magenta -NoNewline
         Write-Host ' - hyper fast email client for the modern human, written in Rust'
         Write-Host ''
         return
     }
-    if ($script:Cols -ge 52) {
+    # LK Mail has no pixel intro of its own yet (the upstream one draws the upstream brand), so
+    # every terminal gets the header in text.
+    if ($false) {
         Show-Intro
     } else {
-        $h = [string][char]0x2500
-        Out-Raw "   $($script:Accent)$([char]0x250C)$($h * 7)$([char]0x2510)$Reset`n"
-        Out-Raw "   $($script:Accent)$([char]0x2502) $([char]0x250C)$($h * 3)$([char]0x2510) $([char]0x2502)$Reset  ${Bold}Hyperbox$Reset installer`n"
-        Out-Raw "   $($script:Accent)$([char]0x2514)$h$([char]0x2534)$($h * 3)$([char]0x2534)$h$([char]0x2518)$Reset  $($script:Dim)hyperbox.email$Reset`n"
+        Out-Raw "   ${Bold}LK Mail$Reset installer`n"
+        Out-Raw "   $($script:Dim)github.com/$Repo$Reset`n"
     }
     Write-Host ''
 }
@@ -192,7 +192,7 @@ function Show-Intro {
     }
     function Get-TextRow([int]$R, [int]$F) {
         switch ($R) {
-            1 { return $Bold + (Get-Typed 'Hyperbox' $F 7) }
+            1 { return $Bold + (Get-Typed 'LK Mail' $F 7) }
             2 { return $script:Dim + (Get-Typed $tag1 $F 10) }
             3 { return $script:Dim + (Get-Typed $tag2 $F 12) }
             4 { return $script:Dim + (Get-Typed $tag3 $F 14) }
@@ -245,7 +245,7 @@ function Warn([string]$Text) {
 function Fail([string]$What, [string]$Next) {
     if ($script:Fancy) { Out-Raw "  $($script:Red)$($script:Signs.err)$Reset $What`n" } else { Write-Host "  $What" -ForegroundColor Red }
     if ($Next) { Note $Next }
-    throw 'Hyperbox was not installed.'
+    throw 'LK Mail was not installed.'
 }
 
 # A spinner and LABEL with a light that runs over it, until DONE says the work is over. The work
@@ -461,29 +461,29 @@ function Install-Steps {
     $script:Http = New-Object Net.Http.HttpClient
 
     if ($env:OS -ne 'Windows_NT') {
-        Fail 'This installer is for Windows.' 'On Linux and macOS: curl -fsSL https://hyperbox.email/install.sh | sh'
+        Fail 'This installer is for Windows.' 'On Linux and macOS: curl -fsSL https://github.com/LK-IT-Solutions/LK-Mail/releases/latest/download/install.sh | sh'
     }
 
     if ($Uninstall) {
         $update = Join-Path $InstallDir 'Update.exe'
-        if (-not (Test-Path $update)) { Say 'Hyperbox is not installed; nothing to remove.'; return }
+        if (-not (Test-Path $update)) { Say 'LK Mail is not installed; nothing to remove.'; return }
         $p = Start-Process -FilePath $update -ArgumentList 'uninstall', '--silent' -PassThru
         # The exit code reads only with a handle taken before the process ends.
         $null = $p.Handle
-        Wait-Work 'Removing Hyperbox' { $p.HasExited }
+        Wait-Work 'Removing LK Mail' { $p.HasExited }
         $p.WaitForExit()
         if ($p.ExitCode -ne 0) {
-            Fail "Hyperbox's uninstaller stopped with code $($p.ExitCode)." 'Remove it in Settings > Apps > Installed apps > Hyperbox.'
+            Fail "LK Mail's uninstaller stopped with code $($p.ExitCode)." 'Remove it in Settings > Apps > Installed apps > LK Mail.'
         }
-        Ok 'Hyperbox is removed.'
-        Note "Your mail and settings stay in $env:USERPROFILE\.hyperbox; the secrets stay in the Credential Manager."
+        Ok 'LK Mail is removed.'
+        Note "Your mail and settings stay in $env:USERPROFILE\.lk-mail; the secrets stay in the Credential Manager."
         Write-Host ''
         return
     }
 
     $arch = Get-HyperboxArch
     if (-not $arch) {
-        Fail "Hyperbox has no build for this processor ($env:PROCESSOR_ARCHITECTURE)." "It runs on x64 and ARM64 PCs. Tell us what you use: https://github.com/$Repo/issues"
+        Fail "LK Mail has no build for this processor ($env:PROCESSOR_ARCHITECTURE)." "It runs on x64 and ARM64 PCs. Tell us what you use: https://github.com/$Repo/issues"
     }
     # The system's ICU (icu.dll) came in Windows 10 1903 (build 18362); the ARM64 build needs
     # Windows 11 (build 22000).
@@ -491,8 +491,8 @@ function Install-Steps {
     $needs = 18362
     if ($arch -eq 'arm64') { $needs = 22000 }
     if ($build -lt $needs) {
-        if ($arch -eq 'arm64') { Fail 'Hyperbox for ARM64 needs Windows 11.' 'Update Windows, then run this again.' }
-        Fail 'Hyperbox needs Windows 10 version 1903 or later.' 'Update Windows, then run this again.'
+        if ($arch -eq 'arm64') { Fail 'LK Mail for ARM64 needs Windows 11.' 'Update Windows, then run this again.' }
+        Fail 'LK Mail needs Windows 10 version 1903 or later.' 'Update Windows, then run this again.'
     }
 
     $releases = $env:HYPERBOX_RELEASE_BASE_URL
@@ -503,19 +503,19 @@ function Install-Steps {
         $wanted = $wanted.TrimStart('v')
         if ($wanted -notmatch '^\d+\.\d+\.\d+$') { Fail "Version `"$Version`" is not X.Y.Z." 'For example: $env:HYPERBOX_VERSION = ''0.1.0''' }
         $base = "$releases/download/v$wanted"
-        $label = "Hyperbox $wanted"
+        $label = "LK Mail $wanted"
     } else {
         $base = "$releases/latest/download"
-        $label = 'the latest Hyperbox'
+        $label = 'the latest LK Mail'
     }
 
     try {
         $sums = Get-Text "$base/SHA256SUMS" "Finding $label"
     } catch {
-        if ($wanted) { Fail "Hyperbox could not download release $wanted." "Check the version on https://github.com/$Repo/releases and your network, then run this again." }
-        Fail "Hyperbox could not download the list of files from $releases." 'Check your network, then run this again.'
+        if ($wanted) { Fail "LK Mail could not download release $wanted." "Check the version on https://github.com/$Repo/releases and your network, then run this again." }
+        Fail "LK Mail could not download the list of files from $releases." 'Check your network, then run this again.'
     }
-    $pattern = '^([0-9a-fA-F]{64}) +\*?(Hyperbox-(\d+\.\d+\.\d+)-windows-' + $arch + '-Setup\.exe)$'
+    $pattern = '^([0-9a-fA-F]{64}) +\*?(LKMail-(\d+\.\d+\.\d+)-windows-' + $arch + '-Setup\.exe)$'
     $line = Find-Line $sums $pattern
     # Releases before 0.1.63 kept the Windows sums only in SHA256SUMS-windows-<arch>.
     if (-not $line) {
@@ -528,7 +528,7 @@ function Install-Steps {
     $expected = $Matches[1].ToLower()
     $file = $Matches[2]
     $release = $Matches[3]
-    $name = "Hyperbox $release"
+    $name = "LK Mail $release"
     if ($arch -eq 'arm64') { $name += ' (ARM64)' }
     Ok "Found $name."
 
@@ -536,7 +536,7 @@ function Install-Steps {
     if ($installed -and -not $Force) {
         try { $newer = [version]$release -gt [version]$installed } catch { $newer = $true }
         if (-not $newer) {
-            if ($installed -eq $release) { Say "Hyperbox $installed is installed: the latest. Nothing to do." } else { Say "Hyperbox $installed is installed, newer than ${release}. Nothing to do." }
+            if ($installed -eq $release) { Say "LK Mail $installed is installed: the latest. Nothing to do." } else { Say "LK Mail $installed is installed, newer than ${release}. Nothing to do." }
             Note 'It updates itself. To install again: $env:HYPERBOX_FORCE = ''1'''
             Write-Host ''
             return
@@ -550,7 +550,7 @@ function Install-Steps {
         try {
             $got, $took = Get-File "$base/$file" $setup $name
         } catch {
-            Fail "Hyperbox could not download $file." 'Check your network, then run this again.'
+            Fail "LK Mail could not download $file." 'Check your network, then run this again.'
         }
         Ok ('Downloaded {0} ({1} in {2:0.0} s).' -f $name, (Get-Mb $got), $took)
         $hash = (Get-FileHash -Algorithm SHA256 -Path $setup).Hash.ToLower()
@@ -562,13 +562,13 @@ function Install-Steps {
         $log = Join-Path $tmp 'setup.log'
         $p = Start-Process -FilePath $setup -ArgumentList '--silent', '--log', "`"$log`"" -PassThru
         $null = $p.Handle
-        if ($installed) { $doing = "Updating Hyperbox $installed to $release" } else { $doing = "Installing $name" }
+        if ($installed) { $doing = "Updating LK Mail $installed to $release" } else { $doing = "Installing $name" }
         Wait-Work $doing { $p.HasExited }
         $p.WaitForExit()
         if ($p.ExitCode -ne 0) {
             $kept = Join-Path ([IO.Path]::GetTempPath()) 'hyperbox-setup.log'
             if (Test-Path $log) { Copy-Item $log $kept -Force }
-            Fail "Setup.exe stopped with code $($p.ExitCode)." "Its log is $kept. Download the installer by hand from https://hyperbox.email/download"
+            Fail "Setup.exe stopped with code $($p.ExitCode)." "Its log is $kept. Download the installer by hand from https://github.com/LK-IT-Solutions/LK-Mail/releases/latest"
         }
         Ok "Installed $name in $InstallDir"
     } finally {
@@ -579,7 +579,7 @@ function Install-Steps {
     Show-Card "$name is ready." @(
         'Start it from the Start menu or the desktop.',
         'It updates itself.',
-        'To remove it: Settings > Apps > Installed apps > Hyperbox.')
+        'To remove it: Settings > Apps > Installed apps > LK Mail.')
     if ($arch -eq 'arm64') {
         Write-Host ''
         Warn "The ARM64 build is a beta: tell us what does not work: https://github.com/$Repo/issues"

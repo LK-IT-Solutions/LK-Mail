@@ -64,7 +64,7 @@ pub(crate) fn http_client() -> Result<Client> {
         .timeout(REQUEST_TIMEOUT)
         // The endpoints never redirect; a redirect must not carry the form elsewhere.
         .redirect(Policy::none())
-        .user_agent(format!("hyperbox/{}", hyperbox_core::version()))
+        .user_agent(format!("lk-mail/{}", hyperbox_core::version()))
         .build()
         .map_err(|e| Error::Invalid(format!("cannot start the HTTP client: {e}")))
 }
@@ -480,15 +480,15 @@ async fn exchange(
             let message = match permission {
                 Permission::Calendar {
                     scope: CALENDAR_EVENTS_SCOPE,
-                } => "Allow Hyperbox to save events in Google Calendar.".into(),
+                } => "Allow LK Mail to save events in Google Calendar.".into(),
                 Permission::Calendar { .. } => {
-                    "Allow calendar access to see your events in Hyperbox.".into()
+                    "Allow calendar access to see your events in LK Mail.".into()
                 }
                 _ if profile.issuer == IssuerId::Google => {
-                    "Hyperbox needs access to Gmail: sign in again and allow it".into()
+                    "LK Mail needs access to Gmail: sign in again and allow it".into()
                 }
                 _ => format!(
-                    "Hyperbox needs access to your {} mail: sign in again and allow it",
+                    "LK Mail needs access to your {} mail: sign in again and allow it",
                     profile.name
                 ),
             };
@@ -503,7 +503,7 @@ async fn exchange(
             })
         {
             return Err(SignInFailure::NotGranted(format!(
-                "Hyperbox needs your verified {} email address.",
+                "LK Mail needs your verified {} email address.",
                 profile.name
             )));
         }
@@ -517,7 +517,7 @@ async fn exchange(
                 .and_then(|t| id_token::email(t, &oauth.client.id))
                 .ok_or_else(|| {
                     SignInFailure::Refused(format!(
-                        "Hyperbox needs the email address of your {} account.",
+                        "LK Mail needs the email address of your {} account.",
                         profile.name
                     ))
                 })?,

@@ -7,11 +7,7 @@
 #[test]
 fn the_app_keeps_bundled_sqlite_private() {
     let symbols = std::process::Command::new("nm")
-        .args([
-            "--dynamic",
-            "--defined-only",
-            env!("CARGO_BIN_EXE_hyperbox"),
-        ])
+        .args(["--dynamic", "--defined-only", env!("CARGO_BIN_EXE_lk-mail")])
         .output()
         .expect("binutils nm is installed");
     assert!(symbols.status.success());
@@ -23,6 +19,6 @@ fn the_app_keeps_bundled_sqlite_private() {
         .collect();
     assert!(
         leaked.is_empty(),
-        "SQLite symbols exported by Hyperbox: {leaked:?}"
+        "SQLite symbols exported by LK Mail: {leaked:?}"
     );
 }

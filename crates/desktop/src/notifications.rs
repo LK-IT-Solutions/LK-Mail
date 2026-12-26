@@ -41,7 +41,7 @@ pub use windows::{
 /// own (`hyperbox_core::profile`), so it runs beside an installed Hyperbox.
 pub const APP_ID: &str = hyperbox_core::profile::APP_ID;
 /// The installed icon's name: the release app ID, also in a dev profile, which installs no icon.
-pub const ICON_NAME: &str = "email.hyperbox.Hyperbox";
+pub const ICON_NAME: &str = "io.github.lk_it_solutions.LKMail";
 /// The command-line flag for a start without a window, as start at login uses it.
 pub const BACKGROUND_FLAG: &str = "--background";
 #[cfg(target_os = "linux")]
@@ -166,11 +166,11 @@ impl Permission {
         match self {
             Permission::Allowed => None,
             Permission::Denied => Some(
-                "the system does not show Hyperbox's notifications: allow them for Hyperbox in the \
+                "the system does not show LK Mail's notifications: allow them for LK Mail in the \
                  system's notification settings",
             ),
             Permission::Unknown => {
-                Some("Hyperbox could not read the notification setting: check System Settings")
+                Some("LK Mail could not read the notification setting: check System Settings")
             }
         }
     }

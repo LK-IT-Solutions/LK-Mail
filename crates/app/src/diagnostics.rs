@@ -72,7 +72,7 @@ fn system() -> String {
     };
     let (desktop, session) = info::desktop_session();
     format!(
-        "version: Hyperbox {} ({profile} profile, {install})\n\
+        "version: LK Mail {} ({profile} profile, {install})\n\
          os: {}; {}\n\
          qt: {}\n\
          desktop: {desktop} ({session})\n",
@@ -87,7 +87,7 @@ fn system() -> String {
 /// (`.github/ISSUE_TEMPLATE/bug_report.yml`: a field takes the query value of its id).
 pub fn report_url() -> String {
     let install = match install::kind() {
-        Kind::Package(_) => "AUR (hyperbox-bin)".to_owned(),
+        Kind::Package(_) => "AUR (lk-mail-bin)".to_owned(),
         Kind::SelfUpdating => {
             format!(
                 "{} (install script or download)",
@@ -97,8 +97,8 @@ pub fn report_url() -> String {
         Kind::Source => "Source build".to_owned(),
     };
     let (desktop, session) = info::desktop_session();
-    let mut url =
-        url::Url::parse("https://github.com/daedlock/hyperbox/issues/new").expect("a valid URL");
+    let mut url = url::Url::parse("https://github.com/LK-IT-Solutions/LK-Mail/issues/new")
+        .expect("a valid URL");
     url.query_pairs_mut()
         .append_pair("template", "bug_report.yml")
         .append_pair("version", hyperbox_core::version())
@@ -110,7 +110,7 @@ pub fn report_url() -> String {
     url.into()
 }
 
-/// The logs folder as a person types it (`~/.hyperbox/logs`).
+/// The logs folder as a person types it (`~/.lk-mail/logs`).
 pub fn logs_folder() -> String {
     typed_path(&profile::logs())
 }

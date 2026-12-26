@@ -63,7 +63,7 @@ pub(crate) struct Tree {
     children: Vec<Tree>,
 }
 
-const PRODID: &str = "-//Hyperbox//Hyperbox Calendar//EN";
+const PRODID: &str = "-//LK Mail//LK Mail Calendar//EN";
 /// iCalendar nests three levels (VCALENDAR > VEVENT > VALARM); deeper input is hostile.
 const MAX_DEPTH: usize = 8;
 

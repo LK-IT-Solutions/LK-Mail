@@ -1,9 +1,9 @@
 #!/bin/sh
-# Hyperbox installer: curl -fsSL https://hyperbox.email/install.sh | sh
+# Hyperbox installer: curl -fsSL https://github.com/LK-IT-Solutions/LK-Mail/releases/latest/download/install.sh | sh
 #
-# It installs the AppImage for your user, as ~/Applications/Hyperbox.AppImage (the usual place
+# It installs the AppImage for your user, as ~/Applications/LKMail.AppImage (the usual place
 # for AppImages, a folder you can write to, so the app updates itself in place), links
-# ~/.local/bin/hyperbox to it, and adds Hyperbox to your launcher. It looks only at that file: an
+# ~/.local/bin/lk-mail to it, and adds Hyperbox to your launcher. It looks only at that file: an
 # older one is updated, the same one repaired, a newer one left as it is. AppImages in other
 # places are the person's; it does not look for them. Run it again to update or repair;
 # `sh -s -- --uninstall` removes it. With the AUR package installed, it stops; `--force` installs
@@ -13,10 +13,10 @@
 #
 # Environment (all optional):
 #   HYPERBOX_VERSION=X.Y.Z      install this release, not the latest (the same as --version)
-#   HYPERBOX_RELEASE_BASE_URL   a mirror of https://github.com/daedlock/hyperbox/releases, with
+#   HYPERBOX_RELEASE_BASE_URL   a mirror of https://github.com/LK-IT-Solutions/LK-Mail/releases, with
 #                               the same layout: latest/download/<file>, download/vX.Y.Z/<file>
 #   HYPERBOX_INSTALL_DIR        the AppImage's folder (default ~/Applications); on macOS
-#                               the folder of Hyperbox.app (default /Applications)
+#                               the folder of LKMail.app (default /Applications)
 #   HYPERBOX_BIN_DIR            where the `hyperbox` link goes (default ~/.local/bin)
 #   NO_COLOR=1                  no colors and no animation
 # Use the same HYPERBOX_INSTALL_DIR and HYPERBOX_BIN_DIR for --uninstall.
@@ -24,8 +24,8 @@
 # pipe or a log it writes plain lines.
 set -eu
 
-REPO="daedlock/hyperbox"
-APP_ID="email.hyperbox.Hyperbox"
+REPO="LK-IT-Solutions/LK-Mail"
+APP_ID="io.github.lk_it_solutions.LKMail"
 # The first version whose AppImage has `--register`. An older one starts the whole app with it.
 REGISTER_SINCE="0.1.2"
 # The AppImage is built on Ubuntu 22.04 (x86_64) and Ubuntu 24.04 (aarch64: Qt's build needs it).
@@ -36,23 +36,23 @@ MARKER="X-Hyperbox-AppImage=true"
 
 usage() {
     cat <<EOF
-Install Hyperbox: hyper fast email client for the modern human, written in Rust.
+Install LK Mail: hyper fast email client for the modern human, written in Rust.
 
-  curl -fsSL https://hyperbox.email/install.sh | sh
-  curl -fsSL https://hyperbox.email/install.sh | sh -s -- [options]
+  curl -fsSL https://github.com/LK-IT-Solutions/LK-Mail/releases/latest/download/install.sh | sh
+  curl -fsSL https://github.com/LK-IT-Solutions/LK-Mail/releases/latest/download/install.sh | sh -s -- [options]
 
 Options:
   --version X.Y.Z   install this release, not the latest (the app then updates itself)
-  --uninstall       remove Hyperbox; your mail, settings and secrets stay
-  --force           install, also when the AUR package (hyperbox-bin) is installed
+  --uninstall       remove LK Mail; your mail, settings and secrets stay
+  --force           install, also when the AUR package (lk-mail-bin) is installed
   -h, --help        show this help
 
 Environment:
   HYPERBOX_VERSION=X.Y.Z      the same as --version
-  HYPERBOX_RELEASE_BASE_URL   a mirror of https://github.com/daedlock/hyperbox/releases
+  HYPERBOX_RELEASE_BASE_URL   a mirror of https://github.com/LK-IT-Solutions/LK-Mail/releases
                               (latest/download/<file>, download/vX.Y.Z/<file>)
   HYPERBOX_INSTALL_DIR        the AppImage's folder (default ~/Applications);
-                              on macOS the folder of Hyperbox.app (default /Applications)
+                              on macOS the folder of LKMail.app (default /Applications)
   HYPERBOX_BIN_DIR            where the hyperbox link goes (default ~/.local/bin)
   NO_COLOR=1                  no colors and no animation
 Give --uninstall the same HYPERBOX_INSTALL_DIR and HYPERBOX_BIN_DIR.
@@ -118,7 +118,9 @@ gradient() {
 }
 
 header() {
-    if [ "$fancy" = yes ] && [ "$cols" -ge 52 ]; then
+    # LK Mail has no pixel intro of its own yet (the upstream one draws the upstream brand), so
+    # every terminal gets the header in text.
+    if false; then
         # Ctrl-C in the intro: show the cursor again. linux_install sets its own trap later.
         trap 'printf "%s" "$reset$show"' EXIT
         trap 'exit 130' INT TERM
@@ -128,9 +130,8 @@ header() {
         return
     fi
     printf '\n'
-    printf '   %s┌───────┐%s\n' "$accent" "$reset"
-    printf '   %s│ ┌───┐ │%s  %sHyperbox%s installer\n' "$accent" "$reset" "$bold" "$reset"
-    printf '   %s└─┴───┴─┘%s  %shyperbox.email%s\n' "$accent" "$reset" "$dim" "$reset"
+    printf '   %sLK Mail%s installer\n' "$bold" "$reset"
+    printf '   %sgithub.com/%s%s\n' "$dim" "$REPO" "$reset"
     printf '\n'
 }
 
@@ -211,7 +212,7 @@ intro() {
             return s
         }
         function textrow(r, f) {
-            if (r == 1) return "\033[1m" typed("Hyperbox", f, 7)
+            if (r == 1) return "\033[1m" typed("LK Mail", f, 7)
             if (r == 2) return "\033[2m" typed(tag1, f, 10)
             if (r == 3) return "\033[2m" typed(tag2, f, 12)
             if (r == 4) return "\033[2m" typed(tag3, f, 14)
@@ -628,7 +629,7 @@ dir_path() {
         *) p="$PWD/$p" ;;
     esac
     case "$p" in
-        *[\"\`\$\\%*?[{}^]* | *]*) err "$1 has a character Hyperbox cannot use in a path: $p" "Choose a folder without \" \` \$ \\ % * ? [ ] { } ^." ;;
+        *[\"\`\$\\%*?[{}^]* | *]*) err "$1 has a character LK Mail cannot use in a path: $p" "Choose a folder without \" \` \$ \\ % * ? [ ] { } ^." ;;
     esac
     printf '%s\n' "$p"
 }
@@ -640,21 +641,21 @@ version_ge() {
 
 # find_asset PLATFORM EXT: the release's file for this system, from the names in its SHA256SUMS
 # ($tmp/SHA256SUMS), in $asset with its SHA-256 in $expected. Each file names its version,
-# Hyperbox-X.Y.Z-PLATFORM.EXT, so the latest release's file also names the version this installs
-# (in $label and $release_version); the releases before that name it Hyperbox-PLATFORM.EXT.
+# LKMail-X.Y.Z-PLATFORM.EXT, so the latest release's file also names the version this installs
+# (in $label and $release_version); the releases before that name it LKMail-PLATFORM.EXT.
 find_asset() {
     asset=$(awk -v p="$1" -v e="$2" '{ f = $2; sub(/^\*/, "", f) }
-        f ~ ("^Hyperbox-[0-9]+\\.[0-9]+\\.[0-9]+-" p "\\." e "$") { print f; exit }' "$tmp/SHA256SUMS")
+        f ~ ("^LKMail-[0-9]+\\.[0-9]+\\.[0-9]+-" p "\\." e "$") { print f; exit }' "$tmp/SHA256SUMS")
     if [ -n "$asset" ]; then
-        found=${asset#Hyperbox-}
+        found=${asset#LKMail-}
         release_version=${found%%-*}
-        label="Hyperbox $release_version"
+        label="LK Mail $release_version"
     else
-        asset="Hyperbox-$1.$2"
+        asset="LKMail-$1.$2"
         release_version=$version
     fi
     expected=$(awk -v f="$asset" '$2 == f || $2 == "*" f { print $1; exit }' "$tmp/SHA256SUMS")
-    [ -n "$expected" ] || err "The release has no Hyperbox-$1.$2." "Pick another version, or see https://github.com/$REPO/releases"
+    [ -n "$expected" ] || err "The release has no LKMail-$1.$2." "Pick another version, or see https://github.com/$REPO/releases"
 }
 
 # --- main -------------------------------------------------------------------------------------
@@ -684,19 +685,19 @@ main() {
     case "$(uname -s)" in
         Linux) os=linux ;;
         Darwin) os=macos ;;
-        *) err "This installer does not run on $(uname -s)." "It installs Hyperbox on Linux and macOS. On Windows, run this in PowerShell: irm https://hyperbox.email/install.ps1 | iex" ;;
+        *) err "This installer does not run on $(uname -s)." "It installs LK Mail on Linux and macOS. On Windows, run this in PowerShell: irm https://github.com/LK-IT-Solutions/LK-Mail/releases/latest/download/install.ps1 | iex" ;;
     esac
     case "$(uname -m)" in
         x86_64 | amd64) arch=x86_64 ;;
         aarch64 | arm64) arch=aarch64 ;;
-        *) err "Hyperbox has no build for $(uname -m)." "It runs on x86_64 and aarch64 Linux and on Macs. Tell us what you use: https://github.com/$REPO/issues" ;;
+        *) err "LK Mail has no build for $(uname -m)." "It runs on x86_64 and aarch64 Linux and on Macs. Tell us what you use: https://github.com/$REPO/issues" ;;
     esac
     # A shell under Rosetta says x86_64 on Apple silicon: the hardware gets the native build.
     if [ "$os" = macos ] && [ "$(sysctl -n hw.optional.arm64 2>/dev/null)" = 1 ]; then
         arch=aarch64
     fi
     if [ "$(id -u)" = 0 ]; then
-        err "Do not run this as root: Hyperbox installs for your user." \
+        err "Do not run this as root: LK Mail installs for your user." \
             "Run it again as yourself, without sudo. It asks before it uses sudo."
     fi
     if [ -n "$version" ]; then
@@ -714,9 +715,9 @@ main() {
 }
 
 # macOS: the DMG of the release for the Mac's architecture, checked against SHA256SUMS, mounted,
-# and its Hyperbox.app copied to /Applications (or ~/Applications when /Applications is not yours), with
-# ~/.local/bin/hyperbox linked to the binary. The app then updates itself. As on Linux, it looks
-# only at that Hyperbox.app: an older one is updated, the same one repaired (its signature checked,
+# and its LKMail.app copied to /Applications (or ~/Applications when /Applications is not yours), with
+# ~/.local/bin/lk-mail linked to the binary. The app then updates itself. As on Linux, it looks
+# only at that LKMail.app: an older one is updated, the same one repaired (its signature checked,
 # nothing downloaded), a newer one left as it is.
 macos_main() {
     case "$arch" in
@@ -725,9 +726,9 @@ macos_main() {
     esac
     if [ -w /Applications ]; then apps_dir=/Applications; else apps_dir="$HOME/Applications"; fi
     apps_dir=$(dir_path HYPERBOX_INSTALL_DIR "${HYPERBOX_INSTALL_DIR:-$apps_dir}") || exit 1
-    app="$apps_dir/Hyperbox.app"
+    app="$apps_dir/LKMail.app"
     bin_dir=$(dir_path HYPERBOX_BIN_DIR "${HYPERBOX_BIN_DIR:-$HOME/.local/bin}") || exit 1
-    link="$bin_dir/hyperbox"
+    link="$bin_dir/lk-mail"
     case "$action" in
         install) macos_install ;;
         uninstall) macos_uninstall ;;
@@ -740,10 +741,10 @@ macos_install() {
     while [ "${releases%/}" != "$releases" ]; do releases=${releases%/}; done
     if [ -n "$version" ]; then
         base="$releases/download/v$version"
-        label="Hyperbox $version"
+        label="LK Mail $version"
     else
         base="$releases/latest/download"
-        label="the latest Hyperbox"
+        label="the latest LK Mail"
     fi
     mkdir -p "$apps_dir" || err "Cannot make $apps_dir." "Check that you can write to its parent folder."
     tmp=$(mktemp -d "${TMPDIR:-/tmp}/hyperbox-install.XXXXXX")
@@ -754,7 +755,7 @@ macos_install() {
     spin_start "Finding $label"
     if ! fetch "$base/SHA256SUMS" "$tmp/SHA256SUMS" 2>"$tmp/error"; then
         if [ -n "$version" ]; then
-            err "Cannot download Hyperbox $version." "Check the version on https://github.com/$REPO/releases and your network, then run this again."
+            err "Cannot download LK Mail $version." "Check the version on https://github.com/$REPO/releases and your network, then run this again."
         fi
         err "Cannot download the list of files from $releases." "Check your network, then run this again."
     fi
@@ -767,7 +768,7 @@ macos_install() {
         ok "$label is installed already; checking the rest."
     else
         if macos_running; then
-            err "Hyperbox is running." "Quit it first (Hyperbox > Quit, or Cmd+Q), then run this again."
+            err "LK Mail is running." "Quit it first (LK Mail > Quit, or Cmd+Q), then run this again."
         fi
         download "$base/$asset" "$tmp/$asset" ||
             err "The download did not finish." "Check your network, then run this again: it starts from the beginning."
@@ -787,12 +788,12 @@ macos_install() {
         mkdir -p "$mount_dir"
         hdiutil attach -nobrowse -readonly -quiet -mountpoint "$mount_dir" "$tmp/$asset" ||
             err "Cannot open the disk image." "Run this again. If it happens again, tell us: https://github.com/$REPO/issues"
-        [ -d "$mount_dir/Hyperbox.app" ] || err "The disk image has no Hyperbox.app." "Tell us: https://github.com/$REPO/issues"
-        rm -rf "$tmp/Hyperbox.app"
-        ditto "$mount_dir/Hyperbox.app" "$tmp/Hyperbox.app"
+        [ -d "$mount_dir/LKMail.app" ] || err "The disk image has no LKMail.app." "Tell us: https://github.com/$REPO/issues"
+        rm -rf "$tmp/LKMail.app"
+        ditto "$mount_dir/LKMail.app" "$tmp/LKMail.app"
         macos_unmount
         rm -rf "$app"
-        mv "$tmp/Hyperbox.app" "$app"
+        mv "$tmp/LKMail.app" "$app"
         ok "Installed $app"
     fi
     macos_unquarantine
@@ -804,22 +805,22 @@ macos_install() {
         *) where="Open $app" ;;
     esac
     if [ "$fancy" = yes ]; then
-        ready_card "Hyperbox is installed." "$where, or run: hyperbox" \
+        ready_card "LK Mail is installed." "$where, or run: lk-mail" \
             "It updates itself. Run this installer again to repair it."
     else
-        say "${bold}Hyperbox is installed.${reset} $where, or run: hyperbox"
+        say "${bold}LK Mail is installed.${reset} $where, or run: lk-mail"
         note "It updates itself. Run this installer again to repair it."
     fi
     if [ "$gatekeeper" = yes ]; then
         printf '\n'
         warn "This build is not notarized by Apple, so the first open asks you to allow it:"
-        note "open Hyperbox once, click Done, then System Settings > Privacy & Security > Open Anyway."
+        note "open LK Mail once, click Done, then System Settings > Privacy & Security > Open Anyway."
     fi
     printf '\n'
 }
 
 macos_running() {
-    have pgrep && pgrep -f -- "^$app/Contents/MacOS/hyperbox( |\$)" >/dev/null 2>&1
+    have pgrep && pgrep -f -- "^$app/Contents/MacOS/lk-mail( |\$)" >/dev/null 2>&1
 }
 
 # The app at $app updates itself, so it can be newer than the release this installs (an older
@@ -829,7 +830,7 @@ macos_check_installed() {
     [ -d "$app" ] && [ -n "$release_version" ] || return 0
     installed=$(plutil -extract CFBundleShortVersionString raw -o - "$app/Contents/Info.plist" 2>/dev/null) || installed=""
     [ -n "$installed" ] && ! version_ge "$release_version" "$installed" || return 0
-    say "Hyperbox $installed is installed at $app, newer than $release_version. ${bold}Nothing to do.${reset}"
+    say "LK Mail $installed is installed at $app, newer than $release_version. ${bold}Nothing to do.${reset}"
     printf '\n'
     exit 0
 }
@@ -840,9 +841,9 @@ macos_check_installed() {
 # installer takes the quarantine off. Sets `gatekeeper` when it stays.
 macos_unquarantine() {
     gatekeeper=no
-    xattr -p com.apple.quarantine "$app/Contents/MacOS/hyperbox" >/dev/null 2>&1 || return 0
+    xattr -p com.apple.quarantine "$app/Contents/MacOS/lk-mail" >/dev/null 2>&1 || return 0
     if xattr -dr com.apple.quarantine "$app" 2>/dev/null; then
-        ok "Removed the download quarantine, so Hyperbox opens with no Gatekeeper prompt."
+        ok "Removed the download quarantine, so LK Mail opens with no Gatekeeper prompt."
     elif ! spctl --assess --type execute "$app" >/dev/null 2>&1; then
         gatekeeper=yes
     fi
@@ -854,8 +855,8 @@ macos_unmount() {
 }
 
 macos_uninstall() {
-    if have pgrep && pgrep -f -- "^$app/Contents/MacOS/hyperbox( |\$)" >/dev/null 2>&1; then
-        err "Hyperbox is running." "Quit it first (Hyperbox > Quit, or Cmd+Q), then run this again."
+    if have pgrep && pgrep -f -- "^$app/Contents/MacOS/lk-mail( |\$)" >/dev/null 2>&1; then
+        err "LK Mail is running." "Quit it first (LK Mail > Quit, or Cmd+Q), then run this again."
     fi
     removed=0
     if [ -d "$app" ]; then
@@ -863,19 +864,19 @@ macos_uninstall() {
         ok "Removed $app"
         removed=1
     fi
-    if [ -L "$link" ] && [ "$(readlink "$link")" = "$app/Contents/MacOS/hyperbox" ]; then
+    if [ -L "$link" ] && [ "$(readlink "$link")" = "$app/Contents/MacOS/lk-mail" ]; then
         rm -f "$link"
         ok "Removed $link"
     fi
     if [ "$removed" = 0 ]; then
-        say "Hyperbox was not installed in $apps_dir; nothing to remove."
+        say "LK Mail was not installed in $apps_dir; nothing to remove."
         printf '\n'
         return
     fi
     printf '\n'
-    ok "${bold}Hyperbox is removed.${reset}"
+    ok "${bold}LK Mail is removed.${reset}"
     note "Your mail, settings and secrets stay. To remove them too (this cannot be undone):"
-    cmd "rm -rf ~/.hyperbox"
+    cmd "rm -rf ~/.lk-mail"
     note "The secrets are in Keychain Access, under $APP_ID."
     printf '\n'
 }
@@ -885,13 +886,13 @@ linux_main() {
     data_home="${XDG_DATA_HOME:-$HOME/.local/share}"
     config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
     install_dir=$(dir_path HYPERBOX_INSTALL_DIR "${HYPERBOX_INSTALL_DIR:-$HOME/Applications}") || exit 1
-    app="$install_dir/Hyperbox.AppImage"
+    app="$install_dir/LKMail.AppImage"
     # Where the installers before ~/Applications put it. That copy is this installer's own: an
     # install moves it, an uninstall removes it.
     old_app=""
-    [ -n "${HYPERBOX_INSTALL_DIR:-}" ] || old_app="$HOME/.local/share/hyperbox/Hyperbox.AppImage"
+    [ -n "${HYPERBOX_INSTALL_DIR:-}" ] || old_app="$HOME/.local/share/hyperbox/LKMail.AppImage"
     bin_dir=$(dir_path HYPERBOX_BIN_DIR "${HYPERBOX_BIN_DIR:-$HOME/.local/bin}") || exit 1
-    link="$bin_dir/hyperbox"
+    link="$bin_dir/lk-mail"
     entry="$data_home/applications/$APP_ID.desktop"
     service="$data_home/dbus-1/services/$APP_ID.service"
 
@@ -911,10 +912,10 @@ linux_install() {
     while [ "${releases%/}" != "$releases" ]; do releases=${releases%/}; done
     if [ -n "$version" ]; then
         base="$releases/download/v$version"
-        label="Hyperbox $version"
+        label="LK Mail $version"
     else
         base="$releases/latest/download"
-        label="the latest Hyperbox"
+        label="the latest LK Mail"
     fi
     mkdir -p "$install_dir" || err "Cannot make $install_dir." "Check that you can write to its parent folder."
     # A folder next to the AppImage: the download goes in place with one rename, and a large
@@ -927,18 +928,13 @@ linux_install() {
     spin_start "Finding $label"
     if ! fetch "$base/SHA256SUMS" "$tmp/SHA256SUMS" 2>"$tmp/error"; then
         if [ -n "$version" ]; then
-            err "Cannot download Hyperbox $version." "Check the version on https://github.com/$REPO/releases and your network, then run this again."
+            err "Cannot download LK Mail $version." "Check the version on https://github.com/$REPO/releases and your network, then run this again."
         fi
         err "Cannot download the list of files from $releases." "Check your network, then run this again."
     fi
     find_asset "linux-$arch" AppImage
     check_aur
     check_installed
-    if have pacman && [ "$aur" = no ]; then
-        say "Arch Linux: the AUR package is the native choice (pacman updates it):"
-        cmd "yay -S hyperbox-bin"
-        say "Installing the AppImage."
-    fi
 
     [ ! -f "$app" ] || spin_start "Checking the installed copy"
     if [ -f "$app" ] && [ "$(sha256 "$app")" = "$expected" ]; then
@@ -976,28 +972,28 @@ linux_install() {
     session_help
     printf '\n'
     if [ "$fancy" = yes ]; then
-        name="Hyperbox${app_version:+ $app_version}"
+        name="LK Mail${app_version:+ $app_version}"
         if [ "$registered" = yes ]; then
-            ready_card "$name is ready." "Start it from your launcher, or run: hyperbox" \
+            ready_card "$name is ready." "Start it from your launcher, or run: lk-mail" \
                 "It updates itself. Run this installer again to repair it."
         else
-            ready_card "$name is installed." "Run: hyperbox" "The first start adds Hyperbox to your launcher." \
+            ready_card "$name is installed." "Run: lk-mail" "The first start adds LK Mail to your launcher." \
                 "It updates itself. Run this installer again to repair it."
         fi
     else
         if [ "$registered" = yes ]; then
-            say "${bold}Hyperbox is ready.${reset} Start it from your launcher, or run: hyperbox"
+            say "${bold}LK Mail is ready.${reset} Start it from your launcher, or run: lk-mail"
         else
-            say "${bold}Hyperbox is installed.${reset} Run: hyperbox"
-            note "The first start adds Hyperbox to your launcher."
+            say "${bold}LK Mail is installed.${reset} Run: lk-mail"
+            note "The first start adds LK Mail to your launcher."
         fi
         note "It updates itself. Run this installer again to repair it."
     fi
     if [ "$aur" = yes ]; then
         printf '\n'
-        warn "Two copies of Hyperbox are installed now: the AUR package and this AppImage. Keep only one."
-        note "To remove the AUR package: sudo pacman -R hyperbox-bin"
-        note "To remove this one: curl -fsSL https://hyperbox.email/install.sh | sh -s -- --uninstall"
+        warn "Two copies of LK Mail are installed now: the AUR package and this AppImage. Keep only one."
+        note "To remove the AUR package: sudo pacman -R lk-mail-bin"
+        note "To remove this one: curl -fsSL https://github.com/LK-IT-Solutions/LK-Mail/releases/latest/download/install.sh | sh -s -- --uninstall"
     fi
     printf '\n'
 }
@@ -1008,13 +1004,13 @@ linux_install() {
 move_old_copy() {
     [ -n "$old_app" ] && [ -f "$old_app" ] && [ ! -L "$old_app" ] && [ ! -e "$app" ] || return 0
     if running "$old_app"; then
-        err "Hyperbox is running from $old_app." \
-            "Quit it first (tray menu > Quit, or Ctrl+Q), then run this again: it moves Hyperbox to $install_dir."
+        err "LK Mail is running from $old_app." \
+            "Quit it first (tray menu > Quit, or Ctrl+Q), then run this again: it moves LK Mail to $install_dir."
     fi
     mkdir -p "$install_dir" || err "Cannot make $install_dir." "Check that you can write to its parent folder."
     mv "$old_app" "$app" || err "Cannot move $old_app to $app." "Check that you can write to $install_dir."
     rmdir "${old_app%/*}" 2>/dev/null || true
-    ok "Moved Hyperbox to $app"
+    ok "Moved LK Mail to $app"
 }
 
 # running PATH: a Hyperbox runs from the AppImage at PATH. The running app's command line starts
@@ -1029,20 +1025,20 @@ running() {
 # entries. Without --force, say so and stop. Sets `aur`.
 check_aur() {
     aur=no
-    if have pacman && pacman -Q hyperbox-bin >/dev/null 2>&1; then
+    if have pacman && pacman -Q lk-mail-bin >/dev/null 2>&1; then
         aur=yes
     fi
     [ "$aur" = yes ] || return 0
     if [ "$force" = yes ]; then
-        warn "Hyperbox is installed with pacman (hyperbox-bin) already."
+        warn "LK Mail is installed with pacman (lk-mail-bin) already."
         say "--force: installing the AppImage too."
         return 0
     fi
-    say "Hyperbox is installed with pacman (hyperbox-bin). Update it with:"
-    cmd "yay -Syu hyperbox-bin"
+    say "LK Mail is installed with pacman (lk-mail-bin). Update it with:"
+    cmd "yay -Syu lk-mail-bin"
     say "${bold}Nothing to do.${reset}"
     note "To install the AppImage anyway (two copies, two updaters), add --force:"
-    note "curl -fsSL https://hyperbox.email/install.sh | sh -s -- --force"
+    note "curl -fsSL https://github.com/LK-IT-Solutions/LK-Mail/releases/latest/download/install.sh | sh -s -- --force"
     printf '\n'
     exit 0
 }
@@ -1053,7 +1049,7 @@ check_installed() {
     [ -f "$app" ] && [ -n "$release_version" ] || return 0
     installed=$(appimage_version "$app")
     [ -n "$installed" ] && ! version_ge "$release_version" "$installed" || return 0
-    say "Hyperbox $installed is installed at $app, newer than $release_version. ${bold}Nothing to do.${reset}"
+    say "LK Mail $installed is installed at $app, newer than $release_version. ${bold}Nothing to do.${reset}"
     printf '\n'
     exit 0
 }
@@ -1073,19 +1069,19 @@ check_glibc() {
             "Use a glibc distribution, or build from source: https://github.com/$REPO"
     fi
     version_ge "$glibc" "$GLIBC_MIN" ||
-        err "Hyperbox needs glibc $GLIBC_MIN or later; this system has $glibc." \
+        err "LK Mail needs glibc $GLIBC_MIN or later; this system has $glibc." \
             "Ubuntu 22.04, Debian 12, Fedora 36 and later have it."
 }
 
 install_link() {
     mkdir -p "$bin_dir"
     if [ -e "$link" ] && [ ! -L "$link" ]; then
-        warn "$link is another install of Hyperbox (not a link); it stays."
+        warn "$link is another install of LK Mail (not a link); it stays."
         note "Remove it to use this one from a terminal: rm $link"
         return
     fi
     if [ "$os" = macos ]; then
-        ln -sfn "$app/Contents/MacOS/hyperbox" "$link"
+        ln -sfn "$app/Contents/MacOS/lk-mail" "$link"
     else
         ln -sfn "$app" "$link"
     fi
@@ -1111,9 +1107,9 @@ fuse_help() {
         else cmd "the package \"fuse3\" (it gives fusermount3)"
         fi
     fi
-    note "Then run this installer again: it checks the libraries and adds Hyperbox to your"
+    note "Then run this installer again: it checks the libraries and adds LK Mail to your"
     note "launcher. Without FUSE (slower start):"
-    note "APPIMAGE_EXTRACT_AND_RUN=1 hyperbox"
+    note "APPIMAGE_EXTRACT_AND_RUN=1 lk-mail"
 }
 
 # Mounts the AppImage once: its version, and the system libraries it needs (like `ldd`).
@@ -1140,18 +1136,18 @@ inspect() {
         dir=$mount_dir
         app_version=$(sed -n 's:.*<version>\(.*\)</version>.*:\1:p' "$dir/usr/bin/sq.version" 2>/dev/null) || true
         if have ldd; then
-            missing=$(for f in "$dir/usr/bin/hyperbox" "$dir"/usr/plugins/platforms/*.so; do
+            missing=$(for f in "$dir/usr/bin/lk-mail" "$dir"/usr/plugins/platforms/*.so; do
                 [ -f "$f" ] && ldd "$f" 2>/dev/null
             done | sed -n 's/^[[:space:]]*\(.*\) => not found$/\1/p' | sort -u)
             if [ -n "$missing" ]; then
-                warn "This system misses libraries that Hyperbox needs:"
+                warn "This system misses libraries that LK Mail needs:"
                 printf '%s\n' "$missing" | sed 's/^/      /'
                 if have apt-get; then note "Find their packages with: apt-file search <name>"
                 elif have dnf; then note "Find their packages with: dnf provides <name>"
                 elif have zypper; then note "Find their packages with: zypper search --provides <name>"
                 elif have pacman; then note "Find their packages with: pacman -F <name>"
                 fi
-                note "Install them, or Hyperbox will not start."
+                note "Install them, or LK Mail will not start."
             else
                 ok "Libraries: all found."
             fi
@@ -1184,18 +1180,18 @@ register() {
     if [ -z "$app_version" ] || ! version_ge "$app_version" "$REGISTER_SINCE"; then
         return
     fi
-    spin_start "Adding Hyperbox to your launcher"
+    spin_start "Adding LK Mail to your launcher"
     status=0
     "$app" --register >"$tmp/register" 2>&1 || status=$?
     case "$status" in
-        0) registered=yes; ok "Added Hyperbox to your launcher." ;;
+        0) registered=yes; ok "Added LK Mail to your launcher." ;;
         2)
-            warn "Your launcher has the entry of another Hyperbox install; it stays:"
+            warn "Your launcher has the entry of another LK Mail install; it stays:"
             note "$entry"
             note "Remove it, then run this installer again, to use this one."
             ;;
         *)
-            warn "Cannot add Hyperbox to your launcher:"
+            warn "Cannot add LK Mail to your launcher:"
             sed 's/^/      /' "$tmp/register"
             note "The first start tries again."
             ;;
@@ -1206,9 +1202,9 @@ register() {
 # X-AppImage-Integrate=false (packaging/appimage/build.sh): a second "Hyperbox" in the launcher.
 # It is the person's file; only show it.
 appimagelauncher_help() {
-    for old in "$data_home"/applications/appimagekit_*-Hyperbox.desktop; do
+    for old in "$data_home"/applications/appimagekit_*-LK?Mail.desktop; do
         [ -f "$old" ] || continue
-        warn "AppImageLauncher added a second Hyperbox entry to your launcher. To remove it:"
+        warn "AppImageLauncher added a second LK Mail entry to your launcher. To remove it:"
         cmd "rm \"$old\""
     done
 }
@@ -1217,7 +1213,7 @@ appimagelauncher_help() {
 # launch starts the AppImage, which then hands over to the running Hyperbox: seconds, not ms.
 gapplication_help() {
     have gapplication && return 0
-    warn "gapplication (GLib) is missing: Hyperbox starts, but opening it while it runs is slower."
+    warn "gapplication (GLib) is missing: LK Mail starts, but opening it while it runs is slower."
     if have apt-get; then cmd "sudo apt install libglib2.0-bin"
     elif have dnf; then cmd "sudo dnf install glib2"
     elif have zypper; then cmd "sudo zypper install glib2-tools"
@@ -1231,7 +1227,7 @@ path_help() {
         *":$bin_dir:"*) return ;;
     esac
     [ -L "$link" ] || return 0
-    warn "$bin_dir is not on your PATH, so \"hyperbox\" does not run from a terminal yet. Add it:"
+    warn "$bin_dir is not on your PATH, so \"lk-mail\" does not run from a terminal yet. Add it:"
     # \$HOME in the line that goes in the shell's config, when the folder is in the home folder.
     shown=$bin_dir
     case "$bin_dir" in
@@ -1267,7 +1263,7 @@ names_app() {
 
 linux_uninstall() {
     if running "$app" || { [ -n "$old_app" ] && running "$old_app"; }; then
-        err "Hyperbox is running." "Quit it first (tray menu > Quit, or Ctrl+Q), then run this again."
+        err "LK Mail is running." "Quit it first (tray menu > Quit, or Ctrl+Q), then run this again."
     fi
     removed=0
     if [ -e "$app" ]; then
@@ -1330,21 +1326,21 @@ linux_uninstall() {
         ok "Removed the start-at-login entry."
     fi
     # Updates that the app downloaded and did not apply.
-    if [ -d /var/tmp/velopack/Hyperbox ] && [ -w /var/tmp/velopack/Hyperbox ]; then
-        rm -rf /var/tmp/velopack/Hyperbox
-        ok "Removed the waiting updates in /var/tmp/velopack/Hyperbox"
+    if [ -d /var/tmp/velopack/LKMail ] && [ -w /var/tmp/velopack/LKMail ]; then
+        rm -rf /var/tmp/velopack/LKMail
+        ok "Removed the waiting updates in /var/tmp/velopack/LKMail"
     fi
     if [ "$removed" = 0 ]; then
-        say "Hyperbox was not installed by this installer; nothing to remove."
+        say "LK Mail was not installed by this installer; nothing to remove."
         printf '\n'
         return
     fi
     printf '\n'
-    ok "${bold}Hyperbox is removed.${reset}"
+    ok "${bold}LK Mail is removed.${reset}"
     note "Your mail, settings and secrets stay. To remove them too (this cannot be undone):"
-    note "  data:       rm -rf \"$HOME/.hyperbox\""
-    note "  Qt cache:   rm -rf \"${XDG_CACHE_HOME:-$HOME/.cache}/Hyperbox\""
-    note "  secrets:    secret-tool clear application hyperbox"
+    note "  data:       rm -rf \"$HOME/.lk-mail\""
+    note "  Qt cache:   rm -rf \"${XDG_CACHE_HOME:-$HOME/.cache}/LKMail\""
+    note "  secrets:    secret-tool clear application lk-mail"
     printf '\n'
 }
 

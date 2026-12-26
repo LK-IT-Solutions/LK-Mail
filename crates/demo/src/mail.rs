@@ -777,7 +777,7 @@ fn fake_file(file: File) -> Vec<u8> {
         return fake_pdf(file.name, file.size);
     }
     let (head, tail): (&[u8], &[u8]) = (b"PK\x03\x04", b"PK\x05\x06");
-    let filler = b"% Hyperbox demo file. ";
+    let filler = b"% LK Mail demo file. ";
     let mut out = head.to_vec();
     let fill = file.size.saturating_sub(head.len() + tail.len());
     out.extend(filler.iter().cycle().take(fill));
@@ -801,7 +801,7 @@ fn fake_pdf(name: &str, size: usize) -> Vec<u8> {
     ];
     let build = |fill: usize| {
         let mut out = b"%PDF-1.4\n".to_vec();
-        let line = b"% Hyperbox demo file.\n";
+        let line = b"% LK Mail demo file.\n";
         out.extend(line.iter().cycle().take(fill / line.len() * line.len()));
         out.extend(std::iter::repeat_n(b' ', fill % line.len()));
         let mut offsets = Vec::new();

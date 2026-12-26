@@ -43,7 +43,7 @@ Item {
         updatePrefs.setValue("offerDismissed", s.includes("offer") ? 0 : Date.now())
         updatePrefs.setValue("notesJson", JSON.stringify({ [AppInfo.version]: [
             "The first release: one window for mail, calendar and booking links on every Linux desktop.",
-            "An AppImage for every distribution, and the AUR package hyperbox-bin.",
+            "An AppImage for every distribution, and the AUR package lk-mail-bin.",
             "Your mail stays on this computer. Passwords stay in the system keyring."] }))
         updatePrefs.sync()
         mainLoader.active = true
@@ -82,8 +82,8 @@ Item {
         property real nextCheck: new Date(2026, 10, 29, 18, 40).getTime()
         property bool lastCheckFailed: test.state === "failed-auto"
         property bool installsOnQuit: true
-        property string explanation: test.state === "package-explained" ? "Update Hyperbox with your package manager: sudo dnf upgrade hyperbox" : ""
-        property string command: pkg && test.state !== "package-explained" ? "yay -Syu hyperbox-bin" : ""
+        property string explanation: test.state === "package-explained" ? "Update LK Mail with your package manager: sudo dnf upgrade hyperbox" : ""
+        property string command: pkg && test.state !== "package-explained" ? "yay -Syu lk-mail-bin" : ""
         property string packageLabel: test.state === "package-explained" ? "" : pkg ? "AUR" : ""
         property string packageSource: test.state === "package-explained" ? "" : pkg ? "the AUR" : ""
         function checkNow() {}
@@ -138,9 +138,9 @@ Item {
             shell().openCommandPalette()
             for (const key of [Qt.Key_U, Qt.Key_P, Qt.Key_D]) input.keyClick(key, Qt.NoModifier, -1)
         } else if (s === "updated") {
-            shell().compose.showToast({ message: qsTr("Hyperbox is updated to %1").arg(AppInfo.version), action: qsTr("What is new") }, () => {})
+            shell().compose.showToast({ message: qsTr("LK Mail is updated to %1").arg(AppInfo.version), action: qsTr("What is new") }, () => {})
         } else if (s === "install-failed") {
-            shell().compose.showToast({ message: qsTr("Hyperbox %1 did not install").arg("9.9.9"), action: qsTr("Details"), tone: "error" }, () => {})
+            shell().compose.showToast({ message: qsTr("LK Mail %1 did not install").arg("9.9.9"), action: qsTr("Details"), tone: "error" }, () => {})
         } else if (s === "switch-focus") {
             named("installAutomaticallySwitch").forceActiveFocus(Qt.TabFocusReason)
         } else if (s === "checking" || s === "failed") {

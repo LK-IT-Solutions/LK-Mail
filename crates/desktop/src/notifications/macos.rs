@@ -163,7 +163,7 @@ impl Mac {
     pub fn connect() -> Result<Self> {
         if NSBundle::mainBundle().bundleIdentifier().is_none() {
             return Err(Error(
-                "Hyperbox runs outside an app bundle: macOS shows notifications only for an app bundle"
+                "LK Mail runs outside an app bundle: macOS shows notifications only for an app bundle"
                     .into(),
             ));
         }
@@ -381,13 +381,13 @@ fn login_item(wanted: bool) -> bool {
         if wanted && !on {
             if let Err(e) = service.registerAndReturnError() {
                 log::warn!(
-                    "Hyperbox could not become a login item: {}",
+                    "LK Mail could not become a login item: {}",
                     e.localizedDescription()
                 );
             }
         } else if !wanted && on {
             if let Err(e) = service.unregisterAndReturnError() {
-                log::warn!("Hyperbox stays a login item: {}", e.localizedDescription());
+                log::warn!("LK Mail stays a login item: {}", e.localizedDescription());
             }
         }
         matches!(

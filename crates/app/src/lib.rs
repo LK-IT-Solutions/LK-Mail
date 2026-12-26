@@ -140,5 +140,5 @@ pub fn init() {
     hyperbox_ui::init();
     hyperbox_render::init();
     cxx_qt::init_crate!(hyperbox);
-    cxx_qt::init_qml_module!("Hyperbox");
+    cxx_qt::init_qml_module!("LK Mail");
 }

@@ -1,5 +1,5 @@
 // Windows: a release build is a GUI program, so no console window opens beside it. Its
-// standard handles still reach a parent that gave it pipes (an agent's `hyperbox mcp`). A debug
+// standard handles still reach a parent that gave it pipes (an agent's `lk-mail mcp`). A debug
 // build keeps its console, for the log.
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
@@ -20,7 +20,7 @@ fn main() {
     unsafe { hyperbox::memory::configure_heap() };
     hyperbox::platform::current().name_process();
     hyperbox_core::set_version(VERSION);
-    // `hyperbox mcp --key <key>`: an agent's MCP on stdio, relayed to the running Hyperbox. It
+    // `lk-mail mcp --key <key>`: an agent's MCP on stdio, relayed to the running Hyperbox. It
     // writes nothing to stdout but MCP, so it runs before the log starts.
     if std::env::args().nth(1).as_deref() == Some("mcp") {
         let args: Vec<String> = std::env::args().skip(2).collect();

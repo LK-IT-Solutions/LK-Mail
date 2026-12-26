@@ -264,7 +264,7 @@ mod tests {
         assert_eq!(
             table["presets"],
             json!([
-                { "id": "hyperbox", "name": "Hyperbox" },
+                { "id": "hyperbox", "name": "LK Mail" },
                 { "id": "superhuman", "name": "Superhuman" },
                 { "id": "gmail", "name": "Gmail" },
                 { "id": "thunderbird", "name": "Thunderbird" },

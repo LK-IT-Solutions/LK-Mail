@@ -171,7 +171,7 @@ pub trait Platform: Sync {
     fn executable(&self) -> String {
         std::env::current_exe()
             .map(|p| p.display().to_string())
-            .unwrap_or_else(|_| "hyperbox".into())
+            .unwrap_or_else(|_| "lk-mail".into())
     }
 
     /// Whether the system draws the app's menu bar (macOS): Main then makes the native menus.

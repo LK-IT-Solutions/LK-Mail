@@ -1,12 +1,12 @@
 # Maintainer: dlock
-# The source of this file is packaging/aur/PKGBUILD in https://github.com/daedlock/hyperbox.
+# The source of this file is packaging/aur/PKGBUILD in https://github.com/LK-IT-Solutions/LK-Mail.
 # packaging/aur/publish.sh sets pkgver and the checksums for a release.
 #
 # The tarball holds the files of the AppImage (the same build): Hyperbox with its own Qt and
 # Qt WebEngine, in /opt/hyperbox. The system gives only the libraries the AppImage leaves out.
 # Its updater does nothing here (no Velopack install context, and the package marker
-# /opt/hyperbox/package.json): pacman updates it.
-pkgname=hyperbox-bin
+# /opt/lk-mail/package.json): pacman updates it.
+pkgname=lk-mail-bin
 pkgver=0.1.0
 pkgrel=1
 pkgdesc='Hyper fast email client for the modern human, written in Rust'
@@ -26,30 +26,30 @@ provides=('hyperbox')
 conflicts=('hyperbox')
 # The bundled libraries are already stripped, and their RPATHs point into /opt/hyperbox.
 options=('!debug' '!strip')
-_release="https://github.com/daedlock/hyperbox/releases/download/v${pkgver}"
-source_x86_64=("${_release}/hyperbox-${pkgver}-x86_64.tar.gz")
-source_aarch64=("${_release}/hyperbox-${pkgver}-aarch64.tar.gz")
+_release="https://github.com/LK-IT-Solutions/LK-Mail/releases/download/v${pkgver}"
+source_x86_64=("${_release}/lk-mail-${pkgver}-x86_64.tar.gz")
+source_aarch64=("${_release}/lk-mail-${pkgver}-aarch64.tar.gz")
 sha256sums_x86_64=('SKIP')
 sha256sums_aarch64=('SKIP')
 
 package() {
-  local app=opt/hyperbox share="${srcdir}/opt/hyperbox/usr/share"
+  local app=opt/lk-mail share="${srcdir}/opt/lk-mail/usr/share"
   install -d "${pkgdir}/opt"
   cp -a "${srcdir}/${app}" "${pkgdir}/opt/"
   # The package marker (docs/release.md): the app never updates itself and names this command.
   printf '{"manager":"pacman","package":"%s","update":"yay -Syu %s"}\n' "${pkgname}" "${pkgname}" \
     > "${pkgdir}/${app}/package.json"
   install -d "${pkgdir}/usr/bin"
-  ln -s "/${app}/AppRun" "${pkgdir}/usr/bin/hyperbox"
-  install -Dm644 "${share}/applications/email.hyperbox.Hyperbox.desktop" \
-    "${pkgdir}/usr/share/applications/email.hyperbox.Hyperbox.desktop"
+  ln -s "/${app}/AppRun" "${pkgdir}/usr/bin/lk-mail"
+  install -Dm644 "${share}/applications/io.github.lk_it_solutions.LKMail.desktop" \
+    "${pkgdir}/usr/share/applications/io.github.lk_it_solutions.LKMail.desktop"
   install -d "${pkgdir}/usr/share/dbus-1/services"
-  printf '[D-BUS Service]\nName=email.hyperbox.Hyperbox\nExec=/%s/AppRun --background\n' "${app}" \
-    > "${pkgdir}/usr/share/dbus-1/services/email.hyperbox.Hyperbox.service"
+  printf '[D-BUS Service]\nName=io.github.lk_it_solutions.LKMail\nExec=/%s/AppRun --background\n' "${app}" \
+    > "${pkgdir}/usr/share/dbus-1/services/io.github.lk_it_solutions.LKMail.service"
   # Older tarballs have no AppStream entry.
-  if [[ -f "${share}/metainfo/email.hyperbox.Hyperbox.metainfo.xml" ]]; then
-    install -Dm644 "${share}/metainfo/email.hyperbox.Hyperbox.metainfo.xml" \
-      "${pkgdir}/usr/share/metainfo/email.hyperbox.Hyperbox.metainfo.xml"
+  if [[ -f "${share}/metainfo/io.github.lk_it_solutions.LKMail.metainfo.xml" ]]; then
+    install -Dm644 "${share}/metainfo/io.github.lk_it_solutions.LKMail.metainfo.xml" \
+      "${pkgdir}/usr/share/metainfo/io.github.lk_it_solutions.LKMail.metainfo.xml"
   fi
   install -d "${pkgdir}/usr/share/icons"
   cp -a "${share}/icons/hicolor" "${pkgdir}/usr/share/icons/"

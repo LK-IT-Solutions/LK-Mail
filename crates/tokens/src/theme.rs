@@ -173,9 +173,9 @@ pub fn read(text: &str, known: &[&str]) -> Result<(Theme, ReadNotes), Error> {
         return Err(Error::new("The file is larger than 64 KB."));
     }
     let file: File =
-        serde_json::from_str(text).map_err(|_| Error::new("It is not a Hyperbox theme."))?;
+        serde_json::from_str(text).map_err(|_| Error::new("It is not a LK Mail theme."))?;
     if file.format != "hyperbox-theme" {
-        return Err(Error::new("It is not a Hyperbox theme."));
+        return Err(Error::new("It is not a LK Mail theme."));
     }
     let mut notes = ReadNotes {
         newer_version: file.version > VERSION,
@@ -697,7 +697,7 @@ mod tests {
         use crate::audit::NON_TEXT;
 
         let t = tokens();
-        let (pill, lighter) = ("surface-raised", "oklch(0.3000 0 0)");
+        let (pill, lighter) = ("surface-raised", "oklch(0.3800 0 0)");
         let edge = "send-edge-still";
         let designed = t.colors("dark").unwrap()[edge].clone();
         let on_pill =

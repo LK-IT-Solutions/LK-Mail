@@ -310,8 +310,8 @@ mod tests {
         };
         if home.len() > 1 {
             assert_eq!(
-                redact(&format!("cannot write {home}/.hyperbox/logs")),
-                "cannot write ~/.hyperbox/logs"
+                redact(&format!("cannot write {home}/.lk-mail/logs")),
+                "cannot write ~/.lk-mail/logs"
             );
         }
     }

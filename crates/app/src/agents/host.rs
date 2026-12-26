@@ -424,7 +424,7 @@ impl AppHost {
         } = event.when
         else {
             return Err(Error::Invalid(
-                "Hyperbox can change the times of timed events only. Ask the person to change \
+                "LK Mail can change the times of timed events only. Ask the person to change \
                  an all-day event."
                     .into(),
             ));
@@ -577,7 +577,7 @@ impl Host for AppHost {
                     Some(hyperbox_sync::AccountState::Idle) => "synced",
                     Some(hyperbox_sync::AccountState::Syncing) => "syncing",
                     Some(hyperbox_sync::AccountState::Offline(_)) => "offline",
-                    Some(hyperbox_sync::AccountState::SignInNeeded) => "needs sign-in in Hyperbox",
+                    Some(hyperbox_sync::AccountState::SignInNeeded) => "needs sign-in in LK Mail",
                     Some(_) => "not syncing",
                     None => "not syncing",
                 };
@@ -816,9 +816,9 @@ impl Host for AppHost {
         if text.trim().is_empty() {
             result["text"] = Value::Null;
             result["note"] = json!(if pdf {
-                "The PDF has no text Hyperbox can read: it is a scan or it is locked."
+                "The PDF has no text LK Mail can read: it is a scan or it is locked."
             } else {
-                "Hyperbox gives the text of text types and PDFs only."
+                "LK Mail gives the text of text types and PDFs only."
             });
             return Ok(result);
         }
@@ -838,14 +838,14 @@ impl Host for AppHost {
         let info = attachment_info(s, message, &part).await?;
         if attachment_files::runs_code(&info.name) {
             return Err(Error::Rejected(format!(
-                "{} runs code when it opens, so Hyperbox does not save it for an agent. Tell \
-                 the person to save it in Hyperbox.",
+                "{} runs code when it opens, so LK Mail does not save it for an agent. Tell \
+                 the person to save it in LK Mail.",
                 attachment_files::safe_name(&info.name)
             )));
         }
         let downloads = attachment_files::download_dir()
             .ok_or_else(|| Error::Invalid("This computer has no Downloads folder.".into()))?;
-        let mut dir = downloads.join("Hyperbox");
+        let mut dir = downloads.join("LK Mail");
         if let Some(folder) = folder.as_deref().filter(|f| !f.trim().is_empty()) {
             dir.push(attachment_files::safe_name(folder));
         }
@@ -960,7 +960,7 @@ impl Host for AppHost {
         let subject = state["subject"].as_str().unwrap_or_default().to_owned();
         self.save_draft(key.clone(), 1, state, None).await?;
         Ok(Written {
-            result: json!({"draft": format!("drf_{key}"), "note": "Saved in Drafts. Nothing was sent: the person sends it from Hyperbox."}),
+            result: json!({"draft": format!("drf_{key}"), "note": "Saved in Drafts. Nothing was sent: the person sends it from LK Mail."}),
             undo: None,
             title: Some(subject),
         })
@@ -1175,7 +1175,7 @@ impl Host for AppHost {
                 .await?
         };
         Ok(Written {
-            result: json!({"event": found.map(|id| Id::Event(id).to_string()), "note": "Hyperbox adds it to the calendar now and to the server when the account is online."}),
+            result: json!({"event": found.map(|id| Id::Event(id).to_string()), "note": "LK Mail adds it to the calendar now and to the server when the account is online."}),
             undo: one_step(Step::EventDelete { calendar, uid }),
             title: Some(input.title.trim().to_owned()),
         })
@@ -1225,7 +1225,7 @@ impl Host for AppHost {
             Id::Event(n) => ("event", -1, n.to_string()),
             _ => {
                 return Err(Error::Invalid(
-                    "Hyperbox can show a thread, a draft or an event.".into(),
+                    "LK Mail can show a thread, a draft or an event.".into(),
                 ));
             }
         };

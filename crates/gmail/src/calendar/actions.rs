@@ -304,7 +304,7 @@ impl GoogleCalendar {
         }
         Err(Error::Server {
             message:
-                "Google Calendar changed this event while Hyperbox answered. Hyperbox tries again."
+                "Google Calendar changed this event while LK Mail answered. LK Mail tries again."
                     .into(),
             retry_after: None,
         })

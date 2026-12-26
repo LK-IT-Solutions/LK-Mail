@@ -91,7 +91,7 @@ pub fn start() {
         s.spawn(async move {
             match server::bind(&hyperbox_core::profile::home()) {
                 Ok(Some(listener)) => server::serve(hub, listener).await,
-                Ok(None) => log::info!("another Hyperbox serves agents for this profile"),
+                Ok(None) => log::info!("another LK Mail serves agents for this profile"),
                 Err(e) => log::warn!("agents cannot connect: the socket did not open: {e}"),
             }
         });
@@ -104,11 +104,11 @@ pub fn executable() -> String {
     crate::platform::current().executable()
 }
 
-/// `hyperbox mcp --key <key>`: relays an agent's MCP to the running Hyperbox, starting it in the
+/// `lk-mail mcp --key <key>`: relays an agent's MCP to the running Hyperbox, starting it in the
 /// background when none runs. Returns the exit code.
 pub fn relay(args: &[String]) -> i32 {
     let Some(key) = hyperbox_mcp::relay::key_argument(args) else {
-        eprintln!("hyperbox mcp: give the key: hyperbox mcp --key <key> (Settings › AI makes it)");
+        eprintln!("lk-mail mcp: give the key: lk-mail mcp --key <key> (Settings › AI makes it)");
         return 2;
     };
     let mut start = std::process::Command::new(executable());
@@ -165,7 +165,7 @@ pub(crate) async fn window(
     if !asked {
         forget();
         return Err(Error::Storage(
-            "The Hyperbox window is not ready yet. Try again in a moment.".into(),
+            "The LK Mail window is not ready yet. Try again in a moment.".into(),
         ));
     }
     match tokio::time::timeout(WINDOW_WAIT, answer).await {
@@ -174,7 +174,7 @@ pub(crate) async fn window(
         _ => {
             forget();
             Err(Error::Storage(
-                "The Hyperbox window did not answer. Try again in a moment.".into(),
+                "The LK Mail window did not answer. Try again in a moment.".into(),
             ))
         }
     }

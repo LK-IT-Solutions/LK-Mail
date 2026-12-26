@@ -4,14 +4,14 @@
 #   architecture on a native runner, makes the AppImage, its Velopack update files and the AUR
 #   tarball from that one build, and uploads them to the draft; `build-macos` makes the DMG and
 #   the app's update files on a Mac runner; `publish` adds SHA256SUMS and install.sh and
-#   publishes the release; `aur` updates the AUR package hyperbox-bin; `manifests` updates the
-#   Homebrew tap and the Scoop bucket; `winget` opens a pull request to microsoft/winget-pkgs.
+#   publishes the release. LK Mail has no AUR package, Homebrew tap, Scoop bucket, winget entry
+#   or Discord channel yet, so the upstream jobs for them are not here (packaging/ keeps their
+#   files).
 #   The version is the tag, not a line in Cargo.toml (which keeps a placeholder): the build gets it
 #   as HYPERBOX_VERSION, and only the app's main.rs reads it. A release with no code change then
 #   compiles that one file; sccache serves every crate.
-#   A dry run does the same without a tag, a release or an AUR push: the files are the run's
-#   artifacts, and the aur job stops before its push. A tag vX.Y.Z pushed by hand also starts a
-#   release (its version is the tag's).
+#   A dry run does the same without a tag or a release: the files are the run's artifacts. A tag
+#   vX.Y.Z pushed by hand also starts a release (its version is the tag's).
 # A tag pushed with the workflow's token starts no other workflow, so all of it stays in this one.
 # A release run is the one exception to "checks only when the owner asks" (ADR 0017).
 name: Release
@@ -67,8 +67,8 @@ jobs:
         run: |
           draft() {
             gh release create "v$1" --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
-              --title "Hyperbox $1" --generate-notes \
-              --notes "Install: curl -fsSL https://hyperbox.email/install.sh | sh on Linux and macOS, irm https://hyperbox.email/install.ps1 | iex in Windows PowerShell (or see https://github.com/$GITHUB_REPOSITORY#install). Linux: the AppImage (x86_64; aarch64 is a beta); macOS: the DMG (arm64 for Apple silicon, x86_64 for Intel); Windows: Setup.exe or the portable zip (x86_64; arm64 is a beta). Check the files against SHA256SUMS. An installed app updates itself."
+              --title "LK Mail $1" --generate-notes \
+              --notes "Install: curl -fsSL https://github.com/LK-IT-Solutions/LK-Mail/releases/latest/download/install.sh | sh on Linux and macOS, irm https://github.com/LK-IT-Solutions/LK-Mail/releases/latest/download/install.ps1 | iex in Windows PowerShell (or see https://github.com/$GITHUB_REPOSITORY#install). Linux: the AppImage (x86_64; aarch64 is a beta); macOS: the DMG (arm64 for Apple silicon, x86_64 for Intel); Windows: Setup.exe or the portable zip (x86_64; arm64 is a beta). Check the files against SHA256SUMS. An installed app updates itself."
           }
           if [ "$GITHUB_EVENT_NAME" = push ]; then
             version=${GITHUB_REF_NAME#v}
@@ -104,7 +104,7 @@ jobs:
           else
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git tag -a "v$next" -m "Hyperbox $next"
+            git tag -a "v$next" -m "LK Mail $next"
             git push origin "v$next"
             draft "$next"
             secrets=true
@@ -203,7 +203,7 @@ jobs:
         if: matrix.arch == 'x86_64'
         run: |
           docker run --rm -v "$PWD/dist:/dist:ro" -v "$PWD/packaging:/p:ro" ubuntu:24.04 \
-            /p/appimage/smoke.sh "/dist/appimage/Hyperbox-$VERSION-linux-${{ matrix.arch }}.AppImage"
+            /p/appimage/smoke.sh "/dist/appimage/LKMail-$VERSION-linux-${{ matrix.arch }}.AppImage"
       # The release's files of this architecture: the AppImage, this version's update packages and
       # the feed (releases.linux-<arch>.json) that installed AppImages read (docs/adr/0017), and the
       # AUR tarball. The earlier release's full package (downloaded for the delta) stays out. The
@@ -213,13 +213,13 @@ jobs:
           mkdir files
           for f in dist/appimage/*; do
             case "$(basename "$f")" in
-              *.nupkg) [[ "$(basename "$f")" == Hyperbox-"$VERSION"-* ]] || continue ;;
+              *.nupkg) [[ "$(basename "$f")" == LKMail-"$VERSION"-* ]] || continue ;;
             esac
             cp "$f" files/
           done
-          cp dist/hyperbox-"$VERSION"-*.tar.gz files/
+          cp dist/lk-mail-"$VERSION"-*.tar.gz files/
           sudo apt-get update -qq && sudo apt-get install -y -qq zsync
-          appimage="Hyperbox-$VERSION-linux-${{ matrix.arch }}.AppImage"
+          appimage="LKMail-$VERSION-linux-${{ matrix.arch }}.AppImage"
           (cd files && zsyncmake -u "$appimage" "$appimage")
           (cd files && sha256sum -- * | tee "../dist/SHA256SUMS-${{ matrix.arch }}")
       - name: Upload to the draft release
@@ -238,7 +238,7 @@ jobs:
           POSTHOG_CLI_PROJECT_ID: "388262"
         run: |
           if [ -z "$POSTHOG_CLI_API_KEY" ]; then
-            echo "::warning::secret POSTHOG_CLI_API_KEY is not set: the crash stacks of this release name no Hyperbox function"
+            echo "::warning::secret POSTHOG_CLI_API_KEY is not set: the crash stacks of this release name no LK Mail function"
             exit 0
           fi
           npm install -g @posthog/cli@0.20.2
@@ -259,7 +259,7 @@ jobs:
 
   # The macOS build (docs/adr/0017, packaging/macos/build.sh): the DMG and the app's update
   # packages for Apple silicon. Qt comes from Qt's own builds (the same 6.12.0 as Linux). The app
-  # is signed with the certificate in the "release" environment (docs/release.md): Hyperbox's
+  # is signed with the certificate in the "release" environment (docs/release.md): LK Mail's
   # self-signed one now, a Developer ID with notarization later; without it, ad hoc.
   # RUNNER_MACOS_ARM64 = hyperbox-mac runs it on the Mac mini (docs/release.md): no queue for a
   # GitHub Mac, and its target folder, Qt and tools stay between runs.
@@ -355,7 +355,7 @@ jobs:
             dotnet tool install -g vpk --version "$vpk" || dotnet tool update -g vpk --version "$vpk"
           echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
           echo "$venv/bin" >> "$GITHUB_PATH"
-      # The signing certificate (a base64 .p12) in a keychain of this run. Hyperbox's self-signed
+      # The signing certificate (a base64 .p12) in a keychain of this run. LK Mail's self-signed
       # certificate gives every release the same designated requirement, so the keychain items
       # and the permissions (notifications, login item) stay with the app after an update; an
       # ad hoc signature changes with each build. A Developer ID certificate also gets the
@@ -419,13 +419,13 @@ jobs:
           QMAKE: ${{ env.QT_ROOT_DIR }}/bin/qmake
         run: packaging/macos/build.sh && sccache --show-stats
       - name: Smoke check
-        run: packaging/macos/smoke.sh "dist/macos/Hyperbox-$VERSION-macos-${{ matrix.arch }}.dmg"
+        run: packaging/macos/smoke.sh "dist/macos/LKMail-$VERSION-macos-${{ matrix.arch }}.dmg"
       - name: The release files
         run: |
           mkdir files
           for f in dist/macos/*; do
             case "$(basename "$f")" in
-              *.nupkg) [[ "$(basename "$f")" == Hyperbox-"$VERSION"-* ]] || continue ;;
+              *.nupkg) [[ "$(basename "$f")" == LKMail-"$VERSION"-* ]] || continue ;;
             esac
             cp "$f" files/
           done
@@ -451,7 +451,7 @@ jobs:
           POSTHOG_CLI_PROJECT_ID: "388262"
         run: |
           if [ -z "$POSTHOG_CLI_API_KEY" ]; then
-            echo "::warning::secret POSTHOG_CLI_API_KEY is not set: the crash stacks of this release name no Hyperbox function"
+            echo "::warning::secret POSTHOG_CLI_API_KEY is not set: the crash stacks of this release name no LK Mail function"
             exit 0
           fi
           npm install -g @posthog/cli@0.20.2
@@ -606,7 +606,7 @@ jobs:
         env:
           HYPERBOX_WIN_ARCH: ${{ matrix.arch }}
         run: packaging/windows/cross-setup.sh "$QT_ROOT_DIR" "$HOME/qt-win-$HYPERBOX_WIN_ARCH"
-      # The code signing certificate (a base64 PKCS #12) and its password. Hyperbox's self-signed
+      # The code signing certificate (a base64 PKCS #12) and its password. LK Mail's self-signed
       # certificate for now: every file is signed, but no PC trusts it yet, so SmartScreen still
       # warns. A trusted certificate (SignPath, Certum) replaces it.
       - name: Signing
@@ -637,7 +637,7 @@ jobs:
           mkdir files
           for f in dist/windows/*; do
             case "$(basename "$f")" in
-              *.nupkg) [[ "$(basename "$f")" == Hyperbox-"$VERSION"-* ]] || continue ;;
+              *.nupkg) [[ "$(basename "$f")" == LKMail-"$VERSION"-* ]] || continue ;;
             esac
             cp "$f" files/
           done
@@ -694,159 +694,3 @@ jobs:
           (cd files && sha256sum install.sh install.ps1 >> SHA256SUMS && cat SHA256SUMS)
           gh release upload "v$VERSION" files/SHA256SUMS files/install.sh files/install.ps1 --repo "$GITHUB_REPOSITORY" --clobber
           gh release edit "v$VERSION" --repo "$GITHUB_REPOSITORY" --draft=false --latest
-
-  # The release in the Discord releases channel: version, changelog, install and download links.
-  # It runs after publish, so the post links a public release; a failed post fails only this job.
-  discord:
-    needs: [prepare, publish]
-    if: ${{ !inputs.dry_run }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-    # The webhook: a secret of the "release" environment.
-    environment: release
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ needs.prepare.outputs.sha }}
-          sparse-checkout: packaging/discord-release.py
-          sparse-checkout-cone-mode: false
-      - name: Post to Discord
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ needs.prepare.outputs.version }}
-          DISCORD_RELEASES_WEBHOOK: ${{ secrets.DISCORD_RELEASES_WEBHOOK }}
-        run: |
-          if [ -z "$DISCORD_RELEASES_WEBHOOK" ]; then
-            echo "::warning::secret DISCORD_RELEASES_WEBHOOK is not set: no post in the Discord releases channel"
-            exit 0
-          fi
-          python3 packaging/discord-release.py "v$VERSION"
-
-  aur:
-    needs: [prepare, build, publish]
-    # In a dry run, publish is skipped and this job stops before its push.
-    if: ${{ !cancelled() && needs.build.result == 'success' && (inputs.dry_run || needs.publish.result == 'success') }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    container: archlinux:latest
-    permissions:
-      contents: read
-    # The AUR key: a secret of the "release" environment.
-    environment: ${{ !inputs.dry_run && 'release' || '' }}
-    steps:
-      - name: Tools
-        run: pacman -Syu --noconfirm --needed base-devel git openssh
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: sums-*
-          path: sums
-          merge-multiple: true
-      - name: Commit in the AUR clone
-        env:
-          VERSION: ${{ needs.prepare.outputs.version }}
-        # makepkg does not run as root. The sums are the release's SHA256SUMS lines of the
-        # tarballs: the same files.
-        run: |
-          useradd -m aur
-          cp -r packaging/aur /home/aur/packaging
-          cat sums/SHA256SUMS-* > /home/aur/SHA256SUMS
-          chown -R aur: /home/aur
-          runuser -u aur -- bash -euc '
-            git clone -q https://aur.archlinux.org/hyperbox-bin.git ~/hyperbox-bin
-            git -C ~/hyperbox-bin config user.name "Hyperbox Release Bot"
-            git -C ~/hyperbox-bin config user.email hello@hyperbox.email
-            ~/packaging/publish.sh "$1" ~/hyperbox-bin ~/SHA256SUMS
-            git -C ~/hyperbox-bin show --stat HEAD' _ "$VERSION"
-      - name: Push to the AUR
-        if: ${{ !inputs.dry_run }}
-        env:
-          AUR_SSH_PRIVATE_KEY: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
-          AUR_KNOWN_HOSTS: ${{ vars.AUR_KNOWN_HOSTS }}
-        run: |
-          [ -n "$AUR_SSH_PRIVATE_KEY" ] && [ -n "$AUR_KNOWN_HOSTS" ] || { echo "::error::AUR_SSH_PRIVATE_KEY or AUR_KNOWN_HOSTS is not set"; exit 1; }
-          install -d -m 700 -o aur -g aur /home/aur/.ssh
-          (umask 077 && printf '%s\n' "$AUR_SSH_PRIVATE_KEY" > /home/aur/.ssh/aur && printf '%s\n' "$AUR_KNOWN_HOSTS" > /home/aur/.ssh/known_hosts)
-          chown aur: /home/aur/.ssh/aur /home/aur/.ssh/known_hosts
-          runuser -u aur -- env GIT_SSH_COMMAND="ssh -i /home/aur/.ssh/aur -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=/home/aur/.ssh/known_hosts" \
-            git -C /home/aur/hyperbox-bin push ssh://aur@aur.archlinux.org/hyperbox-bin.git HEAD:master
-
-  # The Homebrew tap (macOS DMGs) and the Scoop bucket (Windows portable zips): the cask or the
-  # manifest with the release's files and SHA256SUMS (packaging/publish-manifest.sh), pushed with a
-  # deploy key of each repo (a secret of the "release" environment).
-  manifests:
-    needs: [prepare, publish]
-    if: ${{ !inputs.dry_run && !cancelled() && needs.publish.result == 'success' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-    environment: release
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - kind: homebrew
-            repo: daedlock/homebrew-tap
-            key: HOMEBREW_TAP_DEPLOY_KEY
-          - kind: scoop
-            repo: daedlock/scoop-bucket
-            key: SCOOP_BUCKET_DEPLOY_KEY
-    steps:
-      - uses: actions/checkout@v4
-      - name: Commit and push
-        env:
-          VERSION: ${{ needs.prepare.outputs.version }}
-          DEPLOY_KEY: ${{ secrets[matrix.key] }}
-          # GitHub's published host key (docs.github.com, "GitHub's SSH key fingerprints").
-          KNOWN_HOST: github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
-        run: |
-          [ -n "$DEPLOY_KEY" ] || { echo "::error::${{ matrix.key }} is not set"; exit 1; }
-          install -d -m 700 ~/.ssh
-          (umask 077 && printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy && printf '%s\n' "$KNOWN_HOST" > ~/.ssh/known_hosts)
-          export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
-          git clone -q "git@github.com:${{ matrix.repo }}.git" clone
-          git -C clone config user.name "Hyperbox Release Bot"
-          git -C clone config user.email hello@hyperbox.email
-          packaging/publish-manifest.sh ${{ matrix.kind }} "$VERSION" clone
-          git -C clone push -q origin HEAD
-
-  # winget: a pull request to microsoft/winget-pkgs with the new version's Setup.exe files (komac
-  # copies the rest of the last version's manifest). WINGET_TOKEN is a classic token with the
-  # public_repo scope of the account whose fork of winget-pkgs komac uses. Microsoft's checks and
-  # review merge the pull request, so a failure here fails only this job. komac can update only a
-  # package that winget-pkgs already has: while the first version's pull request waits for its
-  # moderator, the job warns and passes.
-  winget:
-    needs: [prepare, publish]
-    if: ${{ !inputs.dry_run && !cancelled() && needs.publish.result == 'success' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: read
-    environment: release
-    steps:
-      - name: Pull request to winget-pkgs
-        env:
-          VERSION: ${{ needs.prepare.outputs.version }}
-          GITHUB_TOKEN: ${{ secrets.WINGET_TOKEN }}
-          KOMAC: https://github.com/russellbanks/Komac/releases/download/v2.17.2/komac-2.17.2-x86_64-unknown-linux-gnu.tar.gz
-          KOMAC_SHA256: b03b020eec98acfb0b53e284a6e21815b884be33de6785b97e7a120f0e748966
-        run: |
-          [ -n "$GITHUB_TOKEN" ] || { echo "::error::WINGET_TOKEN is not set"; exit 1; }
-          curl -fsSLo komac.tar.gz "$KOMAC"
-          echo "$KOMAC_SHA256  komac.tar.gz" | sha256sum -c -
-          tar xzf komac.tar.gz komac
-          status=$(curl -sS -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $GITHUB_TOKEN" \
-            https://api.github.com/repos/microsoft/winget-pkgs/contents/manifests/h/Hyperbox/Hyperbox)
-          if [ "$status" = 404 ]; then
-            echo "::warning::Hyperbox.Hyperbox is not in winget-pkgs yet (its first pull request is open): v$VERSION is not submitted"
-            exit 0
-          fi
-          [ "$status" = 200 ] || { echo "::error::GitHub answered $status for the winget-pkgs manifest folder"; exit 1; }
-          base="https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION"
-          ./komac update Hyperbox.Hyperbox --version "$VERSION" \
-            --urls "$base/Hyperbox-$VERSION-windows-x86_64-Setup.exe" "$base/Hyperbox-$VERSION-windows-arm64-Setup.exe" \
-            --release-notes-url "https://github.com/$GITHUB_REPOSITORY/releases/tag/v$VERSION" --submit
