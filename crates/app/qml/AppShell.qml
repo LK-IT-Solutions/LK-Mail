@@ -1119,7 +1119,7 @@ AppFrame {
     // header, footer and 4 rows shows one page at a time.
     readonly property int belowMinimumHeight: 240
     readonly property bool tooLow: readingPane === "bottom" && height < belowMinimumHeight + 120
-        + 4 * (density === "comfortable" ? Theme.rowComfortable : Theme.rowCompact)
+        + 4 * (density === "classic" ? Theme.rowClassic : density === "comfortable" ? Theme.rowComfortable : Theme.rowCompact)
     // The list and the reader take turns in one place.
     readonly property bool paged: compact || fullView || tooLow
     readonly property bool fullViewAvailable: !compact && !tooLow
@@ -2152,6 +2152,17 @@ AppFrame {
 
         // .hb-listpane slot: padding 0 12px 10px.
         afterHead: [
+            // Classic density: All and Unread over the rows, as the classic mail clients have
+            // them. Unread is the View options' filter of that name.
+            Tabs {
+                objectName: "listTabs"
+                visible: root.density === "classic" && !inbox.searching
+                Layout.leftMargin: 14
+                label: qsTr("Threads to show")
+                options: [{ value: "all", label: qsTr("All") }, { value: "unread", label: qsTr("Unread") }]
+                value: listOptions.only.includes("unread") ? "unread" : "all"
+                onActivated: v => listOptions.setFilter("unread", v === "unread")
+            },
             // An account that cannot sync, why, and when it tries again (artboard Offline).
             Banner {
                 id: offline

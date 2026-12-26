@@ -108,7 +108,7 @@ T.Control {
         rows.reuseItems = true
     }
     property alias currentIndex: rows.currentIndex
-    // compact | comfortable: the rows' density (the Appearance setting). A change keeps the
+    // compact | comfortable | classic: the rows' density (the Appearance setting). A change keeps the
     // current row and the row at the top of the list.
     property string density: "compact"
     property bool dimReadThreads: true
@@ -214,7 +214,7 @@ T.Control {
     property real paneHeight: defaultHeight
     // The header, the footer and 4 rows.
     readonly property real minimumHeight: Math.ceil(implicitContentHeight - rows.implicitHeight
-        + rows.topMargin + 4 * (_rowDensity === "comfortable" ? Theme.rowComfortable : Theme.rowCompact) + 3 * rows.spacing)
+        + rows.topMargin + 4 * (_rowDensity === "classic" ? Theme.rowClassic : _rowDensity === "comfortable" ? Theme.rowComfortable : Theme.rowCompact) + 3 * rows.spacing)
     property real maximumHeight: Number.POSITIVE_INFINITY
     readonly property real chosenHeight: Math.max(minimumHeight, Math.min(maximumHeight, paneHeight))
     // A short caption after the title, such as "6 results" (the design's `meta` slot).

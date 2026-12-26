@@ -4,7 +4,9 @@ import Hyperbox.Ui
 
 // One thread in a mail list. Compact (one line): unread dot, avatar, sender, subject and snippet, then
 // attachment, star, account mark and time. Comfortable: an avatar, then sender over subject and
-// snippet. Full width in its list; the 12 px side margin is an inset.
+// snippet. Classic: sender, subject and snippet on three lines with no avatar, a line under the
+// row, and for an unread thread a bar at the left with the subject and the time in the accent.
+// Full width in its list; the 12 px side margin is an inset.
 // The account mark follows `accountStyle` (Settings › Appearance › Account in the list; AccountMark
 // README): "bar", a 3 px bar in the account's color in the left inset, outside the row's fill;
 // "dot", a 6 px dot before the time, in both densities (owner, 2026-12-14); "icon", the
@@ -91,7 +93,9 @@ ThreadRowLayout {
     })[Theme.current] ?? 1 : 1
     readonly property color secondaryTextColor: dimContent ? Theme.fg : Theme.fgSubtle
     readonly property color nameColor: automated || dimmed ? secondaryTextColor : Theme.fg
-    readonly property color subjectColor: automated || dimmed ? secondaryTextColor : unread ? Theme.fg : Theme.fgMuted
+    // Classic marks an unread thread with the accent on its subject and its time.
+    readonly property bool accented: classic && unread && !automated
+    readonly property color subjectColor: automated || dimmed ? secondaryTextColor : accented ? Theme.accent : unread || classic ? Theme.fg : Theme.fgMuted
     readonly property int nameWeight: unread && !automated ? 600 : 400
     // --row-bg: the row's own fill.
     readonly property color rowFill: showActive ? Theme.surfacePressed : showSelected ? Theme.surfaceSelected : showHover ? Theme.surfaceHover : Theme.islands ? Theme.island : Theme.surface
@@ -110,6 +114,11 @@ ThreadRowLayout {
         radius: Theme.radiusMd
         color: row.lifted || row.raised || row.showHover || row.showSelected || row.showActive ? row.rowFill : "transparent"
         StateFade on color { instant: () => row.lifted || row.raised || row.showHover || row.showActive || row.showSelected }
+        Loader {
+            anchors.fill: parent
+            active: row.classic
+            sourceComponent: classicMarks
+        }
     }
 
     // The list moved the row: it slides from `dy` px away (from its old place) to its own place on
@@ -136,7 +145,7 @@ ThreadRowLayout {
     Rectangle {
         id: accountBar
         objectName: "rowAccountBar"
-        readonly property int restY: row.comfortable ? 10 : 7
+        readonly property int restY: row.stacked ? 10 : 7
         visible: row.accountStyle === "bar" && !row.oneAccount
         x: row.leftInset - 8
         y: restY
@@ -149,7 +158,7 @@ ThreadRowLayout {
     // The dot and the checkbox crossfade over duration-fast, with no width change.
     leadItems: [
         Rectangle {
-            visible: row.unread && opacity > 0
+            visible: row.unread && !row.classic && opacity > 0
             opacity: row.checkVisible ? 0 : 1
             Behavior on opacity { NumberAnimation { duration: Theme.duration.fast * Theme.motionScale } }
             anchors.centerIn: parent
@@ -188,6 +197,7 @@ ThreadRowLayout {
     }
 
     avatarComponent: avatar
+    snippetComponent: classicSnippet
 
     senderItems: [
         Label {
@@ -195,7 +205,7 @@ ThreadRowLayout {
             Layout.fillWidth: true
             Layout.minimumWidth: 0
             Layout.maximumWidth: Math.ceil(implicitWidth)
-            style: row.textStyles.row
+            style: row.classic ? row.textStyles.body : row.textStyles.row
             font.weight: row.nameWeight
             color: row.nameColor
             opacity: row.textOpacity
@@ -220,7 +230,7 @@ ThreadRowLayout {
     // up (Label), the snippet's minimum rounds down.
     readonly property int snippetMinimum: Math.floor(6 * rowMetrics.ch)
     readonly property int statusWidth: statusSlot.active ? Math.ceil(statusSlot.implicitWidth) + 6 : 0
-    readonly property bool snippetFits: row.snippet !== "" && statusWidth + Math.ceil(subjectLabel.implicitWidth) + 6 + snippetMinimum <= subjectCellWidth
+    readonly property bool snippetFits: !row.classic && row.snippet !== "" && statusWidth + Math.ceil(subjectLabel.implicitWidth) + 6 + snippetMinimum <= subjectCellWidth
 
     // The status the slot shows: during a crossfade, the one before until it has faded out.
     property string shownStatus: ""
@@ -339,9 +349,9 @@ ThreadRowLayout {
             opacity: row.textOpacity
             style: row.textStyles.caption
             // Failed: "Not sent" in danger at 500 replaces the time; waiting: "Sign in" in warning.
-            font.weight: row.status === "failed" || row.status === "waiting" ? 500 : 400
+            font.weight: row.status === "failed" || row.status === "waiting" ? 500 : row.accented ? 600 : 400
             color: row.status === "failed" ? Theme.danger : row.status === "waiting" ? Theme.warning
-                : row.unread ? Theme.fg : row.secondaryTextColor
+                : row.accented ? Theme.accent : row.unread ? Theme.fg : row.secondaryTextColor
             font.features: { "tnum": 1 }
             text: row.status === "failed" ? qsTr("Not sent") : row.status === "waiting" ? qsTr("Sign in") : row.time
         }
@@ -362,6 +372,39 @@ ThreadRowLayout {
             Behavior on opacity { NumberAnimation { duration: Theme.duration.fast * Theme.motionScale } }
             Component.onCompleted: opacity = 1
             onClicked: row.checkClicked()
+        }
+    }
+
+    // Classic: the snippet on the third line.
+    Component {
+        id: classicSnippet
+        Label {
+            objectName: "rowSnippetLine"
+            style: row.textStyles.row
+            color: row.secondaryTextColor
+            opacity: row.textOpacity
+            elide: Text.ElideRight
+            text: row.snippet
+        }
+    }
+
+    // Classic: the bar of an unread thread, and the line under the row. The line gives way to the
+    // row's fill.
+    Component {
+        id: classicMarks
+        Item {
+            Rectangle {
+                objectName: "rowUnreadBar"
+                visible: row.unread
+                anchors { left: parent.left; top: parent.top; bottom: parent.bottom; topMargin: 8; bottomMargin: 8 }
+                width: 3
+                radius: 1.5
+                color: Theme.accentSolid
+            }
+            Separator {
+                visible: !(row.lifted || row.raised || row.showHover || row.showSelected || row.showActive)
+                anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+            }
         }
     }
 

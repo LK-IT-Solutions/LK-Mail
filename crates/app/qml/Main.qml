@@ -153,14 +153,16 @@ Window {
         // classic | islands | inverted
         property string layout: "classic"
         property string readingPane: "right"
-        // compact | comfortable
-        property string density: "compact"
+        // compact | comfortable | classic. LK Mail starts with classic, the list of the classic
+        // mail clients; upstream starts with compact.
+        property string density: "classic"
         // How lists with more than one account show each thread's account: bar | dot | icon.
         // An upgrade with no stored value takes the bar (AccountMark README).
         property string accountStyle: "bar"
         // The snippet line in the list (View options, Previews).
         property bool previews: true
-        property bool dimReadThreads: true
+        // LK Mail starts with false: the classic list marks an unread thread itself.
+        property bool dimReadThreads: false
         // What the sidebar counts: new (new mail since you last looked) | unread (every unread thread).
         property string sidebarCounts: "new"
         property bool relativeTimestamps: true
