@@ -37,11 +37,16 @@ Item {
     // An import changed them (Main.qml).
     function showViews(json) { stored.views = json }
     readonly property var views: JSON.parse(stored.views || "{}")
-    readonly property var view: views[key] ?? { group: "none", only: [] }
+    // The Classic density starts each mailbox in groups by date, as the classic mail clients do.
+    readonly property string defaultGroup: density === "classic" ? "date" : "none"
+    readonly property var view: views[key] ?? { group: defaultGroup, only: [] }
     readonly property string group: view.group === "account" && oneAccount ? "none" : view.group
     readonly property var only: view.only ?? []
     readonly property bool filtering: only.length > 0
-    readonly property bool modified: group !== "none" || filtering
+    readonly property bool modified: group !== defaultGroup || filtering
+    // The grouping in words, for a control that opens these options.
+    readonly property string groupWords: group === "date" ? qsTr("By date") : group === "sender" ? qsTr("By sender")
+        : group === "account" ? qsTr("By account") : qsTr("No groups")
     readonly property bool opened: popover.opened
     readonly property alias popover: popover
 
@@ -66,8 +71,8 @@ Item {
 
     function save(change) {
         const all = Object.assign({}, views)
-        const next = Object.assign({ group: "none", only: [] }, view, change)
-        if (next.group === "none" && next.only.length === 0) delete all[key]
+        const next = Object.assign({ group: defaultGroup, only: [] }, view, change)
+        if (next.group === defaultGroup && next.only.length === 0) delete all[key]
         else all[key] = next
         stored.views = JSON.stringify(all)
     }
@@ -85,7 +90,7 @@ Item {
     function reset() {
         pane.filterMotion = true
         settle.restart()
-        save({ group: "none", only: [] })
+        save({ group: defaultGroup, only: [] })
     }
     function toggle(keyboard = false) {
         if (popover.opened) return popover.close()

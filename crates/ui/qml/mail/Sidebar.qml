@@ -30,9 +30,42 @@ T.Pane {
     property string selectedFolder: ""
     // The numbers count unread threads, not new mail (Settings › Appearance › Sidebar counts).
     property bool countUnread: false
-    // The folder tree of the classic mail clients: the account's address is the head, and the
-    // rows have no icon and no "Folders" label between them.
+    // The folder tree of the classic mail clients: the rows have no icon and no "Folders" label
+    // between them, and Favorites is the first group (the Inbox, then the folders in
+    // `favorites`; a right click on a folder puts it there or takes it away). With one account
+    // the head in the panel goes: the account's address is the second group's head.
     property bool classic: false
+    // [{ account, folder }]: the folders in Favorites.
+    property var favorites: []
+    readonly property bool tree: classic && single
+    property bool favoritesOpen: true
+    property bool treeOpen: true
+    signal favoriteToggled(real account, string folder, bool on)
+    function isFavorite(account, folder) {
+        return favorites.some(f => f.account === account && f.folder === folder)
+    }
+    function showFavoriteMenu(item, account, folder, at) {
+        favoriteMenu.account = account
+        favoriteMenu.folder = folder
+        favoriteMenu.active = true
+        favoriteMenu.item.popup(item, at.x, at.y)
+    }
+    // Made on the first right click.
+    Loader {
+        id: favoriteMenu
+        property real account: -1
+        property string folder
+        readonly property bool on: root.isFavorite(account, folder)
+        active: false
+        sourceComponent: Menu {
+            MenuItem {
+                objectName: "favoriteMenuItem"
+                icon.name: "star"
+                text: favoriteMenu.on ? qsTr("Remove from favorites") : qsTr("Add to favorites")
+                onTriggered: root.favoriteToggled(favoriteMenu.account, favoriteMenu.folder, !favoriteMenu.on)
+            }
+        }
+    }
     // False where another control composes (LK Mail's ribbon).
     property bool composeShown: true
     // The Unified Inbox's number (the total of the accounts'), and the Outbox ({ count, failed,
@@ -51,7 +84,7 @@ T.Pane {
     // The account the panel shows, or null for all accounts.
     readonly property var account: single ? accounts[0] : accounts.find(a => a.id === selectedAccount) ?? null
     // Kept for the shell's menu check: the folders are in the panel now, with no menu.
-    readonly property bool folderMenuOpen: false
+    readonly property bool folderMenuOpen: favoriteMenu.item?.visible ?? false
 
     // A mailbox row brings an English label: Rust makes the rows, and only QML has the catalog.
     readonly property var mailboxNames: ({
@@ -199,6 +232,44 @@ T.Pane {
                 countUnread: root.countUnread
                 current: root.isSelected(folderRows.accountData.id, "", modelData.folder)
                 onClicked: root.mailboxActivated(folderRows.accountData.id, "", modelData.folder)
+                TapHandler {
+                    enabled: root.classic
+                    acceptedButtons: Qt.RightButton
+                    onTapped: eventPoint => root.showFavoriteMenu(parent, folderRows.accountData.id, modelData.folder, eventPoint.position)
+                }
+            }
+        }
+    }
+
+    // Favorites: the account's Inbox, then its folders in `favorites`. The current row is in the
+    // account's own rows, so the list keeps one Tab stop.
+    component FavoriteRows: ColumnLayout {
+        id: favoriteRows
+        required property var accountData
+        Layout.fillWidth: true
+        spacing: 1
+        Entry {
+            objectName: "favoriteInbox"
+            text: root.mailboxNames.inbox
+            count: root.inboxCount(favoriteRows.accountData)
+            countUnread: root.countUnread
+            unread: count > 0
+            onClicked: root.mailboxActivated(favoriteRows.accountData.id, "inbox", "")
+        }
+        Repeater {
+            model: (favoriteRows.accountData?.rows ?? []).filter(row => row.folder !== "" && root.isFavorite(favoriteRows.accountData.id, row.folder))
+            delegate: Entry {
+                required property var modelData
+                objectName: "favoriteFolder"
+                text: modelData.label
+                unread: modelData.count > 0
+                count: root.countUnread ? Math.max(0, modelData.count) : 0
+                countUnread: root.countUnread
+                onClicked: root.mailboxActivated(favoriteRows.accountData.id, "", modelData.folder)
+                TapHandler {
+                    acceptedButtons: Qt.RightButton
+                    onTapped: eventPoint => root.showFavoriteMenu(parent, favoriteRows.accountData.id, modelData.folder, eventPoint.position)
+                }
             }
         }
     }
@@ -217,6 +288,8 @@ T.Pane {
         // The header names the account choice: "All accounts" and the accounts, or the account and
         // its address (its problem in place of the address).
         ColumnLayout {
+            objectName: "panelHead"
+            visible: !root.tree
             Layout.fillWidth: true
             Layout.leftMargin: 18
             Layout.rightMargin: 18 + root.islandGap
@@ -243,15 +316,11 @@ T.Pane {
                     Layout.fillWidth: true
                     style: Theme.text.subtitle
                     elide: Text.ElideRight
-                    text: !root.account ? qsTr("All accounts")
-                        : root.classic && (root.account.address ?? "") !== "" ? root.account.address : root.account.name
+                    text: root.account ? root.account.name : qsTr("All accounts")
                 }
             }
             Label {
-                objectName: "panelCaption"
                 Layout.fillWidth: true
-                // The classic head is the address: the line under it shows only a problem.
-                visible: !(root.classic && root.account && !root.account.health)
                 opacity: root.headerReveal
                 style: Theme.text.caption
                 color: root.account?.health ? Theme.danger : Theme.fgSubtle
@@ -288,7 +357,7 @@ T.Pane {
             enabled: root.contextEnabled
             Layout.fillWidth: true
             Layout.fillHeight: true
-            Layout.topMargin: root.composeShown ? 0 : 6
+            Layout.topMargin: root.composeShown ? 0 : 6 + (root.tree ? 4 + root.islandGap : 0)
             Layout.bottomMargin: root.islandGap
             Layout.rightMargin: root.islandGap
             contentHeight: column.implicitHeight + 16
@@ -340,8 +409,35 @@ T.Pane {
 
                 // One account (chosen in the rail, or the only one): its mailboxes and folders,
                 // then the Outbox while it has mail.
+                // The classic tree: Favorites, then (one account) the account under its address.
+                // The groups open and close at once: the rows after them are not in their chain.
+                SidebarGroup {
+                    objectName: "favoritesGroup"
+                    visible: root.classic && root.account !== null
+                    plain: true
+                    animate: false
+                    flickable: scroll
+                    onIsland: root.island
+                    text: qsTr("Favorites")
+                    open: root.favoritesOpen
+                    onToggled: open => root.favoritesOpen = open
+                    sourceComponent: FavoriteRows { accountData: root.account }
+                }
+                SidebarGroup {
+                    objectName: "accountGroup"
+                    visible: root.tree && root.account !== null
+                    plain: true
+                    animate: false
+                    flickable: scroll
+                    onIsland: root.island
+                    text: root.account ? (root.account.health ? root.account.healthText : root.account.address || root.account.name) : ""
+                    count: root.account?.unread ?? 0
+                    open: root.treeOpen
+                    onToggled: open => root.treeOpen = open
+                    sourceComponent: AccountRows { accountData: root.account }
+                }
                 AccountRows {
-                    visible: root.account !== null
+                    visible: root.account !== null && !root.tree
                     accountData: root.account
                 }
                 Entry {

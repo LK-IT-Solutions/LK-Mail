@@ -33,6 +33,8 @@ ColumnLayout {
     property url avatar
     property bool open: false
     property bool animate: true
+    // No account mark: the head of a folder tree (Favorites, the account's address).
+    property bool plain: false
     // Mail: the unread mail in the folders under the head, shown while closed.
     property int count: 0
     // Calendar: [{ color, on }], one per calendar, shown while closed: filled when shown.
@@ -215,6 +217,7 @@ ColumnLayout {
             spacing: head.spacing
             // .gh__mark: 15 px wide, the account's icon or letter centered.
             Item {
+                visible: !root.plain
                 implicitWidth: 15
                 implicitHeight: 15
                 AccountMark {

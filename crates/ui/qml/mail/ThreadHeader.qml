@@ -114,7 +114,7 @@ ColumnLayout {
             model: root.folders
             delegate: Badge {
                 required property string modelData
-                text: modelData
+                text: Format.mailbox(modelData)
             }
         }
     }

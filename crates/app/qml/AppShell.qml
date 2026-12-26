@@ -1607,6 +1607,19 @@ AppFrame {
     readonly property real sidebarShownWidth: Math.min(sidebarChosenWidth, Math.max(Theme.sidebarWidth,
         width - (beside ? Theme.listWidthMin : 0) - Theme.readerWidthMin))
     // The sidebar's width and its open accounts (S1: the account used last stays open).
+    // The folders in the sidebar's Favorites (the Classic density): [{ account, folder }].
+    Settings {
+        id: sidebarSettings
+        location: AppInfo.settingsFile
+        category: "sidebar"
+        property string favorites: "[]"
+    }
+    readonly property var sidebarFavorites: JSON.parse(sidebarSettings.favorites || "[]")
+    function setFavorite(account, folder, on) {
+        const rest = sidebarFavorites.filter(f => !(f.account === account && f.folder === folder))
+        sidebarSettings.favorites = JSON.stringify(on ? rest.concat([{ account, folder }]) : rest)
+    }
+
     Settings {
         id: windowSettings
         location: AppInfo.settingsFile
@@ -1683,6 +1696,8 @@ AppFrame {
                 countUnread: root.countUnread
                 classic: root.density === "classic"
                 composeShown: !(classic && root.ribbonShown)
+                favorites: root.sidebarFavorites
+                onFavoriteToggled: (account, folder, on) => root.setFavorite(account, folder, on)
                 outbox: root.sidebarOutbox
                 // The header gives up its space as the account name flies to the list.
                 headerReveal: root.docked && root.scopeFlightNeeded ? dockMotion.progress : 1
@@ -1858,6 +1873,8 @@ AppFrame {
                 countUnread: root.countUnread
                 classic: root.density === "classic"
                 composeShown: !(classic && root.ribbonShown)
+                favorites: root.sidebarFavorites
+                onFavoriteToggled: (account, folder, on) => root.setFavorite(account, folder, on)
                 outbox: root.sidebarOutbox
                 onComposeClicked: { overlay.finishChoice(); root.compose.newMessage("sidebar") }
                 onMailboxActivated: (account, key, folderName) => { overlay.finishChoice(); root.go(account, key, folderName) }
@@ -2160,14 +2177,31 @@ AppFrame {
         afterHead: [
             // Classic density: All and Unread over the rows, as the classic mail clients have
             // them. Unread is the View options' filter of that name.
-            Tabs {
-                objectName: "listTabs"
+            // At the row's end: how the list is arranged, which opens the View options.
+            RowLayout {
                 visible: root.density === "classic" && !inbox.searching
+                Layout.fillWidth: true
                 Layout.leftMargin: 14
-                label: qsTr("Threads to show")
-                options: [{ value: "all", label: qsTr("All") }, { value: "unread", label: qsTr("Unread") }]
-                value: listOptions.only.includes("unread") ? "unread" : "all"
-                onActivated: v => listOptions.setFilter("unread", v === "unread")
+                Layout.rightMargin: 8
+                spacing: 8
+                Tabs {
+                    objectName: "listTabs"
+                    label: qsTr("Threads to show")
+                    options: [{ value: "all", label: qsTr("All") }, { value: "unread", label: qsTr("Unread") }]
+                    value: listOptions.only.includes("unread") ? "unread" : "all"
+                    onActivated: v => listOptions.setFilter("unread", v === "unread")
+                }
+                Item { Layout.fillWidth: true }
+                Button {
+                    objectName: "listArrangement"
+                    visible: !root.draftsView && !root.outboxView
+                    variant: "ghost"
+                    size: "sm"
+                    text: listOptions.groupWords
+                    trailingIcon: "chevron-down"
+                    Accessible.description: qsTr("How the list is arranged")
+                    onClicked: listOptions.toggle()
+                }
             },
             // An account that cannot sync, why, and when it tries again (artboard Offline).
             Banner {
