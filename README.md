@@ -92,6 +92,8 @@ irm https://github.com/LK-IT-Solutions/LK-Mail/releases/latest/download/install.
 
 It takes the installer for your PC (x64, or ARM64: beta), checks it against `SHA256SUMS` and installs LK Mail for your user.
 
+If PowerShell says that the connection was closed, it did not offer TLS 1.2 to GitHub. Run `[Net.ServicePointManager]::SecurityProtocol = 'Tls12'` first, then the line above again.
+
 Or by hand:
 
 1. Download `LKMail-<version>-windows-x86_64-Setup.exe` from the [releases page](https://github.com/LK-IT-Solutions/LK-Mail/releases) (`windows-arm64` for an ARM PC, such as a Snapdragon laptop: beta, not yet tested on an ARM device).

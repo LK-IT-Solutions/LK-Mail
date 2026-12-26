@@ -33,7 +33,7 @@ fn main() {
     // SAFETY: the C++ build uses the private headers from this same Qt version.
     unsafe {
         let builder = CxxQtBuilder::new_qml_module(
-            QmlModule::new("LK Mail")
+            QmlModule::new("Hyperbox")
                 .qml_files([
                     "qml/Main.qml",
                     "qml/StartupProblem.qml",
