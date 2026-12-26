@@ -149,7 +149,8 @@ Window {
         // with system.
         property string mode: "light"
         // The theme (docs/adr/0019): hyperbox | desktop | stock:<id> | custom:<id>.
-        property string theme: "desktop"
+        // LK Mail starts with its own theme, the LK green; upstream starts with desktop.
+        property string theme: "hyperbox"
         // Another theme for the light version; empty: the same theme.
         property string themeLight: ""
         // classic | islands | inverted
