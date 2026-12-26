@@ -82,7 +82,9 @@ IDENTITY = [
     (re.compile(r"(?<=LOCALAPPDATA ')Hyperbox(?=')"), TECH),
     (re.compile(r'(?<=-n )Hyperbox(?= -i )'), '"%s"' % NAME),
     (re.compile(r'\b[Hh]yperbox\.exe\b'), SLUG + '.exe'),
-    (re.compile(r'\bhyperbox\.(pdb|dSYM|log)\b'), SLUG + r'.\1'),
+    # The PDB has `_` for the `-` of the binary's name: the linker writes it so.
+    (re.compile(r'\bhyperbox\.pdb\b'), SLUG.replace('-', '_') + '.pdb'),
+    (re.compile(r'\bhyperbox\.(dSYM|log)\b'), SLUG + r'.\1'),
     (re.compile(r'\bhyperbox-(?=\$version|\$\{pkgver\}|<version>|"\$VERSION)'), SLUG + '-'),
     # The binary.
     (re.compile(r'(?<=bin/)hyperbox(?![\w.-])'), SLUG),

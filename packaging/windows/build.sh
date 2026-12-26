@@ -38,10 +38,10 @@ source "$cross/env.sh"
 target=${CARGO_TARGET_DIR:-target}/$HYPERBOX_WIN_TARGET/release
 cargo xwin build --release --locked --target "$HYPERBOX_WIN_TARGET" -p hyperbox --bin lk-mail
 # The line tables are in the PDB beside the binary, for the release workflow's symbol upload
-# (docs/adr/0026); the binary keeps none.
+# (docs/adr/0026); the binary keeps none. The linker writes `_` for the `-` of the binary's name.
 rm -rf dist/symbols
 mkdir -p dist/symbols
-cp "$target/lk-mail.pdb" dist/symbols/
+cp "$target/lk_mail.pdb" dist/symbols/
 
 work=$(mktemp -d)
 python3 packaging/windows/deploy.py "$target/lk-mail.exe" "$HYPERBOX_QT_WIN" "$work/Hyperbox" \
