@@ -92,11 +92,14 @@ ThreadRowLayout {
         "dark": 0.625, "system-dark": 0.635, "light": 0.69, "system-light": 0.745
     })[Theme.current] ?? 1 : 1
     readonly property color secondaryTextColor: dimContent ? Theme.fg : Theme.fgSubtle
-    readonly property color nameColor: automated || dimmed ? secondaryTextColor : Theme.fg
+    // An automated message stands back. Not in Classic, where every unread thread is bold,
+    // whoever sent it.
+    readonly property bool quiet: automated && !classic
+    readonly property color nameColor: quiet || dimmed ? secondaryTextColor : Theme.fg
     // Classic marks an unread thread with the accent on its subject and its time.
-    readonly property bool accented: classic && unread && !automated
-    readonly property color subjectColor: automated || dimmed ? secondaryTextColor : accented ? Theme.accent : unread || classic ? Theme.fg : Theme.fgMuted
-    readonly property int nameWeight: unread && !automated ? 600 : 400
+    readonly property bool accented: classic && unread
+    readonly property color subjectColor: quiet || dimmed ? secondaryTextColor : accented ? Theme.accent : unread || classic ? Theme.fg : Theme.fgMuted
+    readonly property int nameWeight: unread && !quiet ? 600 : 400
     // --row-bg: the row's own fill.
     readonly property color rowFill: showActive ? Theme.surfacePressed : showSelected ? Theme.surfaceSelected : showHover ? Theme.surfaceHover : Theme.islands ? Theme.island : Theme.surface
 
