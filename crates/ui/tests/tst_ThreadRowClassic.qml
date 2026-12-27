@@ -62,11 +62,17 @@ Item {
                   check(named(row, "rowUnreadBar").visible, "an unread thread has the bar")
                   check(Qt.colorEqual(subject.color, Theme.accent), "an unread subject is in the accent")
                   check(find(row, i => i.width === 8 && i.height === 8 && i.radius === 4 && i.visible) === null, "no unread dot")
+                  check(row.nameWeight === 600, "an unread thread is bold")
+                  row.automated = true
+                  check(row.nameWeight === 600 && Qt.colorEqual(subject.color, Theme.accent) && Qt.colorEqual(sender.color, Theme.fg),
+                        "an unread automated message is bold too")
+                  row.automated = false
                   row.unread = false
               } },
             { what: "a read thread has no bar", until: () => !named(row, "rowUnreadBar").visible,
               then: () => {
                   check(!Qt.colorEqual(labelled(row, "Flight change").color, Theme.accent), "a read subject is not in the accent")
+                  check(row.nameWeight === 400, "a read thread is not bold")
                   row.density = "compact"
               } },
             { what: "compact stays one line", until: () => row.height === Theme.rowCompact,
