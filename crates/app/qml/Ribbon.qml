@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Shapes
 import QtQuick.Templates as T
 import Hyperbox.Ui
 
@@ -220,12 +221,33 @@ Item {
             Layout.preferredHeight: root.titleRowHeight
             color: root.titleOnPrimary ? Theme.primary : Theme.surfaceSelected
 
+            // The brand mark at the row's start, where a classic mail client has its icon. It is
+            // the logo mark of the app icon (crates/desktop/data/icons/build.py: CORNER, SHAFT),
+            // in the row's text color.
+            Shape {
+                id: brand
+                objectName: "ribbonBrand"
+                readonly property int size: 20
+                anchors { left: parent.left; leftMargin: Theme.space3; verticalCenter: parent.verticalCenter }
+                implicitWidth: size
+                implicitHeight: size
+                preferredRendererType: Shape.CurveRenderer
+                Accessible.ignored: true
+                ShapePath {
+                    scale: Qt.size(brand.size / 717, brand.size / 717)
+                    strokeColor: "transparent"
+                    fillColor: root.titleOnPrimary ? Theme.fgOnPrimary : Theme.fg
+                    PathSvg { path: "M0 177 L177 0 H715 V537 L537 717 H359 V539 L539 359 V179 H357 L180 358 H0 Z M0 537 L175 362 H356 V539 L179 717 H0 Z" }
+                }
+            }
+
             Item {
                 id: searchSlot
                 objectName: "ribbonSearchSlot"
                 anchors.centerIn: parent
-                // In the middle, and clear of the window buttons at the row's end.
-                width: Math.max(120, Math.min(520, parent.width - 2 * (root.buttonsRoom + Theme.space4)))
+                // In the middle, and clear of the brand mark at the row's start and of the window
+                // buttons at its end.
+                width: Math.max(120, Math.min(520, parent.width - 2 * (Math.max(root.buttonsRoom, brand.x + brand.width) + Theme.space4)))
                 height: Theme.controlMd
             }
             // With no search field in the slot: a field to look at, a button to use. It asks for

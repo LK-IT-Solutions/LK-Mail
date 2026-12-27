@@ -6,7 +6,7 @@ import "../../../ui/tests/support"
 
 // Run by crates/app/tests/qml.rs. The ribbon (Ribbon.qml) alone: every command of every tab says
 // its id on a click, a command with nothing to act on is disabled and says nothing, the tabs
-// change the groups, the search box of the title row gives its place to a search field, and the
+// change the groups, the title row starts with the brand mark, its search box gives its place to a search field, and the
 // collapse button and a tab of a collapsed ribbon ask for the change.
 Item {
     id: test
@@ -114,6 +114,9 @@ Item {
                   check(Qt.colorEqual(row.color, ribbon.titleOnPrimary ? Theme.primary : Theme.surfaceSelected), "the row's color: " + row.color)
                   // A search field that another part puts in the slot takes the button's place.
                   const slot = ribbon.searchSlot
+                  const brand = test.findBy(ribbon, c => c.objectName === "ribbonBrand")
+                  check(brand !== null && brand.width === 20 && brand.height === 20, "the brand mark shows at the title row's start")
+                  check(brand !== null && brand.x + brand.width < slot.x, "the search is clear of the brand mark")
                   check(slot.width === box.width && slot.height === box.height, "the button fills the slot")
                   ribbon.searchHosted = true
                   check(test.findBy(ribbon, c => c.objectName === "ribbonSearch") === null, "no button with a search field in the slot")
