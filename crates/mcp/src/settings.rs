@@ -246,8 +246,8 @@ pub const KEYS: &[Key] = &[
         category: "privacy",
         stored: "companyLogos",
         kind: Kind::Bool,
-        default: "false",
-        about: "Sender photos: LK Mail sends sender domains to Logo.dev.",
+        default: "true",
+        about: "Sender photos: LK Mail asks the website of each sender for its icon, and sends sender domains to Logo.dev where it has a key.",
     },
     Key {
         name: "sender_faces",

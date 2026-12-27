@@ -646,8 +646,8 @@ Item {
                 }
                 SettingRow {
                     title: qsTr("Company logos")
-                    description: AppInfo.logoDevAvailable ? qsTr("LK Mail sends sender domains to Logo.dev, and to Google (t1.gstatic.com) for site icons.")
-                        : qsTr("LK Mail sends sender domains to Google (t1.gstatic.com) for site icons.")
+                    description: AppInfo.logoDevAvailable ? qsTr("LK Mail sends sender domains to Logo.dev, and asks the website of each sender for its icon.")
+                        : qsTr("LK Mail asks the website of each sender for its icon.")
                     Switch {
                         objectName: "companyLogosSwitch"
                         text: qsTr("Company logos")

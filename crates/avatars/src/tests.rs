@@ -23,11 +23,11 @@ fn fake_remote(dir: &Path, server: &MockServer, contacts: Arc<dyn ContactPhotos>
     resolver
 }
 
-/// No Logo.dev token, so the chain asks Gravatar, the favicon service and DiceBear.
+/// No Logo.dev token, so the chain asks Gravatar, the sender's site and DiceBear.
 fn fake_chain_remote(dir: &Path, server: &MockServer) -> Resolver {
     let mut resolver = Resolver::new(dir, Arc::new(()), None).unwrap();
     resolver.gravatar = Provider::new(&format!("{}/avatar", server.uri()));
-    resolver.favicon = Some(Provider::new(&format!("{}/favicon", server.uri())));
+    resolver.favicon = Some(SiteIcons::at(&format!("{}/sites", server.uri())));
     resolver.dicebear = Some(Provider::new(&format!("{}/dicebear", server.uri())));
     resolver
 }
@@ -53,10 +53,20 @@ fn with_faces(style: FaceStyle) -> Policy {
     }
 }
 
-fn favicon_hit() -> ResponseTemplate {
-    ResponseTemplate::new(200)
-        .insert_header("content-location", "https://example.com/favicon.ico")
-        .set_body_bytes(png(32, 32))
+/// A site whose start page names `icon.png`, which is a picture.
+async fn site_with_icon(server: &MockServer, site: &str) {
+    Mock::given(path(format!("/sites/{site}/")))
+        .respond_with(
+            ResponseTemplate::new(200).set_body_string(r#"<link rel="icon" href="icon.png">"#),
+        )
+        .expect(1)
+        .mount(server)
+        .await;
+    Mock::given(path(format!("/sites/{site}/icon.png")))
+        .respond_with(ResponseTemplate::new(200).set_body_bytes(png(32, 32)))
+        .expect(1)
+        .mount(server)
+        .await;
 }
 
 async fn requested(server: &MockServer) -> Vec<String> {
@@ -417,12 +427,7 @@ async fn favicons_come_from_the_registrable_domain() {
     let server = MockServer::start().await;
     let resolver = fake_chain_remote(dir.path(), &server);
     for site in ["example.com", "shop.co.uk", "evil.github.io"] {
-        Mock::given(path("/favicon"))
-            .and(query_param("url", format!("https://{site}")))
-            .respond_with(favicon_hit())
-            .expect(1)
-            .mount(&server)
-            .await;
+        site_with_icon(&server, site).await;
     }
 
     for sender in [
@@ -443,35 +448,91 @@ async fn favicons_come_from_the_registrable_domain() {
                 .is_none()
         );
     }
-    assert_eq!(requested(&server).await.len(), 3);
+    // The start page and its icon of each site, and nothing else.
+    assert_eq!(requested(&server).await.len(), 6);
 }
 
 #[tokio::test]
-async fn googles_default_favicon_is_a_miss() {
+async fn a_site_icon_is_the_best_one_its_page_names_or_its_favicon_ico() {
     let dir = tempdir().unwrap();
     let server = MockServer::start().await;
     let resolver = fake_chain_remote(dir.path(), &server);
-    // Google's globe names no source, whatever its status.
-    Mock::given(path("/favicon"))
-        .and(query_param("url", "https://globe-site.org"))
-        .respond_with(ResponseTemplate::new(200).set_body_bytes(png(16, 16)))
+    let page = |html: &str| ResponseTemplate::new(200).set_body_string(html.to_owned());
+    let picture = || ResponseTemplate::new(200).set_body_bytes(png(32, 32));
+
+    // The touch icon fills the thumbnail: the 16 px icon is not asked for.
+    Mock::given(path("/sites/named-site.org/"))
+        .respond_with(page(
+            r#"<html><head><LINK REL="shortcut icon" sizes="16x16" href="small.png">
+               <link href='touch.png?a=1&amp;b=2' rel=apple-touch-icon></head><body>
+               <link rel="icon" sizes="512x512" href="in-body.png"></body>"#,
+        ))
         .mount(&server)
         .await;
-    Mock::given(path("/favicon"))
-        .and(query_param("url", "https://missing-site.org"))
-        .respond_with(ResponseTemplate::new(404).set_body_bytes(png(16, 16)))
+    Mock::given(path("/sites/named-site.org/touch.png"))
+        .and(query_param("b", "2"))
+        .respond_with(picture())
+        .expect(1)
         .mount(&server)
         .await;
-    Mock::given(path("/favicon"))
-        .and(query_param("url", "https://found-site.org"))
-        .respond_with(favicon_hit())
+    // A page with no icon of its own, and one that is not there: /favicon.ico.
+    for site in ["plain-site.org", "pageless-site.org"] {
+        let start = if site == "plain-site.org" {
+            page("<p>Hello")
+        } else {
+            ResponseTemplate::new(404)
+        };
+        Mock::given(path(format!("/sites/{site}/")))
+            .respond_with(start)
+            .mount(&server)
+            .await;
+        Mock::given(path(format!("/sites/{site}/favicon.ico")))
+            .respond_with(picture())
+            .expect(1)
+            .mount(&server)
+            .await;
+    }
+    // An icon that is no picture is passed over; an SVG and an address outside the site are
+    // never asked for. With nothing left, the site has no icon.
+    Mock::given(path("/sites/bare-site.org/"))
+        .respond_with(page(
+            r#"<link rel="icon" href="page.png"><link rel="icon" href="mark.svg">
+               <link rel="icon" sizes="96x96" href="http://169.254.169.254/latest/meta-data">
+               <link rel="mask-icon" href="mask.png">"#,
+        ))
+        .mount(&server)
+        .await;
+    Mock::given(path("/sites/bare-site.org/page.png"))
+        .respond_with(page("<html>not found</html>"))
+        .expect(1)
+        .mount(&server)
+        .await;
+    // A redirect that leaves the site is not followed.
+    Mock::given(path("/sites/moved-site.org/"))
+        .respond_with(ResponseTemplate::new(302).insert_header("location", "http://127.0.0.1:9/"))
         .mount(&server)
         .await;
 
     let resolve = |sender| resolver.resolve("work", sender, LOGOS);
-    assert!(resolve("a@globe-site.org").await.unwrap().is_none());
-    assert!(resolve("a@missing-site.org").await.unwrap().is_none());
-    assert!(resolve("a@found-site.org").await.unwrap().is_some());
+    assert!(resolve("a@named-site.org").await.unwrap().is_some());
+    assert!(resolve("a@plain-site.org").await.unwrap().is_some());
+    assert!(resolve("a@pageless-site.org").await.unwrap().is_some());
+    assert!(resolve("a@bare-site.org").await.unwrap().is_none());
+    assert!(resolve("a@moved-site.org").await.unwrap().is_none());
+    let asked = requested(&server).await;
+    for never in [
+        "small.png",
+        "in-body.png",
+        "mark.svg",
+        "mask.png",
+        "meta-data",
+    ] {
+        assert!(asked.iter().all(|path| !path.contains(never)), "{never}");
+    }
+    // A site with no icon is a miss that the cache keeps: it is not asked again.
+    let before = asked.len();
+    assert!(resolve("b@bare-site.org").await.unwrap().is_none());
+    assert_eq!(requested(&server).await.len(), before);
 }
 
 #[tokio::test]
@@ -479,7 +540,7 @@ async fn a_network_failure_is_not_cached_as_a_miss() {
     let dir = tempdir().unwrap();
     let mut resolver = Resolver::new(dir.path(), Arc::new(()), None).unwrap();
     // Nothing listens on port 9 (discard) here: the connection fails.
-    resolver.favicon = Some(Provider::new("http://127.0.0.1:9/favicon"));
+    resolver.favicon = Some(SiteIcons::at("http://127.0.0.1:9"));
     resolver.dicebear = None;
 
     let photo = resolver
@@ -489,6 +550,101 @@ async fn a_network_failure_is_not_cached_as_a_miss() {
     assert!(photo.is_none());
     let key = Source::Favicon("example.com").cache_key();
     assert!(resolver.cache.get(key).await.unwrap().is_none());
+}
+
+#[test]
+fn only_public_https_names_are_asked() {
+    let web = SiteIcons::new().unwrap();
+    let owner = |url: &str| web.owner(&reqwest::Url::parse(url).unwrap());
+    assert_eq!(
+        owner("https://www.example.com/a.png").as_deref(),
+        Some("example.com")
+    );
+    assert_eq!(
+        owner("https://cdn.shop.co.uk/a.png").as_deref(),
+        Some("shop.co.uk")
+    );
+    for url in [
+        "http://example.com/a.png",
+        "https://127.0.0.1/a.png",
+        "https://[::1]/a.png",
+        "https://example.com:8443/a.png",
+        "https://user@example.com/a.png",
+        "https://localhost/a.png",
+        "ftp://example.com/a.png",
+    ] {
+        assert!(owner(url).is_none(), "{url}");
+    }
+    for ip in [
+        "127.0.0.1",
+        "10.1.2.3",
+        "172.16.0.1",
+        "192.168.1.1",
+        "169.254.169.254",
+        "100.64.0.1",
+        "0.0.0.0",
+        "224.0.0.1",
+        "255.255.255.255",
+        "::1",
+        "::",
+        "fe80::1",
+        "fd00::1",
+        "::ffff:192.168.1.1",
+        "64:ff9b::a00:1",
+    ] {
+        assert!(!site::is_public(ip.parse().unwrap()), "{ip}");
+    }
+    for ip in [
+        "93.184.216.34",
+        "1.1.1.1",
+        "2606:4700::1111",
+        "::ffff:1.1.1.1",
+    ] {
+        assert!(site::is_public(ip.parse().unwrap()), "{ip}");
+    }
+}
+
+#[test]
+fn any_page_text_gives_icon_links_or_none() {
+    let base = reqwest::Url::parse("https://example.com/de/").unwrap();
+    let urls = |html: &str| {
+        let found = site::named_icons(html, &base);
+        found
+            .iter()
+            .map(|url| url.as_str().to_owned())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        urls(
+            r#"<link rel=icon href=/a.png sizes=48x48><link rel="icon" href="b.png" sizes="192x192"/>"#
+        ),
+        ["https://example.com/de/b.png", "https://example.com/a.png"]
+    );
+    assert_eq!(
+        urls(
+            r#"<link rel="icon" sizes="512x512" href="//cdn.example.net/big.png"><link rel="apple-touch-icon" href="t.png">"#
+        ),
+        [
+            "https://example.com/de/t.png",
+            "https://cdn.example.net/big.png"
+        ]
+    );
+    // Broken and hostile text never panics.
+    for html in [
+        "",
+        "<link",
+        "<link rel=",
+        "<link rel='icon' href='",
+        "<link rel=\"icon\" href=>",
+        "<link rel=icon href=\u{fc}\u{df}\u{20ac}.png sizes=x>",
+        "<link = = / / rel>",
+        "<LINK\u{0}REL=ICON>",
+        "<link rel=icon href='http://[::1'>",
+        "<link rel=icon sizes='99999999999x1' href=a>",
+    ] {
+        let _ = urls(html);
+        let _ = urls(&html.repeat(50));
+    }
 }
 
 #[tokio::test]

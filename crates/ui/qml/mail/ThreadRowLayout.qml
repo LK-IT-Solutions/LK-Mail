@@ -8,7 +8,7 @@ T.ItemDelegate {
     id: row
     property string density: "compact"
     readonly property bool comfortable: density === "comfortable"
-    // Classic: sender, subject and snippet on three lines, with no avatar.
+    // Classic: sender, subject and snippet on three lines, beside the avatar.
     readonly property bool classic: density === "classic"
     readonly property bool stacked: comfortable || classic
     readonly property int rowHeight: classic ? Theme.rowClassic : comfortable ? Theme.rowComfortable : Theme.rowCompact
@@ -30,7 +30,7 @@ T.ItemDelegate {
     property bool wide: false
     readonly property int leadWidth: 14
     readonly property int senderWidth: wide ? 180 : 112
-    readonly property int avatarSize: comfortable ? 32 : classic ? 0 : 20
+    readonly property int avatarSize: stacked ? 32 : 20
     readonly property int timeWidth: 38
 
     implicitWidth: Math.round(Math.max(implicitBackgroundWidth + leftInset + rightInset, implicitContentWidth + leftPadding + rightPadding))
@@ -55,13 +55,12 @@ T.ItemDelegate {
             Layout.fillHeight: true
         }
 
-        // The avatar and its skeleton occupy this cell in Compact and Comfortable.
+        // The avatar and its skeleton occupy this cell.
         Loader {
-            visible: !row.classic
             Layout.preferredWidth: row.avatarSize
             Layout.minimumWidth: row.avatarSize
             Layout.maximumWidth: row.avatarSize
-            sourceComponent: row.classic ? null : row.avatarComponent
+            sourceComponent: row.avatarComponent
         }
 
         // Sender, then subject and snippet: side by side (compact) or stacked 2 px apart
