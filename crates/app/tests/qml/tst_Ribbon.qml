@@ -118,6 +118,9 @@ Item {
                   check(brand !== null && brand.width === 20 && brand.height === 20, "the brand mark shows at the title row's start")
                   check(brand !== null && brand.x + brand.width < slot.x, "the search is clear of the brand mark")
                   check(slot.width === box.width && slot.height === box.height, "the button fills the slot")
+                  ribbon.brandShown = false
+                  check(test.findBy(ribbon, c => c.objectName === "ribbonBrand") === null, "no mark in the row where Main shows it in the corner")
+                  ribbon.brandShown = true
                   ribbon.searchHosted = true
                   check(test.findBy(ribbon, c => c.objectName === "ribbonSearch") === null, "no button with a search field in the slot")
                   ribbon.searchHosted = false

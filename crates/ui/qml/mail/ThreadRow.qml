@@ -4,7 +4,7 @@ import Hyperbox.Ui
 
 // One thread in a mail list. Compact (one line): unread dot, avatar, sender, subject and snippet, then
 // attachment, star, account mark and time. Comfortable: an avatar, then sender over subject and
-// snippet. Classic: sender, subject and snippet on three lines with no avatar, a line under the
+// snippet. Classic: an avatar, then sender, subject and snippet on three lines, a line under the
 // row, and for an unread thread a bar at the left with the subject and the time in the accent.
 // Full width in its list; the 12 px side margin is an inset.
 // The account mark follows `accountStyle` (Settings › Appearance › Account in the list; AccountMark

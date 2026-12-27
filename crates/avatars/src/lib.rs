@@ -17,11 +17,13 @@ mod cache;
 mod contacts;
 pub use contacts::{BookAddress, DesktopContacts};
 mod providers;
+mod site;
 
 use cache::{Cache, now};
 use image::{ImageFormat, ImageReader, Limits};
 use providers::Provider;
 use sha2::{Digest, Sha256};
+use site::SiteIcons;
 use std::{
     io::{self, Cursor},
     path::Path,
@@ -115,7 +117,7 @@ pub struct Resolver {
     logo_token: Option<String>,
     gravatar: Provider,
     // None turns a source off.
-    favicon: Option<Provider>,
+    favicon: Option<SiteIcons>,
     dicebear: Option<Provider>,
     // Seeds DiceBear, so its hash differs from the one Gravatar gets.
     salt: [u8; 32],
@@ -182,7 +184,7 @@ impl Resolver {
             logo: Provider::new("https://img.logo.dev"),
             logo_token: logo_dev_token.filter(|s| !s.trim().is_empty()),
             gravatar: Provider::new("https://gravatar.com/avatar"),
-            favicon: Some(Provider::new("https://t1.gstatic.com/faviconV2")),
+            favicon: Some(SiteIcons::new()?),
             dicebear: Some(Provider::new("https://api.dicebear.com/9.x")),
             locks: std::array::from_fn(|_| Mutex::new(())),
             workers: Arc::new(Semaphore::new(4)),
@@ -297,7 +299,7 @@ impl Resolver {
                     .await
             }
             Source::Favicon(site) => match &self.favicon {
-                Some(favicon) => favicon.favicon(&self.client, site, permit).await,
+                Some(favicon) => favicon.icon(site, permit).await,
                 None => Ok(None),
             },
             Source::Dicebear { style, seed } => match &self.dicebear {
@@ -312,8 +314,11 @@ impl Resolver {
             (Source::Contact { .. }, None) => 300,
             (Source::Contact { .. }, Some(_)) => 3600,
             (_, None) => 12 * 3600,
-            (Source::Logo(_) | Source::Favicon(_), Some(_)) => 24 * 3600,
-            (Source::Gravatar(_) | Source::Dicebear { .. }, Some(_)) => 7 * 24 * 3600,
+            (Source::Logo(_), Some(_)) => 24 * 3600,
+            // A site's icon changes seldom, and each look asks the sender's own site.
+            (Source::Favicon(_) | Source::Gravatar(_) | Source::Dicebear { .. }, Some(_)) => {
+                7 * 24 * 3600
+            }
         };
         self.cache.put(key, image.clone(), ttl).await?;
         Ok(image)
@@ -335,7 +340,7 @@ fn decode_thumbnail(
         .ok()?;
     if !matches!(
         reader.format(),
-        Some(ImageFormat::Png | ImageFormat::Jpeg | ImageFormat::WebP)
+        Some(ImageFormat::Png | ImageFormat::Jpeg | ImageFormat::WebP | ImageFormat::Ico)
     ) {
         return None;
     }
