@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Shapes
 import QtQuick.Templates as T
 import Hyperbox.Ui
 
@@ -38,6 +39,10 @@ Item {
     // (`searchHosted`); without it, a button of the same look asks for the search.
     readonly property alias searchSlot: searchSlot
     property bool searchHosted: false
+    // The title row's ground, also for the corner that Main puts beside it, over the app rail.
+    readonly property color titleRowColor: titleOnPrimary ? Theme.primary : Theme.surfaceSelected
+    // The brand mark is at the title row's start. False where Main shows it in that corner.
+    property bool brandShown: true
     // A sync can start: an account is there.
     property bool canRefresh: true
     readonly property int tabRowHeight: 36
@@ -107,6 +112,24 @@ Item {
         case "refresh": return canRefresh
         }
         return true
+    }
+
+    // The brand mark: the logo mark of the app icon (crates/desktop/data/icons/build.py: CORNER,
+    // SHAFT), in the title row's text color.
+    component BrandMark: Shape {
+        id: mark
+        readonly property int size: 20
+        property color color: Theme.fg
+        implicitWidth: size
+        implicitHeight: size
+        preferredRendererType: Shape.CurveRenderer
+        Accessible.ignored: true
+        ShapePath {
+            scale: Qt.size(mark.size / 717, mark.size / 717)
+            strokeColor: "transparent"
+            fillColor: mark.color
+            PathSvg { path: "M0 177 L177 0 H715 V537 L537 717 H359 V539 L539 359 V179 H357 L180 358 H0 Z M0 537 L175 362 H356 V539 L179 717 H0 Z" }
+        }
     }
 
     // A tooltip under a ribbon control, with the action's key.
@@ -218,14 +241,24 @@ Item {
             objectName: "ribbonTitleRow"
             Layout.fillWidth: true
             Layout.preferredHeight: root.titleRowHeight
-            color: root.titleOnPrimary ? Theme.primary : Theme.surfaceSelected
+            color: root.titleRowColor
+
+            // The brand mark at the row's start, where a classic mail client has its icon.
+            BrandMark {
+                id: brand
+                objectName: "ribbonBrand"
+                visible: root.brandShown
+                anchors { left: parent.left; leftMargin: Theme.space3; verticalCenter: parent.verticalCenter }
+                color: root.titleOnPrimary ? Theme.fgOnPrimary : Theme.fg
+            }
 
             Item {
                 id: searchSlot
                 objectName: "ribbonSearchSlot"
                 anchors.centerIn: parent
-                // In the middle, and clear of the window buttons at the row's end.
-                width: Math.max(120, Math.min(520, parent.width - 2 * (root.buttonsRoom + Theme.space4)))
+                // In the middle, and clear of the brand mark at the row's start and of the window
+                // buttons at its end.
+                width: Math.max(120, Math.min(520, parent.width - 2 * (Math.max(root.buttonsRoom, brand.visible ? Theme.space3 + brand.width : 0) + Theme.space4)))
                 height: Theme.controlMd
             }
             // With no search field in the slot: a field to look at, a button to use. It asks for

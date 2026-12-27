@@ -951,7 +951,7 @@ Window {
             z: 1
             buttonsRoom: chrome.buttonsInset
             visible: stage.railShown
-            anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
+            anchors { left: parent.left; top: parent.top; bottom: parent.bottom; topMargin: brandCorner.visible ? brandCorner.height : 0 }
             calendar: window.calendarOpen && !window.settingsOpen
             settingsCurrent: window.settingsOpen
             mailCount: shell.item?.sidebarTotal ?? 0
@@ -987,6 +987,25 @@ Window {
             }
         }
 
+        // The ribbon's title row goes on over the rail, to the window's corner, with the brand
+        // mark in it, as a classic mail client has its icon in the title bar. It stays on the
+        // pages that cover the ribbon, so the rail under it never moves. Not where the system's
+        // window buttons are in that corner (macOS): the mark is then in the ribbon's row.
+        Rectangle {
+            id: brandCorner
+            objectName: "brandCorner"
+            z: 1
+            visible: stage.ribbonShown && stage.railShown && chrome.buttonsInset === 0
+            anchors { left: parent.left; top: parent.top }
+            implicitWidth: stage.pageLeft
+            implicitHeight: ribbon.titleRowHeight
+            color: ribbon.titleRowColor
+            Ribbon.BrandMark {
+                anchors.centerIn: parent
+                color: ribbon.titleOnPrimary ? Theme.fgOnPrimary : Theme.fg
+            }
+        }
+
         // The ribbon belongs to the mail page: it shows and fades with it, and the pages that
         // cover the mail (the calendar, the settings, the setup) cover it too. A compact window
         // has no room for it.
@@ -1001,6 +1020,7 @@ Window {
             visible: stage.ribbonShown && shell.visible
             enabled: shell.enabled
             collapsed: appearanceSettings.ribbonCollapsed
+            brandShown: !brandCorner.visible
             buttonsRoom: windowButtons.visible ? windowButtons.room : 0
             searchHosted: stage.ribbonShown
             canRefresh: (shell.item?.accounts.length ?? 0) > 0
