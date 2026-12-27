@@ -9,13 +9,13 @@ rust-version.workspace = true
 [dependencies]
 getrandom = "0.3"
 hex = "0.4"
-image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
+image = { version = "0.25", default-features = false, features = ["ico", "jpeg", "png", "webp"] }
 psl = "2"
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
 # Standalone users share SQLite with desktop libraries. The mail store opts into a private bundled copy.
 rusqlite = "0.40"
 sha2 = "0.10"
-tokio = { version = "1", features = ["rt", "sync"] }
+tokio = { version = "1", features = ["net", "rt", "sync"] }
 
 [build-dependencies]
 cc = "1"

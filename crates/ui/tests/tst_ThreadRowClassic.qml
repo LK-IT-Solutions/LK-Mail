@@ -3,7 +3,7 @@ import Hyperbox.Ui
 import "support"
 
 // Run by crates/app/tests/qml.rs. ThreadRow's Classic density: the row is row-classic high, with
-// the sender, the subject and the snippet on three lines and no avatar; the time is beside the
+// the sender, the subject and the snippet on three lines beside the avatar; the time is beside the
 // subject. An unread thread has a bar in the accent in place of the dot, and its subject is in
 // the accent. A line is under the row until the row's fill shows. Compact has none of this.
 Item {
@@ -57,7 +57,7 @@ Item {
                   check(snippet.text === row.snippet && snippet.visible, "the snippet has its own line")
                   check(lineTop(sender) < lineTop(subject) && lineTop(subject) + subject.height <= lineTop(snippet), "sender, subject, snippet from the top: "
                       + [lineTop(sender), lineTop(subject), lineTop(snippet)])
-                  check(avatar() === null, "no avatar")
+                  check(avatar() !== null && avatar().size === 32 && avatar().x + avatar().width <= sender.mapToItem(avatar().parent, 0, 0).x, "the avatar is before the text")
                   check(Math.abs(lineTop(time) + time.height / 2 - lineTop(subject) - subject.height / 2) <= 2, "the time is beside the subject")
                   check(named(row, "rowUnreadBar").visible, "an unread thread has the bar")
                   check(Qt.colorEqual(subject.color, Theme.accent), "an unread subject is in the accent")
